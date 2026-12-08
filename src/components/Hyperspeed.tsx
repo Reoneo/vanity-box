@@ -966,6 +966,7 @@ const Hyperspeed = ({
       wake();
     };
 
+    let brakingStartedAt: number | null = null;
     const frame = (now: number) => {
       raf = 0;
       if (resizePending) {
@@ -974,7 +975,10 @@ const Hyperspeed = ({
       }
       if (!alive) return;
       const s = settingsRef.current;
-      const dt = hyperspeedMotionDelta((now - last) / 1000, s.paused);
+      if (s.paused) brakingStartedAt ??= now;
+      else brakingStartedAt = null;
+      const brakingElapsed = brakingStartedAt === null ? 0 : (now - brakingStartedAt) / 1000;
+      const dt = hyperspeedMotionDelta((now - last) / 1000, s.paused, reduce ? undefined : brakingElapsed);
       last = now;
       syncColors(s);
 
