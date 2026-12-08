@@ -1,6 +1,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { hyperspeedMotionDelta } from '@/lib/hyperspeedMotion';
 
 export type HyperspeedCurve = 'straight' | 'gentle' | 'winding' | 'hills' | 'racing' | 'deep';
 
@@ -33,6 +34,8 @@ export type HyperspeedProps = {
   theme?: 'dark' | 'light';
   interactive?: boolean;
   boosting?: boolean;
+  paused?: boolean;
+  dustColor?: string;
   onBoostStart?: () => void;
   onBoostEnd?: () => void;
   className?: string;
@@ -83,6 +86,7 @@ type Settings = {
   dustColor: string;
   interactive: boolean;
   boosting: boolean;
+  paused: boolean;
 };
 
 const TRAVEL = 400;
@@ -547,6 +551,8 @@ const Hyperspeed = ({
   theme = 'dark',
   interactive = true,
   boosting = false,
+  paused = false,
+  dustColor,
   onBoostStart,
   onBoostEnd,
   className = '',
@@ -581,9 +587,10 @@ const Hyperspeed = ({
     roadOpacity: Math.min(1, Math.max(0, roadOpacity)),
     lineColor: lineColor ?? palette.lines,
     background: background ?? palette.background,
-    dustColor: palette.dust,
+    dustColor: dustColor ?? palette.dust,
     interactive,
-    boosting
+    boosting,
+    paused
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -967,7 +974,7 @@ const Hyperspeed = ({
       }
       if (!alive) return;
       const s = settingsRef.current;
-      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      const dt = hyperspeedMotionDelta((now - last) / 1000, s.paused);
       last = now;
       syncColors(s);
 
@@ -994,7 +1001,7 @@ const Hyperspeed = ({
         group.uniforms.uTrail.value = s.trailLength;
         group.uniforms.uSize.value = s.lightSize;
         group.core.uniforms.uIntensity.value = s.light ? 0.95 : 1 + 0.35 * state.boost;
-        group.core.uniforms.uCore.value = s.light ? 0 : 0.75;
+        group.core.uniforms.uCore.value = s.light || s.paused ? 0 : 0.75;
         group.reflection.uniforms.uIntensity.value = s.reflections * (s.light ? 0.22 : 0.42) * surface;
       });
 
@@ -1003,7 +1010,7 @@ const Hyperspeed = ({
       poleUniforms.uEdge.value = s.roadWidth + s.medianWidth / 2 + 0.8;
       poleUniforms.uHeight.value = s.poleHeight;
       polesLayers.core.uniforms.uIntensity.value = s.light ? 0.9 : 1;
-      polesLayers.core.uniforms.uCore.value = s.light ? 0 : 0.6;
+      polesLayers.core.uniforms.uCore.value = s.light || s.paused ? 0 : 0.6;
       polesLayers.reflection.uniforms.uIntensity.value = s.reflections * (s.light ? 0.2 : 0.38) * surface;
 
       dustGeometry.setDrawRange(0, s.dust * 2);

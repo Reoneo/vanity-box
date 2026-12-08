@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 // Loaded as its own chunk so the 3D library never weighs down the first paint.
 const Hyperspeed = lazy(() => import("@/components/Hyperspeed"));
@@ -7,25 +7,39 @@ const Hyperspeed = lazy(() => import("@/components/Hyperspeed"));
  * Profile loading screen: the golden hyperspeed animation on its own, shown
  * while a profile is being resolved so the page never goes blank.
  */
-export const ProfileLoadingScreen = () => (
-  <div className="fixed left-0 right-0 top-[38px] bottom-0 z-[9997] overflow-hidden bg-black">
+export const ProfileLoadingScreen = ({ failed = false }: { failed?: boolean }) => {
+  const [palette, setPalette] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    const styles = getComputedStyle(document.documentElement);
+    const names = ['background', 'tail-1', 'tail-2', 'tail-3', 'head-1', 'head-2', 'head-3', 'error', 'error-surface'];
+    setPalette(Object.fromEntries(names.map(name => [name, styles.getPropertyValue(`--profile-road-${name}`).trim()])));
+  }, []);
+  const red = palette?.error;
+  return (
+  <div className="profile-road-screen fixed left-0 right-0 top-[38px] bottom-0 z-[9997] overflow-hidden" role="status" aria-label={failed ? 'Profile could not be found or loaded' : 'Loading profile'} data-profile-load-state={failed ? 'failed' : 'loading'}>
     <div className="absolute inset-0">
       <Suspense fallback={null}>
-        <Hyperspeed
+        {palette && <Hyperspeed
           curve="racing"
           roadWidth={9}
           density={30}
           poles={50}
-          tailColors={["#eec02f", "#8d6919", "#eab308"]}
-          headColors={["#f1eece", "#e6e2b1", "#dfd98a"]}
-          poleColors={["#f1eece"]}
+          tailColors={failed ? [palette.error] : [palette['tail-1'], palette['tail-2'], palette['tail-3']]}
+          headColors={failed ? [palette.error] : [palette['head-1'], palette['head-2'], palette['head-3']]}
+          poleColors={[failed ? palette.error : palette['head-1']]}
+          dustColor={failed ? red : undefined}
+          lineColor={failed ? red : undefined}
+          roadColor={failed ? palette['error-surface'] : undefined}
+          background={palette.background}
+          paused={failed}
           interactive={false}
           boosting
           className="h-full w-full"
-        />
+        />}
       </Suspense>
     </div>
   </div>
-);
+  );
+};
 
 export default ProfileLoadingScreen;

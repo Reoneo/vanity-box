@@ -214,6 +214,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
   const [displayQuery, setDisplayQuery] = useState(""); // The actual searched query for display
   const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [profileLoadFailed, setProfileLoadFailed] = useState(false);
   const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
   const [showMintInterface, setShowMintInterface] = useState(false);
   const [selectedResult, setSelectedResult] = useState<ENSResult | null>(null);
@@ -880,6 +881,9 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
   // Clears all cross-chain/IOTA overlay state. Used by every "go home" path so
   // a stale overlay can never hold the page in a blank loading state.
   const resetCrossChainState = () => {
+    searchIdRef.current += 1;
+    activeSearchQueryRef.current = null;
+    setProfileLoadFailed(false);
     setEnsOverlay(null);
     setIotaOnchainProfile(null);
     setIotaOnchainProfileLoading(false);
@@ -1402,6 +1406,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
     console.log("Search start", { query: trimmedQuery });
     activeSearchQueryRef.current = trimmedQuery.toLowerCase();
+    setProfileLoadFailed(false);
     setShowFilterDropdown(false);
     setShowSearchBar(false); // Close search overlay immediately when search begins
     setIsHomepage(false);
@@ -1451,6 +1456,8 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
       setIsLoading(false);
       setHasSearched(true);
       setIsSearchActive(true);
+      setProfileRevealLoadingKey(null);
+      setProfileLoadFailed(true);
       return;
     }
 
@@ -1555,7 +1562,6 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
         // Check if this search is still current
         if (searchIdRef.current !== currentSearchId) {
           console.log('🚫 Search result discarded - newer search started');
-          setProfileRevealLoadingKey(null);
           return;
         }
         
@@ -1594,8 +1600,9 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
             }).catch(() => {});
             
             fetchNfts(normalizedAddress, undefined);
-          } else if (!resolverData?.notFound) {
-            toast.error("Profile lookup failed. Please try again.");
+          } else {
+            setProfileLoadFailed(true);
+            if (!resolverData?.notFound) toast.error("Profile lookup failed. Please try again.");
           }
 
           // Not found (or other non-profile response) — stop the blocking loader.
@@ -1858,6 +1865,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
           setEnsResults([]);
           if (!isIotaAddr) fetchNfts(normalizedAddress, undefined);
         } else {
+          setProfileLoadFailed(true);
           toast.error("Profile lookup timed out. Please try again.");
         }
 
@@ -2316,11 +2324,9 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
               banner={web3BioProfile?.header}
             />
             
-            {/* Profile skeleton only while we have NO profile data at all.
-                Once web3BioProfile (or ensOverlay) is available we render the card
-                progressively and only the avatar shows a skeleton until ready. */}
-            {(isProfileTransitionLoading && !web3BioProfile && !ensOverlay) && !showMyIDs && (
-              <ProfileLoadingScreen />
+            {/* Keep the same scene mounted through a failed lookup so it freezes in place. */}
+            {((isProfileTransitionLoading || profileLoadFailed) && !web3BioProfile && !ensOverlay) && !showMyIDs && (
+              <ProfileLoadingScreen failed={profileLoadFailed} />
             )}
             
             {/* Search bar and header - conditional rendering based on search state */}

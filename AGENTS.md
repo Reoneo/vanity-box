@@ -13,3 +13,4 @@
 
 # Bundle weight
 - Load heavy rendering libraries (for example the 3D/WebGL stack behind animated backgrounds) through a lazy chunk so first paint and profile resolution never wait on them; the fallback UI must already be on screen.
+- Keep the profile-loading scene mounted on resolution failure and freeze its shared motion delta, including camera easing; this preserves the road position while switching to the error palette.

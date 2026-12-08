@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+.profile-road-screen {
+  background: var(--profile-road-background);
+}
+
 /* Disable all animations during theme transitions */
 .theme-transitioning * {
   animation: none !important;
@@ -44,6 +48,16 @@ All colors MUST be HSL. */
 
 @layer base {
   :root {
+    /* Profile lookup motion palette, shared by moving and roadblocked scenes. */
+    --profile-road-background: #000000;
+    --profile-road-tail-1: #eec02f;
+    --profile-road-tail-2: #8d6919;
+    --profile-road-tail-3: #eab308;
+    --profile-road-head-1: #f1eece;
+    --profile-road-head-2: #e6e2b1;
+    --profile-road-head-3: #dfd98a;
+    --profile-road-error: #ff2020;
+    --profile-road-error-surface: #240000;
     /* Ultra-luxurious crypto-native palette - Maximum luxury without breaking functionality */
     --background: 0 0% 99%;
     --foreground: 224 71% 4%;
