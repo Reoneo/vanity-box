@@ -10,6 +10,74 @@
   color: var(--profile-road-error);
 }
 
+.profile-pill-nav {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 8px;
+  background: hsl(var(--profile-nav-gold));
+}
+
+.profile-pill-nav .profile-pill-nav-button,
+.profile-pill-nav .profile-pill-nav-button:hover,
+.profile-pill-nav .profile-pill-nav-button:focus-visible {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 36px;
+  min-width: 0;
+  gap: 0;
+  padding: 0 4px 4px;
+  border-radius: 9999px;
+  background: hsl(var(--profile-nav-pill));
+  color: hsl(var(--profile-nav-label));
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.profile-pill-nav-button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: hsl(var(--profile-nav-fill));
+  border-radius: inherit;
+  transform: translateY(105%);
+  transition: transform 220ms ease;
+}
+
+.profile-pill-nav-button:hover::before,
+.profile-pill-nav-button:focus-visible::before {
+  transform: translateY(0);
+}
+
+.profile-pill-nav .profile-pill-nav-button:focus-visible {
+  outline: 2px solid hsl(var(--profile-nav-pill));
+  outline-offset: 2px;
+}
+
+.profile-pill-nav-dot {
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: hsl(var(--profile-nav-gold));
+  opacity: 0;
+}
+
+.profile-pill-nav-button[aria-pressed='true'] .profile-pill-nav-dot {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-pill-nav-button::before {
+    transition: none;
+  }
+}
+
 /* Disable all animations during theme transitions */
 .theme-transitioning * {
   animation: none !important;
@@ -52,6 +120,10 @@ All colors MUST be HSL. */
 
 @layer base {
   :root {
+    --profile-nav-gold: 46 65% 52%;
+    --profile-nav-pill: 0 0% 0%;
+    --profile-nav-label: 0 0% 100%;
+    --profile-nav-fill: 0 0% 18%;
     /* Profile lookup motion palette, shared by moving and roadblocked scenes. */
     --profile-road-background: #000000;
     --profile-road-tail-1: #eec02f;

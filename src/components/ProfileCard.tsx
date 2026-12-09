@@ -2,6 +2,7 @@ import { fetchEnsDomains } from "@/lib/ensDomainsFetch";
 import './Dock.css';
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import PillNav from './PillNav';
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -2482,31 +2483,22 @@ export const ProfileCard = ({
 
                   {/* Right side - 50% - Content panels with themed background - extends to footer */}
                   <div className="w-1/2 flex flex-col min-h-0 bg-background">
-                    <nav aria-label="Profile sections" className="flex-shrink-0 grid grid-cols-6 gap-1 border-b border-border bg-muted/40 p-2">
-                      {([
-                        { title: 'Activity', panel: 'activity' },
-                        { title: 'NFTs', panel: 'nfts' },
-                        { title: 'Reputation', panel: 'reputation' },
-                        { title: 'Social', panel: 'social' },
-                        { title: 'Tokens', panel: 'tokens' },
-                        { title: 'Wallets', panel: 'wallets' },
-                      ] as const).map(({ title, panel }) => (
-                        <Button
-                          key={panel}
-                          variant={desktopActivePanel === panel ? 'default' : 'ghost'}
-                          size="sm"
-                          aria-pressed={desktopActivePanel === panel}
-                          onClick={() => {
-                            setDesktopActivePanel(panel);
-                            if (panel === 'nfts') onEnsureOpenSeaNfts?.();
-                            if (panel === 'reputation') setDesktopReputationCategory('main');
-                          }}
-                          className="h-8 min-w-0 px-1 text-xs shadow-none hover:shadow-none"
-                        >
-                          {title}
-                        </Button>
-                      ))}
-                    </nav>
+                    <PillNav
+                      items={[
+                        { label: 'Activity', value: 'activity' },
+                        { label: 'NFTs', value: 'nfts' },
+                        { label: 'Reputation', value: 'reputation' },
+                        { label: 'Social', value: 'social' },
+                        { label: 'Tokens', value: 'tokens' },
+                        { label: 'Wallets', value: 'wallets' },
+                      ] as const}
+                      activeValue={desktopActivePanel}
+                      onSelect={(panel) => {
+                        setDesktopActivePanel(panel);
+                        if (panel === 'nfts') onEnsureOpenSeaNfts?.();
+                        if (panel === 'reputation') setDesktopReputationCategory('main');
+                      }}
+                    />
                     {/* Collection details retain their own back control below navigation. */}
                     {((desktopActivePanel === 'nfts' && nftCategory !== 'main') || (desktopActivePanel === 'reputation' && desktopReputationCategory !== 'main')) && (
                     <div className="flex-shrink-0 border-b border-border px-4 py-2 bg-muted/20">

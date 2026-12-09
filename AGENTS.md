@@ -20,3 +20,4 @@
 
 # Desktop profile navigation
 - Keep desktop section navigation outside the scrolling right-panel content; mobile retains its separate action layout so sections stay reachable without altering phone profiles.
+- Use the shared PillNav with design-system buttons for desktop section switching, preserving panel actions without navigating away from the profile.

@@ -21,6 +21,8 @@
 - [ ] Make frontend activity/NFT layout live: requires publishing.
 
 # Desktop profile refinement
+- [x] Apply gold PillNav with black pills, white labels, fill hover and active dots to desktop only.
+- [x] Verify desktop pill navigation and unchanged mobile controls.
 - [x] Move section buttons from profile details into the right panel header on desktop only.
 - [x] Compact desktop avatar, social items, token rows and spacing.
 - [x] Verify all six desktop sections switch, real profile social links render, and mobile actions remain unchanged.
