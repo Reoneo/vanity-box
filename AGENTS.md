@@ -17,3 +17,6 @@
 - Lazy-load the React Bits FuzzyText canvas only for failed profile lookups; it overlays the stopped road without delaying successful profile loading.
 # Hyperliquid Names
 - `.hl` names resolve in the browser through `src/lib/hlNames.ts` (one full-record request keyed by the standard namehash, using HL Names' published public key); keep `.hl` out of the Unstoppable Domains catch-all so missing names fail fast.
+
+# Desktop profile navigation
+- Keep desktop section navigation outside the scrolling right-panel content; mobile retains its separate action layout so sections stay reachable without altering phone profiles.

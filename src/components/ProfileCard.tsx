@@ -2152,7 +2152,7 @@ export const ProfileCard = ({
   const renderDesktopPanelContent = (panel: 'nfts' | 'social' | 'tokens' | 'activity' | 'wallets') => {
     if (panel === 'wallets') {
       return (
-        <div className="h-full overflow-y-auto px-6 py-6">
+        <div className="h-full overflow-y-auto px-4 py-4">
           <div className="max-w-md mx-auto space-y-3">
             {linkedWalletOptions.map((option) => (
               <button
@@ -2179,8 +2179,9 @@ export const ProfileCard = ({
     }
     if (panel === 'social') {
       return (
-        <div className="h-full overflow-y-auto px-6 py-6">
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 max-w-2xl mx-auto">
+        <div className="h-full overflow-y-auto px-4 py-4">
+          {mergedSocialLinks.length === 0 && <p className="py-12 text-center text-sm text-muted-foreground">No social links found</p>}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
             {mergedSocialLinks.map(({ platform, linkData, source, entryId }) => {
                 const rawUrl = typeof linkData === 'string' ? linkData : linkData?.link;
                 if (!rawUrl) return null;
@@ -2195,13 +2196,13 @@ export const ProfileCard = ({
                   <WrapEl 
                     key={entryId} 
                     {...(wrapProps as any)}
-                    className="flex flex-col items-center justify-center gap-3 p-5 rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-all duration-200 border border-[#D4AF37]/20 hover:border-[#D4AF37]/60 hover:shadow-lg group cursor-pointer"
+                    className="flex min-w-0 items-center gap-3 p-3 rounded-lg bg-muted/40 hover:bg-muted transition-colors border border-border hover:border-primary/50 group cursor-pointer"
                   >
-                    <div className="relative w-14 h-14 rounded-full bg-black/10 dark:bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+                    <div className="relative w-10 h-10 flex-shrink-0 rounded-full bg-muted flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
                       <SocialIcon
                         platform={platform}
                         url={rawUrl}
-                        size="lg"
+                        size="md"
                       />
                       {/* Origin badge - only for .iota profiles with linked wallets */}
                       {showOriginBadges && (
@@ -2215,11 +2216,11 @@ export const ProfileCard = ({
                         </div>
                       )}
                     </div>
-                    <div className="flex flex-col items-center gap-1">
-                      <span className="text-base text-black dark:text-white font-semibold text-center">
+                    <div className="flex min-w-0 flex-col items-start gap-0.5">
+                      <span className="text-sm text-foreground font-medium">
                         {platform.charAt(0).toUpperCase() + platform.slice(1)}
                       </span>
-                      <span className="text-sm text-black/60 dark:text-white/60 truncate max-w-[140px] text-center">
+                      <span className="text-xs text-muted-foreground truncate max-w-full">
                         {normalized.displayHandle || extractHandle(platform, rawUrl)}
                       </span>
                     </div>
@@ -2233,7 +2234,7 @@ export const ProfileCard = ({
 
     if (panel === 'tokens') {
       return (
-        <div className="h-full overflow-y-auto px-6 py-3 pb-6">
+        <div className="h-full overflow-y-auto px-4 py-3">
           {portfolioLoading ? (
             <div className="flex items-center justify-center py-16">
               <Loader2 className="w-10 h-10 animate-spin text-[#D4AF37]" />
@@ -2244,12 +2245,12 @@ export const ProfileCard = ({
               <p className="text-sm mt-2">No fungible tokens in this wallet</p>
             </div>
           ) : (
-            <div className="space-y-3 max-w-xl mx-auto">
+            <div className="space-y-2 max-w-xl mx-auto">
               {/* Total Value Header */}
               {portfolioTotalValue > 0 && (
-                <div className="text-center py-4 mb-4 bg-black/5 dark:bg-white/5 rounded-2xl border border-[#D4AF37]/20">
+                <div className="text-center py-3 mb-3 bg-muted/40 rounded-lg border border-border">
                   <p className="text-sm text-black/60 dark:text-white/60">Total Portfolio Value</p>
-                  <p className="text-3xl font-bold text-[#D4AF37]">
+                  <p className="text-2xl font-semibold text-primary">
                     ${portfolioTotalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
                 </div>
@@ -2261,9 +2262,9 @@ export const ProfileCard = ({
                 return (
                 <div 
                   key={token.id || `token-${index}`}
-                  className="flex items-center gap-4 p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-[#D4AF37]/20 hover:border-[#D4AF37]/40 transition-all hover:shadow-md"
+                  className="flex items-center gap-3 p-3 rounded-lg bg-muted/40 border border-border hover:border-primary/40 transition-colors"
                 >
-                  <div className="w-12 h-12 rounded-full overflow-hidden bg-black/10 dark:bg-white/10 flex items-center justify-center flex-shrink-0">
+                  <div className="w-9 h-9 rounded-full overflow-hidden bg-muted flex items-center justify-center flex-shrink-0">
                     {displayIcon ? (
                       <img src={displayIcon} alt={token.symbol} className="w-full h-full object-cover" />
                     ) : (
@@ -2272,7 +2273,7 @@ export const ProfileCard = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-black dark:text-white truncate text-base">
+                      <span className="font-medium text-foreground truncate text-sm">
                         {token.chain === 'iota' ? 'IOTA' : token.chain === 'eth' ? 'Ethereum' : token.chain === 'worldchain' ? 'Worldchain' : token.chain === 'base' ? 'Base' : token.chain === 'polygon' ? 'Polygon' : token.chain === 'arbitrum' ? 'Arbitrum' : token.chain === 'optimism' ? 'Optimism' : token.chain === 'hyperevm' ? 'HyperEVM' : token.chain === 'ton' ? 'TON' : (token.chain ? token.chain.charAt(0).toUpperCase() + token.chain.slice(1) : token.name)}
                       </span>
                     </div>
@@ -2294,7 +2295,7 @@ export const ProfileCard = ({
 
     if (panel === 'activity') {
       return (
-        <div className="h-full overflow-y-auto px-6 py-3 pb-6">
+        <div className="h-full overflow-y-auto px-4 py-3">
           {transactionsLoading && transactions.length === 0 ? (
             <div className="flex items-center justify-center py-16">
               <Loader2 className="w-10 h-10 animate-spin text-[#D4AF37]" />
@@ -2305,7 +2306,7 @@ export const ProfileCard = ({
               <p className="text-sm mt-2">Transaction history coming soon</p>
             </div>
           ) : (
-            <div className="space-y-3 max-w-xl mx-auto">
+            <div className="space-y-2 max-w-xl mx-auto">
               {transactions.map((tx: any, index: number) => (
                 <ActivityRow key={tx.id || tx.hash || `tx-${index}`} tx={tx} chainIcon={getChainIcon(tx.chain, 14)} iotaIcon={IOTA_ICON_URL} ethIcon={ETH_TOKEN_ICON_URL} tokens={portfolioTokens} />
               ))}
@@ -2347,27 +2348,27 @@ export const ProfileCard = ({
                     type="button"
                     onClick={(e) => { e.stopPropagation(); handleShareProfile(); }}
                     aria-label="Share profile"
-                    className="absolute top-24 left-6 z-40 w-11 h-11 rounded-full bg-white/90 dark:bg-black/50 border border-[#D4AF37]/60 backdrop-blur-sm flex items-center justify-center transition-all hover:bg-white dark:hover:bg-black/70 shadow-md"
+                    className="absolute bottom-3 left-5 z-40 w-9 h-9 rounded-full bg-background/90 border border-primary/60 backdrop-blur-sm flex items-center justify-center transition-all hover:bg-background shadow-md"
                   >
-                    <Share2 className="w-5 h-5 text-black dark:text-[#D4AF37]" strokeWidth={2} />
+                    <Share2 className="w-4 h-4 text-foreground" strokeWidth={2} />
                   </button>
                   )}
                   {/* Avatar positioned absolutely to overlay header - centered on left half */}
                   <div 
-                    className="absolute -bottom-20 left-[25%] transform -translate-x-1/2 z-30 cursor-pointer"
+                    className="absolute -bottom-16 left-[25%] transform -translate-x-1/2 z-30 cursor-pointer"
                     onClick={openAvatarGallery}
                   >
                     <div className="relative group">
                       {avatarPending ? (
-                        <div className="h-44 w-44 rounded-2xl shadow-xl bg-muted animate-pulse" />
+                        <div className="h-32 w-32 rounded-lg shadow-xl bg-muted animate-pulse" />
                       ) : (
-                        <Avatar className="h-44 w-44 rounded-2xl shadow-xl">
+                        <Avatar className="h-32 w-32 rounded-lg shadow-xl">
                           <AvatarImage 
                             src={normalizeMediaUrl(iotaOnchainProfile?.avatarUrl) || web3BioProfile?.avatar} 
                             alt={web3BioProfile?.displayName || 'User'}
-                            className="object-cover rounded-2xl"
+                            className="object-cover rounded-lg"
                           />
-                          <AvatarFallback className="rounded-2xl text-6xl bg-gradient-to-br from-[#D4AF37]/20 to-[#D4AF37]/5 text-[#D4AF37] font-bold">
+                          <AvatarFallback className="rounded-lg text-4xl bg-muted text-primary font-bold">
                             {(searchedIdentity?.split('.')[0]?.charAt(0) || web3BioProfile?.displayName?.charAt(0) || '?').toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -2396,12 +2397,12 @@ export const ProfileCard = ({
                 {/* 50:50 Split Content Area - extends to footer */}
                 <div className="flex flex-1 min-h-0">
                   {/* Left side - 50% - Profile info: white in light mode, black+gold gradient in dark */}
-                  <div className="w-1/2 flex flex-col min-h-0 border-r border-[#D4AF37]/20 bg-white dark:bg-black">
+                  <div className="w-1/2 flex flex-col min-h-0 border-r border-border bg-background">
                     {/* Left panel content - with top padding for avatar overlap */}
-                    <div className="flex-1 overflow-y-auto pt-[96px] pb-40">
-                      <div className="px-6 space-y-3">
+                    <div className="flex-1 overflow-y-auto pt-20 pb-28">
+                      <div className="px-5 space-y-2">
                       {/* Name */}
-                      <h2 className="text-2xl font-bold text-center text-black dark:text-white tracking-tight">
+                      <h2 className="text-xl font-semibold text-center text-foreground">
                         {getDisplayName()}
                       </h2>
 
@@ -2464,54 +2465,6 @@ export const ProfileCard = ({
                         </div>
                       )}
 
-                      {/* Desktop action pills - control right panel */}
-                      {(() => {
-                        const hasWorldchainNfts = worldchainNftsLoading || worldchainNftCount > 0;
-                        const hasTonNfts = tonNftsLoading || tonNftCount > 0;
-                        const hasNfts = (nfts && nfts.length > 0) || poaps.length > 0 || magicEdenNfts.length > 0 || hasWorldchainNfts || hlNfts.length > 0 || ensDomains.length > 0 || basenames.length > 0 || hasTonNfts || suinsCount > 0 || suinsLoading;
-                        const hasTokens = portfolioTokens.length > 0;
-                        const hasSocials = mergedSocialLinks.length > 0;
-                        const hasTransactions = transactions.length > 0;
-                        const hasReputation = hasTalentData || hasPolymarketData || udBadges.length > 0;
-
-                        const buttons: { title: string; onClick: () => void; panel?: 'nfts' | 'social' | 'tokens' | 'activity' | 'reputation' | 'wallets' }[] = [];
-                        if (hasTransactions) buttons.push({ title: 'Activity', panel: 'activity', onClick: () => setDesktopActivePanel('activity') });
-                        if (hasNfts) buttons.push({ title: 'NFTs', panel: 'nfts', onClick: () => { setDesktopActivePanel('nfts'); onEnsureOpenSeaNfts?.(); } });
-                        if (hasSocials) buttons.push({ title: 'Social', panel: 'social', onClick: () => setDesktopActivePanel('social') });
-                        if (hasTokens) buttons.push({ title: 'Tokens', panel: 'tokens', onClick: () => setDesktopActivePanel('tokens') });
-                        if (hasReputation) buttons.push({
-                          title: 'Reputation',
-                          panel: 'reputation',
-                          onClick: () => {
-                            if (isMobile) {
-                              setShowReputationModal(true);
-                            } else {
-                              setDesktopReputationCategory('main');
-                              setDesktopActivePanel('reputation');
-                            }
-                          },
-                        });
-                        if (linkedWalletOptions.length >= 2) buttons.push({ title: 'Wallets', panel: 'wallets', onClick: () => setDesktopActivePanel('wallets') });
-                        buttons.sort((a, b) => a.title.localeCompare(b.title));
-
-                        if (buttons.length === 0) return null;
-
-                        return (
-                          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                            {buttons.map((btn) => (
-                              <button
-                                key={btn.title}
-                                onClick={btn.onClick}
-                                className="dock-item py-2 px-4 rounded-xl text-sm font-semibold whitespace-nowrap text-[#D4AF37]"
-                                style={{ width: 'auto', height: 'auto' }}
-                              >
-                                {btn.title}
-                              </button>
-                            ))}
-                          </div>
-                        );
-                      })()}
-
                       {/* On-chain date */}
                       {firstTransactionDate && (
                         <div className="flex items-center justify-center gap-2 text-sm text-black/60 dark:text-white/60 pt-1">
@@ -2528,9 +2481,35 @@ export const ProfileCard = ({
                   </div>
 
                   {/* Right side - 50% - Content panels with themed background - extends to footer */}
-                  <div className="w-1/2 flex flex-col min-h-0 bg-white dark:bg-black border-l border-[#D4AF37]/20">
-                    {/* Panel header - with back button on left when in subcategory */}
-                    <div className="flex-shrink-0 px-6 py-4 bg-black/5 dark:bg-black/50">
+                  <div className="w-1/2 flex flex-col min-h-0 bg-background">
+                    <nav aria-label="Profile sections" className="flex-shrink-0 grid grid-cols-6 gap-1 border-b border-border bg-muted/40 p-2">
+                      {([
+                        { title: 'Activity', panel: 'activity' },
+                        { title: 'NFTs', panel: 'nfts' },
+                        { title: 'Reputation', panel: 'reputation' },
+                        { title: 'Social', panel: 'social' },
+                        { title: 'Tokens', panel: 'tokens' },
+                        { title: 'Wallets', panel: 'wallets' },
+                      ] as const).map(({ title, panel }) => (
+                        <Button
+                          key={panel}
+                          variant={desktopActivePanel === panel ? 'default' : 'ghost'}
+                          size="sm"
+                          aria-pressed={desktopActivePanel === panel}
+                          onClick={() => {
+                            setDesktopActivePanel(panel);
+                            if (panel === 'nfts') onEnsureOpenSeaNfts?.();
+                            if (panel === 'reputation') setDesktopReputationCategory('main');
+                          }}
+                          className="h-8 min-w-0 px-1 text-xs shadow-none hover:shadow-none"
+                        >
+                          {title}
+                        </Button>
+                      ))}
+                    </nav>
+                    {/* Collection details retain their own back control below navigation. */}
+                    {((desktopActivePanel === 'nfts' && nftCategory !== 'main') || (desktopActivePanel === 'reputation' && desktopReputationCategory !== 'main')) && (
+                    <div className="flex-shrink-0 border-b border-border px-4 py-2 bg-muted/20">
                       <div className="relative flex items-center justify-center">
                         {desktopActivePanel === 'nfts' && nftCategory !== 'main' && (
                           <button 
@@ -2556,7 +2535,7 @@ export const ProfileCard = ({
                               ? (desktopReputationCategory === 'badges' ? 'Unstoppable Badges' : 'Reputation')
                               : null;
                             return (
-                              <h3 className="text-xl font-bold text-[#D4AF37] capitalize">
+                              <h3 className="text-sm font-semibold text-primary capitalize">
                                 {repTitle || desktopActivePanel || 'Select a category'}
                               </h3>
                             );
@@ -2607,7 +2586,7 @@ export const ProfileCard = ({
                           }
                           return (
                             <div className="flex flex-col items-center">
-                              <h3 className="text-xl font-bold text-[#D4AF37] truncate max-w-[60vw]">{title}</h3>
+                              <h3 className="text-sm font-semibold text-primary truncate max-w-[60vw]">{title}</h3>
                               {total !== null && (
                                 <p className="text-xs text-muted-foreground">{total.toLocaleString()} NFTs</p>
                               )}
@@ -2617,8 +2596,9 @@ export const ProfileCard = ({
                       </div>
                     </div>
                     
+                    )}
                     {/* Panel content */}
-                    <div className="flex-1 overflow-y-auto pb-6 min-h-0">
+                    <div className="flex-1 overflow-y-auto min-h-0">
                     {desktopActivePanel === 'social' && renderDesktopPanelContent('social')}
                     {desktopActivePanel === 'tokens' && renderDesktopPanelContent('tokens')}
                     {desktopActivePanel === 'activity' && renderDesktopPanelContent('activity')}

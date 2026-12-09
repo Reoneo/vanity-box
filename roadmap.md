@@ -19,3 +19,8 @@
 - [x] Deploy and verify real-wallet activity and large NFT collections.
 - [ ] Numeric USD values for every token: blocked where market providers have no price; show unavailable instead.
 - [ ] Make frontend activity/NFT layout live: requires publishing.
+
+# Desktop profile refinement
+- [x] Move section buttons from profile details into the right panel header on desktop only.
+- [x] Compact desktop avatar, social items, token rows and spacing.
+- [x] Verify all six desktop sections switch, real profile social links render, and mobile actions remain unchanged.
