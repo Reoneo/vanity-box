@@ -6,6 +6,10 @@
   background: var(--profile-road-background);
 }
 
+.profile-road-error-text {
+  color: var(--profile-road-error);
+}
+
 /* Disable all animations during theme transitions */
 .theme-transitioning * {
   animation: none !important;

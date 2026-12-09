@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 
 // Loaded as its own chunk so the 3D library never weighs down the first paint.
 const Hyperspeed = lazy(() => import("@/components/Hyperspeed"));
+const FuzzyText = lazy(() => import("@/components/FuzzyText"));
 
 /**
  * Profile loading screen: the golden hyperspeed animation on its own, shown
@@ -38,6 +39,35 @@ export const ProfileLoadingScreen = ({ failed = false }: { failed?: boolean }) =
         />}
       </Suspense>
     </div>
+    {failed && (
+      <div className="absolute inset-0 flex items-center justify-center px-4">
+        <Suspense fallback={<span className="profile-road-error-text text-8xl font-black">404</span>}>
+          <FuzzyText
+            className="profile-road-error-text max-w-full"
+            fontSize={96}
+            colorSplit={0}
+            trigger="hover"
+            direction="horizontal"
+            baseIntensity={0.2}
+            hoverIntensity={0.5}
+            fuzzRange={30}
+            sliceSize={1}
+            fps={60}
+            transitionDuration={0}
+            intro
+            introDuration={1400}
+            letterSpacing={0}
+            enableHover
+            clickEffect={false}
+            glitchMode={false}
+            glitchInterval={2000}
+            glitchDuration={200}
+          >
+            404
+          </FuzzyText>
+        </Suspense>
+      </div>
+    )}
   </div>
   );
 };
