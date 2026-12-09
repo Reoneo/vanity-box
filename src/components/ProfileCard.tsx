@@ -2487,7 +2487,7 @@ export const ProfileCard = ({
                       items={[
                         { label: 'Activity', value: 'activity' },
                         { label: 'NFTs', value: 'nfts' },
-                        { label: 'Reputation', value: 'reputation' },
+                        { label: 'Rep', value: 'reputation' },
                         { label: 'Social', value: 'social' },
                         { label: 'Tokens', value: 'tokens' },
                         { label: 'Wallets', value: 'wallets' },
@@ -3357,7 +3357,7 @@ export const ProfileCard = ({
                       const buttons: { title: string; enabled: boolean; onClick: () => void }[] = [
                         { title: 'Activity', enabled: hasTransactions, onClick: () => setShowActivityOverlay(true) },
                         { title: 'NFTs', enabled: hasNfts, onClick: () => { setShowNftsOverlay(true); onEnsureOpenSeaNfts?.(); } },
-                        { title: 'Reputation', enabled: hasReputation, onClick: () => setShowReputationModal(true) },
+                        { title: 'Rep', enabled: hasReputation, onClick: () => setShowReputationModal(true) },
                         { title: 'Social', enabled: hasSocials, onClick: () => setShowAllSocials(true) },
                         { title: 'Tokens', enabled: hasTokens, onClick: () => setShowTokensOverlay(true) },
                         { title: 'Wallets', enabled: hasWallets, onClick: () => setShowWalletsOverlay(true) },
