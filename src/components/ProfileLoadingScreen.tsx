@@ -41,7 +41,7 @@ export const ProfileLoadingScreen = ({ failed = false }: { failed?: boolean }) =
     </div>
     {failed && (
       <div className="absolute inset-0 flex items-center justify-center px-4">
-        <Suspense fallback={<span className="profile-road-error-text text-8xl font-black">404</span>}>
+        <Suspense fallback={<span className="profile-road-error-text text-5xl sm:text-8xl font-black text-center">Not Found</span>}>
           <FuzzyText
             className="profile-road-error-text max-w-full"
             fontSize={96}
@@ -63,7 +63,7 @@ export const ProfileLoadingScreen = ({ failed = false }: { failed?: boolean }) =
             glitchInterval={2000}
             glitchDuration={200}
           >
-            404
+            Not Found
           </FuzzyText>
         </Suspense>
       </div>
