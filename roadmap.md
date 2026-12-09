@@ -11,6 +11,8 @@
 # Sharing and search appearance
 - [x] Set supplied landscape sharing image and exact preview title.
 - [x] Set supplied square image as the search favicon and verify delivered metadata.
+- [x] Share only the clean profile URL, without bio text or a separate image attachment.
+- [x] Verify the profile URL retains avatar-preview metadata.
 # November activity and collection improvements
 - [x] Review branded AI Overview eligibility: Google controls query-specific inclusion; no Search Console connection is available.
 - [x] Display current-price USD estimates or explicit unavailable values for all activity; verified Ethereum estimates on desktop.
