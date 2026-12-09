@@ -34,7 +34,7 @@ import { ENSDomainDetailModal } from "./ENSDomainDetailModal";
 import { ActivityGraph } from "./ActivityGraph";
 import { formatDistanceToNow } from "date-fns";
 import type { FarcasterCast } from "@/types/farcaster";
-import defaultHeader from '@/assets/default-header-pattern.png';
+import ensProfileHeader from '@/assets/ens-profile-header.svg.asset.json';
 import iotaHeaderPattern from '@/assets/iota-header-pattern.png';
 import vanityBoxAvatar from '@/assets/vanity-box-default-avatar.png';
 import ethLogoBlue from '@/assets/eth-logo-blue-circle.png';
@@ -301,6 +301,7 @@ export const ProfileCard = ({
   avatarPending = false,
 }: ProfileCardProps) => {
   const [copied, setCopied] = useState(false);
+  const [failedHeaderSource, setFailedHeaderSource] = useState<string | null>(null);
   const [selectedPoap, setSelectedPoap] = useState<any>(null);
   const [selectedNft, setSelectedNft] = useState<any>(null);
   const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
@@ -1304,6 +1305,14 @@ export const ProfileCard = ({
   }, [searchedChainLabel]);
 
   const searchedMediaIcon = searchedChainLabel === 'IOTA' ? CHAIN_MEDIA.iota.icon : CHAIN_MEDIA.ethereum.icon;
+  const profileName = (searchedIdentity || web3BioProfile?.identity || '').toLowerCase();
+  const isEnsProfile = profileName.endsWith('.eth') || profileName.endsWith('.box') || web3BioProfile?.platform === 'ens';
+  const fallbackHeader = isEnsProfile ? ensProfileHeader.url : iotaHeaderPattern;
+  const requestedHeader = normalizeMediaUrl(web3BioProfile?.header);
+  const profileHeader = requestedHeader && requestedHeader !== failedHeaderSource ? requestedHeader : fallbackHeader;
+  const handleHeaderError = () => {
+    if (requestedHeader && profileHeader !== fallbackHeader) setFailedHeaderSource(requestedHeader);
+  };
 
   const avatarSlides = useMemo(() => {
     return [
@@ -1330,7 +1339,7 @@ export const ProfileCard = ({
         key: 'searched-header',
         label: searchedChainLabel,
         title: searchedHeaderTitle,
-        image: normalizeMediaUrl(web3BioProfile?.header) || iotaHeaderPattern,
+        image: profileHeader,
         icon: searchedMediaIcon,
       },
       {
@@ -1341,7 +1350,7 @@ export const ProfileCard = ({
         icon: CHAIN_MEDIA.iota.icon,
       },
     ].filter((item) => Boolean(item.image && item.title));
-  }, [iotaOnchainProfile, searchedChainLabel, searchedHeaderTitle, searchedMediaIcon, web3BioProfile?.header]);
+  }, [iotaOnchainProfile, searchedChainLabel, searchedHeaderTitle, searchedMediaIcon, profileHeader]);
 
   const activeMediaSlides = showAvatarPopup ? avatarSlides : headerSlides;
   const activeMediaItem = activeMediaSlides[Math.min(mediaSlideIndex, Math.max(activeMediaSlides.length - 1, 0))];
@@ -2326,7 +2335,8 @@ export const ProfileCard = ({
                     onClick={openHeaderGallery}
                   >
                     <img
-                      src={web3BioProfile?.header || iotaHeaderPattern}
+                      src={profileHeader}
+                      onError={handleHeaderError}
                       alt="Header"
                       className="block w-full h-full object-cover"
                     />
@@ -3198,7 +3208,8 @@ export const ProfileCard = ({
                     onClick={openHeaderGallery}
                   >
                     <img
-                      src={web3BioProfile?.header || iotaHeaderPattern}
+                      src={profileHeader}
+                      onError={handleHeaderError}
                       alt="Header"
                       className="block w-full h-full object-cover"
                     />
