@@ -2631,14 +2631,11 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                     },
                     isActive: false,
                   }] : []),
-                  {
+                  // Profile icon only once a wallet is connected
+                  ...(walletAddress ? [{
                     icon: <User className="w-6 h-6 text-[#D4AF37]" />,
                     label: t('profile'),
                     onClick: async () => {
-                      if (!walletAddress) {
-                        toast.error('Please connect your wallet first');
-                        return;
-                      }
 
                       // Load the connected user's own profile.
                       // For IOTA wallets, a raw address lookup often returns no results — prefer the resolved .iota name.
@@ -2656,6 +2653,13 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                       if (searchIdentifier) guard(() => handleSearch(searchIdentifier));
                     },
                     isActive: activeDockSection === 'profile',
+                  }] : []),
+                  // Share the profile being viewed
+                  {
+                    icon: <Share2 className="w-6 h-6 text-[#D4AF37]" />,
+                    label: 'Share',
+                    onClick: () => window.dispatchEvent(new CustomEvent('vanity-share-profile')),
+                    isActive: false,
                   },
                    // Only show Edit pencil when viewing own profile
                    // For .iota profiles, also compare against iotaOwnerAddress since web3BioProfile.address may differ
@@ -2691,7 +2695,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                     isActive: false,
                   }] : []),
                   // Passkey icon — show when no wallet is connected, or when prompting to create a Vanity wallet
-                  ...((!walletAddress || vanityWalletPromptActive) ? [{
+                  ...((!walletAddress || connectedWalletType === 'walletconnect' || vanityWalletPromptActive) ? [{
                     icon: <Fingerprint className={`w-6 h-6 text-[#D4AF37] ${vanityWalletPromptActive ? 'animate-pulse drop-shadow-[0_0_12px_#D4AF37]' : ''}`} />,
                     label: 'Passkey',
                     onClick: () => setShowPasskeyModal(true),

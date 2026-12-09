@@ -2028,6 +2028,15 @@ export const ProfileCard = ({
     }
   };
 
+  // The dock's Share button asks the open profile to share itself.
+  const shareProfileRef = useRef(handleShareProfile);
+  shareProfileRef.current = handleShareProfile;
+  useEffect(() => {
+    const onShare = () => { shareProfileRef.current(); };
+    window.addEventListener('vanity-share-profile', onShare);
+    return () => window.removeEventListener('vanity-share-profile', onShare);
+  }, []);
+
   const linkedWalletOptions = useMemo(() => {
     const options: Array<{ key: string; label: string; address: string; icon: string; alt: string }> = [];
     if (linkedEvmAddress) options.push({ key: 'ethereum', label: CHAIN_MEDIA.ethereum.label, address: linkedEvmAddress, icon: CHAIN_MEDIA.ethereum.icon, alt: CHAIN_MEDIA.ethereum.alt });
@@ -2343,17 +2352,6 @@ export const ProfileCard = ({
                       className="block w-full h-full object-cover"
                     />
                   </div>
-                  {/* Share button - clears gold side border on desktop */}
-                  {!anySectionOpen && (
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); handleShareProfile(); }}
-                    aria-label="Share profile"
-                    className="absolute bottom-3 left-5 z-40 w-9 h-9 rounded-full bg-background/90 border border-primary/60 backdrop-blur-sm flex items-center justify-center transition-all hover:bg-background shadow-md"
-                  >
-                    <Share2 className="w-4 h-4 text-foreground" strokeWidth={2} />
-                  </button>
-                  )}
                   {/* Avatar positioned absolutely to overlay header - centered on left half */}
                   <div 
                     className="absolute -bottom-16 left-[25%] transform -translate-x-1/2 z-30 cursor-pointer"
@@ -3186,17 +3184,6 @@ export const ProfileCard = ({
                       className="block w-full h-full object-cover"
                     />
                   </div>
-                  {/* Share button - top-left of header image, same as desktop */}
-                  {!anySectionOpen && (
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); handleShareProfile(); }}
-                    aria-label="Share profile"
-                    className="absolute top-1/2 -translate-y-1/2 left-4 z-40 w-10 h-10 rounded-full bg-white/90 dark:bg-black/50 border border-[#D4AF37]/60 backdrop-blur-sm flex items-center justify-center transition-all hover:bg-white dark:hover:bg-black/70 shadow-md"
-                  >
-                    <Share2 className="w-[18px] h-[18px] text-black dark:text-[#D4AF37]" strokeWidth={2} />
-                  </button>
-                  )}
                 </div>
 
 

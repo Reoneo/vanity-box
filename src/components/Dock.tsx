@@ -29,6 +29,7 @@ export default function Dock({
             style={{ width: baseItemSize, height: baseItemSize }}
             tabIndex={0}
             role="button"
+            aria-label={item.label}
             aria-haspopup="true"
           >
             <DockIcon>{item.icon}</DockIcon>

@@ -32,6 +32,8 @@ import { usePasskeyWallet, isValidIotaAddress } from '@/hooks/usePasskeyWallet';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { PasskeyBinding } from '@/types/passkey';
+import { useWalletConnect, setEvmLinking } from '@/contexts/WalletConnectContext';
+import { EthWalletPasskeyLink, ConnectModalWatcher } from '@/components/EthWalletPasskeyLink';
 
 /* ─────────── Session storage key ─────────── */
 const PASSKEY_IOTA_SESSION_KEY = 'vanity_passkey_iota_address';
@@ -286,14 +288,20 @@ export function PasskeyWalletModal({
   const { setPasskeyConnected } = useIotaWallet();
   const wallet = useIotaWalletDetection(open);
 
-  const [activeTab, setActiveTab] = useState<'create' | 'signin' | 'link'>('create');
+  const { isReady: evmReady } = useWalletConnect();
+  const [activeTab, setActiveTab] = useState<'create' | 'signin' | 'link' | 'ethereum'>('create');
+  // Passkey address created from the Ethereum card, held until the Ethereum signature links it
+  const [pendingLinkAddress, setPendingLinkAddress] = useState<string | null>(null);
+  const ethLinkFlowRef = useRef(false);
+  // The wallet chooser needs the screen to itself; this window returns when it closes
+  const [walletChooserOpen, setWalletChooserOpen] = useState(false);
   const [confirmUnbind, setConfirmUnbind] = useState<string | null>(null);
   const [tabError, setTabError] = useState<string | null>(null);
   const [showBindings, setShowBindings] = useState(false);
 
   // Clear errors when switching tabs
   const handleTabChange = (tab: string) => {
-    setActiveTab(tab as 'create' | 'signin' | 'link');
+    setActiveTab(tab as 'create' | 'signin' | 'link' | 'ethereum');
     setTabError(null);
     resetHookError();
   };
@@ -306,6 +314,11 @@ export function PasskeyWalletModal({
   // Emit + auto-close when createdWalletAddress is set after create
   useEffect(() => {
     if (createdWalletAddress && currentStep === 'complete') {
+      if (ethLinkFlowRef.current) {
+        // Ethereum card: wait for the Ethereum signature before switching to the passkey wallet
+        setPendingLinkAddress(createdWalletAddress);
+        return;
+      }
       emitPasskeyWalletConnected(createdWalletAddress, setPasskeyConnected);
       toast.success('Passkey wallet created!');
       // Close modal after brief success flash
@@ -326,6 +339,39 @@ export function PasskeyWalletModal({
     }
     // Success is handled by the useEffect above
   };
+
+  /* ── Ethereum wallet + passkey link handlers ── */
+  const handleCreateForEthLink = async () => {
+    setTabError(null);
+    ethLinkFlowRef.current = true;
+    const success = await createPasskeyWallet();
+    if (!success) {
+      ethLinkFlowRef.current = false;
+      setTimeout(() => {
+        setTabError(hookError || 'Passkey creation failed. Please try again.');
+      }, 50);
+    }
+    return success;
+  };
+
+  const handleEthLinkFinished = (address: string, linked: boolean) => {
+    ethLinkFlowRef.current = false;
+    setPendingLinkAddress(null);
+    emitPasskeyWalletConnected(address, setPasskeyConnected);
+    setEvmLinking(false);
+    toast.success(linked ? 'Ethereum wallet linked to your passkey wallet' : 'Passkey wallet created');
+    setTimeout(() => onClose(), 600);
+  };
+
+  // Closing the window mid-link still signs the user in to the passkey wallet they just created.
+  useEffect(() => {
+    if (!open && pendingLinkAddress) {
+      ethLinkFlowRef.current = false;
+      emitPasskeyWalletConnected(pendingLinkAddress, setPasskeyConnected);
+      setPendingLinkAddress(null);
+      setEvmLinking(false);
+    }
+  }, [open, pendingLinkAddress, setPasskeyConnected]);
 
   /* ── Sign In Handler ── */
   const handleSignIn = async () => {
@@ -401,7 +447,9 @@ export function PasskeyWalletModal({
   const isBusy = isCreating || isAuthenticating || isBinding;
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!isBusy) onClose(); }}>
+    <>
+    {evmReady && open && <ConnectModalWatcher onChange={setWalletChooserOpen} />}
+    <Dialog open={open && !walletChooserOpen} onOpenChange={(v) => { if (!isBusy) onClose(); }}>
       <DialogContent className="sm:max-w-[440px] mx-auto max-h-[85vh] p-0 gap-0 rounded-2xl border-border/50 bg-background/95 backdrop-blur-xl overflow-hidden">
         {/* Header */}
         <div className="px-5 pt-5 pb-3">
@@ -436,7 +484,7 @@ export function PasskeyWalletModal({
           )}
 
           {/* Success state */}
-          {currentStep === 'complete' && (
+          {currentStep === 'complete' && !pendingLinkAddress && (
             <div className="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-500/8 border border-emerald-500/20">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
               <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
@@ -524,7 +572,34 @@ export function PasskeyWalletModal({
               )}
             </ActionCard>
 
-            {/* Link Wallet option intentionally removed per product decision. */}
+            {/* Ethereum wallet (WalletConnect) Card */}
+            <ActionCard
+              active={activeTab === 'ethereum'}
+              onClick={() => handleTabChange('ethereum')}
+              icon={<Wallet className="w-4.5 h-4.5" />}
+              title="Wallet Connect"
+              subtitle="Connect your existing Ethereum wallet"
+              disabled={isBusy}
+            >
+              {activeTab === 'ethereum' && (
+                evmReady ? (
+                  <EthWalletPasskeyLink
+                    iotaAddress={pendingLinkAddress}
+                    isCreating={isCreating}
+                    onCreatePasskey={handleCreateForEthLink}
+                    onFinished={handleEthLinkFinished}
+                    onError={setTabError}
+                  />
+                ) : (
+                  <p className="pt-3 text-xs text-muted-foreground flex items-center gap-2">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Preparing wallet connection…
+                  </p>
+                )
+              )}
+            </ActionCard>
+
+            {/* IOTA extension "Link Wallet" option intentionally removed per product decision. */}
           </div>
 
           {/* Active bindings (collapsible) */}
@@ -556,6 +631,7 @@ export function PasskeyWalletModal({
         </div>
       </DialogContent>
     </Dialog>
+    </>
   );
 }
 
