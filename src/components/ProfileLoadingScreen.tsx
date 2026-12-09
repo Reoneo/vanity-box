@@ -40,7 +40,7 @@ export const ProfileLoadingScreen = ({ failed = false }: { failed?: boolean }) =
       </Suspense>
     </div>
     {failed && (
-      <div className="absolute inset-0 flex items-center justify-center px-4">
+      <div className="absolute left-0 right-0 top-[28%] -translate-y-1/2 flex items-center justify-center px-4">
         <Suspense fallback={<span className="profile-road-error-text text-5xl sm:text-8xl font-black text-center">Not Found</span>}>
           <FuzzyText
             className="profile-road-error-text max-w-full"
