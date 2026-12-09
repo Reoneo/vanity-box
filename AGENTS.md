@@ -15,3 +15,5 @@
 - Load heavy rendering libraries (for example the 3D/WebGL stack behind animated backgrounds) through a lazy chunk so first paint and profile resolution never wait on them; the fallback UI must already be on screen.
 - Keep the profile-loading scene mounted on resolution failure, switch to the error palette and brake its shared motion delta to zero over 450ms (immediately for reduced motion), including camera easing; this preserves road position without an abrupt stop.
 - Lazy-load the React Bits FuzzyText canvas only for failed profile lookups; it overlays the stopped road without delaying successful profile loading.
+# Hyperliquid Names
+- `.hl` names resolve in the browser through `src/lib/hlNames.ts` (one full-record request keyed by the standard namehash, using HL Names' published public key); keep `.hl` out of the Unstoppable Domains catch-all so missing names fail fast.

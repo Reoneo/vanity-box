@@ -3,6 +3,7 @@ import { createPublicClient, http, fallback } from 'viem';
 import { mainnet } from 'viem/chains';
 import { normalize } from 'viem/ens';
 import { iotaJsonRpc, isValidIotaAddress } from '@/lib/iota/client';
+import { fetchHlProfile, isHlName } from '@/lib/hlNames';
 
 /**
  * Profile data structure returned by the resolver
@@ -841,6 +842,7 @@ export function useProfileResolver() {
       const isVetDomain = normalized.endsWith('.vet');
       const isIotaDomain = normalized.endsWith('.iota');
       const isSuiDomain = normalized.endsWith('.sui');
+      const isHlDomain = isHlName(normalized);
 
       const isEthDomain = normalized.endsWith('.eth') && !normalized.endsWith('.base.eth');
       const isBoxDomain = /\.box$/i.test(normalized);
@@ -851,7 +853,7 @@ export function useProfileResolver() {
       const web3BioTLDs = ['.sol', '.world.id', '.base.eth'];
       const isWeb3BioCompatible = web3BioTLDs.some((tld) => normalized.endsWith(tld));
 
-      const isUdDomain = !isWalletAddress && !isVetDomain && !isIotaDomain && !isSuiDomain && !isEnsDomain && !isWeb3BioCompatible && isUnstoppableDomain(normalized);
+      const isUdDomain = !isWalletAddress && !isVetDomain && !isIotaDomain && !isSuiDomain && !isHlDomain && !isEnsDomain && !isWeb3BioCompatible && isUnstoppableDomain(normalized);
 
       let resolverResult: ResolverResult = { ok: false, source: 'fallback', profile: null };
 
@@ -909,6 +911,18 @@ export function useProfileResolver() {
         debug.timingsMs.sui = Date.now() - suiStart;
         if (suiProfile) {
           resolverResult = { ok: true, source: 'fallback', profile: suiProfile };
+        } else {
+          resolverResult = { ok: false, source: 'fallback', profile: null, notFound: true };
+        }
+      }
+      // Route 1c: .hl domains — Hyperliquid Names full record (wallet, avatar, bio, socials)
+      else if (isHlDomain) {
+        debug.tried.push('hl');
+        const hlStart = Date.now();
+        const hlProfile = await fetchHlProfile(normalized);
+        debug.timingsMs.hl = Date.now() - hlStart;
+        if (hlProfile) {
+          resolverResult = { ok: true, source: 'fallback', profile: hlProfile };
         } else {
           resolverResult = { ok: false, source: 'fallback', profile: null, notFound: true };
         }
@@ -1201,6 +1215,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
     const isVetDomain = normalized.endsWith('.vet');
     const isIotaDomain = normalized.endsWith('.iota');
     const isSuiDomain = normalized.endsWith('.sui');
+      const isHlDomain = isHlName(normalized);
 
     const isEthDomain = normalized.endsWith('.eth') && !normalized.endsWith('.base.eth');
     const isBoxDomain = /\.box$/i.test(normalized);
@@ -1211,7 +1226,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
     const web3BioTLDs = ['.sol', '.world.id', '.base.eth'];
     const isWeb3BioCompatible = web3BioTLDs.some((tld) => normalized.endsWith(tld));
 
-    const isUdDomain = !isWalletAddress && !isVetDomain && !isIotaDomain && !isSuiDomain && !isEnsDomain && !isWeb3BioCompatible && isUnstoppableDomain(normalized);
+    const isUdDomain = !isWalletAddress && !isVetDomain && !isIotaDomain && !isSuiDomain && !isHlDomain && !isEnsDomain && !isWeb3BioCompatible && isUnstoppableDomain(normalized);
 
     let resolverResult: ResolverResult = { ok: false, source: 'fallback', profile: null };
 
@@ -1249,6 +1264,18 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
       debug.timingsMs.sui = Date.now() - suiStart;
       if (suiProfile) {
         resolverResult = { ok: true, source: 'fallback', profile: suiProfile };
+      } else {
+        resolverResult = { ok: false, source: 'fallback', profile: null, notFound: true };
+      }
+    }
+    // Route 1c: .hl domains — Hyperliquid Names full record (wallet, avatar, bio, socials)
+    else if (isHlDomain) {
+      debug.tried.push('hl');
+      const hlStart = Date.now();
+      const hlProfile = await fetchHlProfile(normalized);
+      debug.timingsMs.hl = Date.now() - hlStart;
+      if (hlProfile) {
+        resolverResult = { ok: true, source: 'fallback', profile: hlProfile };
       } else {
         resolverResult = { ok: false, source: 'fallback', profile: null, notFound: true };
       }
