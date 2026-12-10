@@ -1,5 +1,6 @@
 import { fetchEnsDomains } from "@/lib/ensDomainsFetch";
 import { profileShareUrl } from '@/lib/profileShare';
+import { useProfileFavicon } from '@/hooks/useProfileFavicon';
 import './Dock.css';
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -1314,6 +1315,9 @@ export const ProfileCard = ({
   const handleHeaderError = () => {
     if (requestedHeader && profileHeader !== fallbackHeader) setFailedHeaderSource(requestedHeader);
   };
+
+  // Phone share sheets show the page icon beside the link: make it this profile's avatar.
+  useProfileFavicon(avatarPending ? null : normalizeMediaUrl(iotaOnchainProfile?.avatarUrl) || normalizeMediaUrl(web3BioProfile?.avatar));
 
   const avatarSlides = useMemo(() => {
     return [

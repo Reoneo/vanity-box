@@ -45,3 +45,7 @@
 - [x] Phone profiles show "Reputation" instead of "Rep"; desktop unchanged.
 - [x] Preview picture is a plain JPG on vanity.box, like the homepage picture.
 - [ ] Publish, then test WhatsApp with a profile not shared there before.
+
+# Share sheet thumbnail and Telegram picture
+- [x] Page icon on a profile is the profile's avatar, so the phone share sheet shows it instead of the logo (icon swap checked at phone size; the share sheet itself needs the owner's phone).
+- [x] Confirmed the live preview picture is the header banner behind the avatar with no black bars; Telegram's black-bar picture is one it saved from an earlier version.
