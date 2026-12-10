@@ -22,7 +22,7 @@ const SUPABASE_PROJECT = "gdjjboorqviobvvygpca";
 // The same preview picture the app's own pages name (src/lib/profileShare.ts): header banner
 // behind the rounded avatar, 1200x630. Never the square og-image function, which apps letterbox
 // with black bars. Keep CARD_VERSION equal to the one in share-preview.js.
-const CARD_VERSION = "6";
+const CARD_VERSION = "9";
 const cardImageUrl = (name) => `https://vanity.box/api/public/og/${encodeURIComponent(name.toLowerCase())}.jpg?v=${CARD_VERSION}`;
 const SUPABASE_BLUESKY_GET = `https://${SUPABASE_PROJECT}.supabase.co/functions/v1/get-bluesky-did`;
 

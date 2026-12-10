@@ -52,7 +52,7 @@ describe("share link worker", () => {
   });
 
   it("names a JPG rendering of the card and only embeds images it recognises", () => {
-    expect(cardImageUrl("vitalik.eth")).toBe("https://vanity.box/api/public/og/vitalik.eth.jpg?v=6");
+    expect(cardImageUrl("vitalik.eth")).toBe("https://vanity.box/api/public/og/vitalik.eth.jpg?v=9");
     expect(sniffImageType(new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe("image/jpeg");
     expect(sniffImageType(new Uint8Array([0x3c, 0x73, 0x76, 0x67, 0, 0, 0, 0, 0, 0, 0, 0]))).toBeNull();
   });
@@ -85,6 +85,34 @@ describe(".vanity preview images", () => {
       expect(card?.svg).toContain('width="1200" height="630" preserveAspectRatio="xMidYMid slice"');
       expect(requested).toContain(defaultBannerUrl("mrs.vanity"));
       expect(requested.some((url) => url.includes("default-avatar") || url.includes("og-image"))).toBe(false);
+    } finally { fetchMock.mockRestore(); }
+  });
+  it("uses the linked Vanity profile's avatar and header, as the profile page does", async () => {
+    const jpg = () => new Response(new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+    const wallet = `0x${"1c".repeat(32)}`;
+    const requested = [];
+    const fetchMock = spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      requested.push(url);
+      if (url.includes("/profile/public/")) return Response.json({ profile: { imageType: "default" }, metadata: { owner: "0xF47eca860a1ff9ad4c7fa832fbc05a4eb0e8329f" }, records: {} });
+      if (url.includes("/metadata/")) return Response.json({});
+      if (url.endsWith("/get-iota-name-by-evm")) {
+        expect(JSON.parse(init.body).evmAddresses).toEqual(["0xf47eca860a1ff9ad4c7fa832fbc05a4eb0e8329f"]);
+        return Response.json({ success: true, iotaName: `${wallet}.iota` });
+      }
+      if (url.endsWith("/verify-profile-integrity")) {
+        expect(JSON.parse(init.body).iotaName).toBe(wallet);
+        return Response.json({ verified: true, profile: { avatarUrl: "https://img.example/avatar.jpg", headerUrl: "https://img.example/header.jpg" } });
+      }
+      if (url.startsWith("https://img.example/")) return jpg();
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    try {
+      const card = await buildCard("mrs.vanity");
+      expect(card?.svg.match(/<image /g)?.length).toBe(2);
+      expect(requested).toContain("https://img.example/avatar.jpg");
+      expect(requested).toContain("https://img.example/header.jpg");
+      expect(requested).not.toContain(defaultBannerUrl("mrs.vanity"));
     } finally { fetchMock.mockRestore(); }
   });
 });

@@ -86,7 +86,7 @@ const CARD_H = 630;
 // 75% of the card height, then a further 10% smaller.
 const AVATAR_SIZE = Math.round(Math.round(CARD_H * 0.75) * 0.9);
 const AVATAR_RADIUS = 58;
-const CARD_VERSION = "6";
+const CARD_VERSION = "9";
 // The banners the profile page shows when a profile has none of its own (or its own no longer loads).
 // Card-sized JPG copies in public/share/, because the card can only embed raster images.
 const DEFAULT_ENS_BANNER = `${SITE}/share/default-ens-header.jpg`;
@@ -155,19 +155,62 @@ export function fallbackSvg(imageDataUri) {
 </svg>`;
 }
 
-async function imageDataUri(url) {
+const IMAGE_REQUEST_HEADERS = {
+  accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+  "accept-language": "en-GB,en;q=0.9",
+  "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+};
+
+/** A picture's bytes and type, or null when it does not load in time or is not a picture. */
+async function fetchImage(url, timeout) {
   try {
-    const r = await fetch(url, { signal: AbortSignal.timeout(7000) });
+    // Asked for the way a browser asks: some image hosts never answer a bare request.
+    const r = await fetch(url, { headers: IMAGE_REQUEST_HEADERS, signal: AbortSignal.timeout(timeout) });
     if (!r.ok) return null;
     const length = Number(r.headers.get("content-length") || 0);
     if (length > MAX_AVATAR_BYTES) return null;
     const bytes = new Uint8Array(await r.arrayBuffer());
     if (bytes.length > MAX_AVATAR_BYTES) return null;
     const type = sniffImageType(bytes);
-    return type ? `data:${type};base64,${toBase64(bytes)}` : null;
+    return type ? { bytes, type } : null;
   } catch {
     return null;
   }
+}
+
+const IMAGE_COPY_SECONDS = 30 * 24 * 3600;
+
+/**
+ * A picture ready to embed in the card. Owners keep pictures on hosts that are
+ * slow or drop requests from servers (postimg answers about one in three), so:
+ *   - a copy of every picture that loaded is kept for a month under its own
+ *     address, which changes when the owner picks a new picture;
+ *   - a picture that does not load is asked for again through a public image
+ *     relay, then once more directly, before the card goes without it.
+ */
+async function imageDataUri(url) {
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const key = new Request(`${SHARE_HOST}/__picture?u=${encodeURIComponent(url)}`, { method: "GET" });
+  let image = null;
+  try {
+    const kept = cache ? await cache.match(key) : null;
+    if (kept) {
+      const bytes = new Uint8Array(await kept.arrayBuffer());
+      const type = sniffImageType(bytes);
+      if (type) return `data:${type};base64,${toBase64(bytes)}`;
+    }
+  } catch { /* fall through to loading it */ }
+  const relay = `https://external-content.duckduckgo.com/iu/?u=${encodeURIComponent(url)}`;
+  image = (await fetchImage(url, 8000)) || (await fetchImage(relay, 8000)) || (await fetchImage(url, 8000));
+  if (!image) return null;
+  try {
+    if (cache) {
+      await cache.put(key, new Response(image.bytes, {
+        headers: { "content-type": image.type, "cache-control": `public, max-age=${IMAGE_COPY_SECONDS}` },
+      }));
+    }
+  } catch { /* keeping a copy is a bonus */ }
+  return `data:${image.type};base64,${toBase64(image.bytes)}`;
 }
 
 /** The profile's own avatar address, or null when it has none. */
@@ -218,6 +261,55 @@ export function vanityMedia(profileData, metadata) {
   };
 }
 
+const BACKEND_FN = "https://gdjjboorqviobvvygpca.supabase.co/functions/v1";
+// Publishable key, the same one the site's pages carry.
+const BACKEND_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdkampib29ycXZpb2J2dnlncGNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc1NDY1NDIsImV4cCI6MjA3MzEyMjU0Mn0.88t9gQHYr2kWB3P0Prd1ehRTsP3hYemV6PEkOLQa7tE";
+const IOTA_WALLET_REGEX = /^0x[a-f0-9]{64}$/;
+
+async function backend(fn, body, timeout = 6000) {
+  try {
+    const r = await fetch(`${BACKEND_FN}/${fn}`, {
+      method: "POST",
+      headers: { apikey: BACKEND_KEY, authorization: `Bearer ${BACKEND_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeout),
+    });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Wallets a UD profile is owned by or verified for, lowercased, owner first. */
+export function ownerWallets(profileData) {
+  const found = [profileData?.metadata?.owner, ...(profileData?.cryptoVerifications || []).map((v) => v?.address)];
+  return [...new Set(found.map((a) => String(a || "").toLowerCase()).filter((a) => /^0x[a-f0-9]{40}$/.test(a)))];
+}
+
+/** Avatar and header from a saved Vanity profile (the IPFS one the page shows). */
+export function savedProfileMedia(saved) {
+  return { avatar: mediaUrl(saved?.avatarUrl), banner: mediaUrl(saved?.headerUrl) };
+}
+
+/**
+ * The Vanity profile linked to these wallets: the profile page shows its
+ * avatar and header on a .vanity name, so the card has to read it too.
+ */
+async function linkedProfileMedia(wallets) {
+  if (!wallets.length) return { avatar: null, banner: null };
+  const linked = await backend("get-iota-name-by-evm", { evmAddresses: wallets, evmAddress: wallets[0] });
+  const raw = String(linked?.iotaName || "").toLowerCase();
+  if (!raw) return { avatar: null, banner: null };
+  const wallet = raw.replace(/\.iota$/, "");
+  if (IOTA_WALLET_REGEX.test(wallet)) {
+    // Slow: it reads the saved profile from IPFS and checks it, often 4-7 seconds.
+    const result = await backend("verify-profile-integrity", { iotaName: wallet }, 15000);
+    return savedProfileMedia(result?.verified ? result.profile : null);
+  }
+  const result = await backend("get-iota-onchain-profile", { name: raw.endsWith(".iota") ? raw : `${raw}.iota` });
+  return savedProfileMedia(result?.success ? result.profile : null);
+}
+
 async function resolveProfileMedia(name) {
   if (name.endsWith(".vanity")) {
     const encoded = encodeURIComponent(name);
@@ -225,7 +317,10 @@ async function resolveProfileMedia(name) {
       json(`https://api.unstoppabledomains.com/profile/public/${encoded}`),
       json(`https://api.unstoppabledomains.com/metadata/${encoded}`),
     ]);
-    return vanityMedia(profile, metadata);
+    const own = vanityMedia(profile, metadata);
+    // Same order as the profile page: the linked Vanity profile's pictures first.
+    const linked = await linkedProfileMedia(ownerWallets(profile));
+    return { avatar: linked.avatar || own.avatar, banner: linked.banner || own.banner };
   }
   const [avatar, banner] = await Promise.all([resolveAvatarUrl(name), resolveBannerUrl(name)]);
   return { avatar, banner };
@@ -271,6 +366,9 @@ export async function buildCard(name) {
     if (!artwork) return null;
     svg = fallbackSvg(artwork);
   }
+  // A picture the profile has but that would not load (a slow host, or a dead link):
+  // keep this card only briefly, so the next request tries the picture again.
+  if ((avatarUrl && !ownAvatar) || (bannerUrl && !ownBanner)) return { svg, cacheControl: "public, max-age=120" };
   // Short for cards without an avatar, so a newly set avatar shows up soon.
   return { svg, cacheControl: ownAvatar ? "public, max-age=3600" : "public, max-age=300" };
 }

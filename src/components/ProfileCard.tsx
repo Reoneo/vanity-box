@@ -1,5 +1,5 @@
 import { fetchEnsDomains } from "@/lib/ensDomainsFetch";
-import { profileShareUrl } from '@/lib/profileShare';
+import { profileNameFromPath, profilePreviewImageUrl, profileShareUrl } from '@/lib/profileShare';
 import { useProfileFavicon } from '@/hooks/useProfileFavicon';
 import './Dock.css';
 import { Card } from "@/components/ui/card";
@@ -1318,6 +1318,14 @@ export const ProfileCard = ({
 
   // Phone share sheets show the page icon beside the link: make it this profile's avatar.
   useProfileFavicon(avatarPending ? null : normalizeMediaUrl(iotaOnchainProfile?.avatarUrl) || normalizeMediaUrl(web3BioProfile?.avatar));
+
+  // Drawing a profile's link-preview picture can take several seconds the first time.
+  // Ask for it while the profile is open, so it is ready before the link is pasted into a chat.
+  useEffect(() => {
+    const name = profileNameFromPath(window.location.pathname);
+    if (!name) return;
+    new Image().src = profilePreviewImageUrl(name);
+  }, [profileName]);
 
   const avatarSlides = useMemo(() => {
     return [

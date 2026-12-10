@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/public/og/$file")({
         const name = profileNameFromPath(`/${params.file.replace(/\.jpe?g$/i, "")}`);
         if (!name) return new Response("Not found", { status: 404 });
         try {
-          const card = await fetch(profileCardSourceUrl(name), { signal: AbortSignal.timeout(20_000) });
+          const card = await fetch(profileCardSourceUrl(name), { signal: AbortSignal.timeout(40_000) });
           const type = card.headers.get("content-type") ?? "";
           if (!card.ok || !type.startsWith("image/jpeg")) return await homePicture();
           const bytes = await card.arrayBuffer();
