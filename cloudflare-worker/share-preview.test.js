@@ -1,5 +1,5 @@
-import { describe, expect, it } from "bun:test";
-import { cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, sniffImageType } from "./share-preview.js";
+import { describe, expect, it, spyOn } from "bun:test";
+import { buildCard, vanityMedia, cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, sniffImageType } from "./share-preview.js";
 
 describe("share link worker", () => {
   it("gives every chat app the preview page and sends people to the profile", () => {
@@ -52,8 +52,39 @@ describe("share link worker", () => {
   });
 
   it("names a JPG rendering of the card and only embeds images it recognises", () => {
-    expect(cardImageUrl("vitalik.eth")).toBe("https://vanity.box/api/public/og/vitalik.eth.jpg?v=5");
+    expect(cardImageUrl("vitalik.eth")).toBe("https://vanity.box/api/public/og/vitalik.eth.jpg?v=6");
     expect(sniffImageType(new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe("image/jpeg");
     expect(sniffImageType(new Uint8Array([0x3c, 0x73, 0x76, 0x67, 0, 0, 0, 0, 0, 0, 0, 0]))).toBeNull();
+  });
+});
+
+describe(".vanity preview images", () => {
+  it("selects IPFS avatar and header from authoritative records over stale profile images", () => {
+    const media = vanityMedia({ profile: { imagePath: "https://old.example/avatar.jpg", coverPath: "https://old.example/header.jpg" }, records: { "social.picture.value": "ipfs://old" } }, { properties: { records: { "social.picture.value": "ipfs://avatar/image.png", "social.cover.value": "ipfs://header/banner.jpg" } } });
+    expect(media.avatar).toBe("https://ipfs.io/ipfs/avatar/image.png");
+    expect(media.banner).toBe("https://ipfs.io/ipfs/header/banner.jpg");
+  });
+
+  it("reads IPFS images stored directly in the public profile", () => {
+    expect(vanityMedia({ profile: { imagePath: "ipfs://ipfs/avatar", coverPath: "ipfs://header" } }, null)).toEqual({ avatar: "https://ipfs.io/ipfs/avatar", banner: "https://ipfs.io/ipfs/header" });
+  });
+
+  it("renders only the default header when no owner-set images exist", async () => {
+    const requested = [];
+    const fetchMock = spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      requested.push(url);
+      if (url.includes("/profile/public/")) return Response.json({ profile: { imageType: "default", imagePath: "https://api.unstoppabledomains.com/metadata/image-src/mrs.vanity?withOverlay=false" }, records: {} });
+      if (url.includes("/metadata/")) return Response.json({ image: "https://api.unstoppabledomains.com/metadata/image-src/mrs.vanity.svg" });
+      if (url === defaultBannerUrl("mrs.vanity")) return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+      throw new Error(`Unexpected image request: ${url}`);
+    });
+    try {
+      const card = await buildCard("mrs.vanity");
+      expect(card?.svg.match(/<image /g)?.length).toBe(1);
+      expect(card?.svg).toContain('width="1200" height="630" preserveAspectRatio="xMidYMid slice"');
+      expect(requested).toContain(defaultBannerUrl("mrs.vanity"));
+      expect(requested.some((url) => url.includes("default-avatar") || url.includes("og-image"))).toBe(false);
+    } finally { fetchMock.mockRestore(); }
   });
 });

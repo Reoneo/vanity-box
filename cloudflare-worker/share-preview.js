@@ -86,7 +86,7 @@ const CARD_H = 630;
 // 75% of the card height, then a further 10% smaller.
 const AVATAR_SIZE = Math.round(Math.round(CARD_H * 0.75) * 0.9);
 const AVATAR_RADIUS = 58;
-const CARD_VERSION = "5";
+const CARD_VERSION = "6";
 // The banners the profile page shows when a profile has none of its own (or its own no longer loads).
 // Card-sized JPG copies in public/share/, because the card can only embed raster images.
 const DEFAULT_ENS_BANNER = `${SITE}/share/default-ens-header.jpg`;
@@ -204,6 +204,33 @@ async function json(url) {
   }
 }
 
+/** Prefer owner-set IPFS records; never mistake UD's generated domain artwork for an avatar. */
+export function vanityMedia(profileData, metadata) {
+  const profile = profileData?.profile || {};
+  const records = { ...(profileData?.records || {}), ...(metadata?.properties?.records || metadata?.records || {}) };
+  const select = (values) => {
+    const urls = values.map(mediaUrl).filter((url) => url && !url.includes("api.unstoppabledomains.com/metadata/image-src/"));
+    return urls.find((url) => url.includes("/ipfs/")) || urls[0] || null;
+  };
+  return {
+    avatar: select([records["social.picture.value"], records["social.image.value"], records["ipfs.html.value"], profile.imageType === "default" ? null : profile.imagePath, profile.imageUrl]),
+    banner: select([records["social.cover.value"], records["social.banner.value"], profile.coverPath, profile.coverUrl]),
+  };
+}
+
+async function resolveProfileMedia(name) {
+  if (name.endsWith(".vanity")) {
+    const encoded = encodeURIComponent(name);
+    const [profile, metadata] = await Promise.all([
+      json(`https://api.unstoppabledomains.com/profile/public/${encoded}`),
+      json(`https://api.unstoppabledomains.com/metadata/${encoded}`),
+    ]);
+    return vanityMedia(profile, metadata);
+  }
+  const [avatar, banner] = await Promise.all([resolveAvatarUrl(name), resolveBannerUrl(name)]);
+  return { avatar, banner };
+}
+
 /** The profile's own header banner, or null when it has none. */
 async function resolveBannerUrl(name) {
   const [bio, ud] = await Promise.all([
@@ -225,19 +252,19 @@ async function bannerDataUri(url) {
 }
 
 /** The card drawing for a profile, or null when not even the default pictures load. */
-async function buildCard(name) {
-  const [avatarUrl, bannerUrl] = await Promise.all([resolveAvatarUrl(name), resolveBannerUrl(name)]);
+export async function buildCard(name) {
+  const { avatar: avatarUrl, banner: bannerUrl } = await resolveProfileMedia(name);
   const [ownAvatar, ownBanner] = await Promise.all([
     avatarUrl ? imageDataUri(avatarUrl) : null,
     bannerUrl ? bannerDataUri(bannerUrl) : null,
   ]);
   // Same rules as the profile page: its own picture and banner, else the site's default ones.
   const [avatar, banner] = await Promise.all([
-    ownAvatar || imageDataUri(DEFAULT_AVATAR),
+    ownAvatar || (name.endsWith(".vanity") ? null : imageDataUri(DEFAULT_AVATAR)),
     ownBanner || bannerDataUri(defaultBannerUrl(name)),
   ]);
   let svg;
-  if (avatar) {
+  if (avatar || name.endsWith(".vanity")) {
     svg = cardSvg(avatar, banner);
   } else {
     const artwork = await imageDataUri(FALLBACK_IMAGE);

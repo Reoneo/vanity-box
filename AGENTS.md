@@ -2,6 +2,7 @@
 - Raw IOTA wallet searches select their display domain only from UD NFTs fetched for the linked EVM wallet, then hydrate that domain using the shared resolver; preserve the original search URL and native IOTA asset address to unify both entry points without treating IOTA addresses as EVM addresses.
 
 # Search metadata
+- Resolve .vanity preview media directly from the UD public profile and authoritative metadata records, excluding generated domain artwork; this preserves IPFS owner images without relying on the legacy avatar service.
 - `src/lib/seo.ts` builds every page's head (`pageHead`, `profileHead`) and reuses the uploaded sharing-image pointer; favicons stay real files in public so crawlers can fetch them.
 - Each route's `head()` emits the single canonical for its own path on the primary domain; identity enrichment must never rewrite the searched page's identity.
 - Keep homepage metadata accurate and profile descriptions aligned between `profileHead` and the Cloudflare worker; never add invisible keyword-targeted content as an SEO substitute for visitor-visible content.

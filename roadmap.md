@@ -49,3 +49,8 @@
 # Share sheet thumbnail and Telegram picture
 - [x] Page icon on a profile is the profile's avatar, so the phone share sheet shows it instead of the logo (icon swap checked at phone size; the share sheet itself needs the owner's phone).
 - [x] Confirmed the live preview picture is the header banner behind the avatar with no black bars; Telegram's black-bar picture is one it saved from an earlier version.
+
+# .vanity preview media
+- [x] Use owner-set IPFS header and avatar images in .vanity previews.
+- [x] Verify missing-image profiles show only the default header and deploy the preview change (Mrs.Vanity: 1200×630 JPG, no avatar).
+- [ ] Publish the updated picture version in profile-page metadata so saved previews can request the new image.
