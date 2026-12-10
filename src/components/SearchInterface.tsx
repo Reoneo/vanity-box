@@ -94,6 +94,8 @@ import { formatDistanceToNow } from "date-fns";
 import type { FarcasterCast } from "@/types/farcaster";
 import { callEdge } from "@/lib/supaInvoke";
 import { User, Link2, Image, MessageSquare, ArrowUp } from "lucide-react";
+import { previousProfile, recordStep } from "@/lib/profileTrail";
+import { useRouterState } from "@tanstack/react-router";
 import ensV2Logo from "@/assets/ens-v2-logo.png";
 import web3BioLogo from "@/assets/web3bio-logo.png";
 import efpLogoFullDark from "@/assets/efp-logo-full-dark.png";
@@ -302,6 +304,14 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
   const [iotaOnchainProfileLoading, setIotaOnchainProfileLoading] = useState(false);
   const [showIotaEditModal, setShowIotaEditModal] = useState(false);
   const [showPasskeyModal, setShowPasskeyModal] = useState(false);
+  // The dock's back arrow: only when this profile was opened from another profile.
+  const [backProfile, setBackProfile] = useState<string | null>(null);
+  // Read from the router: the browser's own history entry is written a moment after the page changes.
+  const historyStep = useRouterState({ select: (state) => Number(state.location.state.__TSR_index ?? 0) });
+  useEffect(() => {
+    recordStep(historyStep, location.pathname);
+    setBackProfile(previousProfile(historyStep, location.pathname));
+  }, [historyStep, location.pathname]);
   // Phones: the open profile reports when its section buttons have scrolled out of view.
   const [profileScrolled, setProfileScrolled] = useState(false);
   useEffect(() => {
@@ -2599,6 +2609,19 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                     }
                   };
                   return [
+                  // Back to the profile this one was opened from (a commenter, or a search made on a profile)
+                  ...(backProfile ? [{
+                    icon: <ArrowLeft className="w-6 h-6 text-[#D4AF37]" />,
+                    label: 'Back',
+                    onClick: (e: React.MouseEvent) => {
+                      e.stopPropagation();
+                      guard(() => {
+                        setShowSearchBar(false);
+                        window.history.back();
+                      });
+                    },
+                    isActive: false,
+                  }] : []),
                   // Only show Home button when viewing a profile (not on home page)
                   ...(web3BioProfile ? [{
                     icon: <Home className="w-6 h-6 text-[#D4AF37]" />,

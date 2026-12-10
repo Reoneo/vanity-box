@@ -2,6 +2,7 @@
 - Raw IOTA wallet searches select their display domain only from UD NFTs fetched for the linked EVM wallet, then hydrate that domain using the shared resolver; preserve the original search URL and native IOTA asset address to unify both entry points without treating IOTA addresses as EVM addresses.
 
 # Search metadata
+- Non-.vanity Unstoppable names take their card avatar from the UD public profile (`udAvatar`), falling back to UD's name artwork as the page does; UD serves it as an SVG wrapper, so `embeddedRaster` extracts the picture inside.
 - The preview card must show what the profile page shows: avatar = linked Vanity (IOTA/IPFS) profile first, then the name's own; header = the name's own first, then the linked profile's (`pageMedia` in `cloudflare-worker/share-preview.js`). The linked profile is found from the name's wallets via the `get-iota-name-by-evm`, `verify-profile-integrity` and `get-iota-onchain-profile` functions; for .vanity the own media come from the UD public profile and metadata records, never UD's generated artwork.
 - Owner pictures sit on slow or unreliable hosts: the card worker asks for them like a browser, retries through an image relay, keeps a month-long copy per picture address, and keeps a card with a missing picture only briefly. `ProfileCard` requests the card when a profile opens so it is drawn before the link is pasted.
 - `src/lib/seo.ts` builds every page's head (`pageHead`, `profileHead`) and reuses the uploaded sharing-image pointer; favicons stay real files in public so crawlers can fetch them.
@@ -29,6 +30,7 @@
 - Use the shared PillNav with design-system buttons for desktop section switching, preserving panel actions without navigating away from the profile.
 
 # Dock and wallet linking
+- The dock's Back item follows `src/lib/profileTrail.ts`, fed with the router's history index (the browser's own history entry is written late), so it shows only when the previous step was a different profile.
 - The dock and the open ProfileCard talk through window events (`vanity-profile-scrolled` shows the dock's Back to top item, `vanity-scroll-top` performs it), so the dock never needs the profile's scroll container.
 - Profile avatars render through `useFirstLoadableImage` (linked profile's picture, then the name's own), because a stored picture address can stop answering; never pass a single unverified avatar URL to the avatar or page icon.
 - Snapshot governance data is read in the browser from Snapshot's public hub (`src/lib/snapshot.ts`): it needs no key and its limit is per visitor.

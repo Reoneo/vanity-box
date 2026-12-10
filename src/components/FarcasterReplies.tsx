@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { formatDistanceToNow } from "date-fns";
-import { Heart, Loader2, MessageCircle, X } from "lucide-react";
+import { ChevronRight, Heart, Loader2, MessageCircle, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -28,26 +27,46 @@ export function CastText({ text }: { text: string }) {
   );
 }
 
-const timeAgo = (timestamp: string) => {
-  const date = new Date(timestamp);
-  return Number.isNaN(date.getTime()) ? "" : formatDistanceToNow(date, { addSuffix: true });
-};
+/** "now", "5m", "3h", "2d", then a short date. */
+export function shortTime(timestamp: string, now = Date.now()): string {
+  const then = new Date(timestamp).getTime();
+  if (Number.isNaN(then)) return "";
+  const minutes = Math.max(0, Math.floor((now - then) / 60_000));
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)}h`;
+  if (minutes < 60 * 24 * 7) return `${Math.floor(minutes / (60 * 24))}d`;
+  return new Date(then).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
+const nameOf = (user: FarcasterUser) => user.display_name || user.username;
 
 /**
- * A Farcaster user's picture and name. Opens their vanity.box profile when
- * they have a .eth name or a wallet, otherwise their Farcaster page.
+ * Opens the person's vanity.box profile when they have a .eth name or a
+ * wallet, otherwise their Farcaster page.
  */
-function AuthorLink({ user, onOpen, children }: { user: FarcasterUser; onOpen: () => void; children: ReactNode }) {
+function ProfileLink({
+  user,
+  onOpen,
+  className,
+  decorative = false,
+  children,
+}: {
+  user: FarcasterUser;
+  onOpen: () => void;
+  className: string;
+  decorative?: boolean;
+  children: ReactNode;
+}) {
   const target = farcasterProfileTarget(user);
-  const className =
-    "group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 rounded-xl text-left outline-hidden focus-visible:ring-2 focus-visible:ring-primary";
+  const hidden = decorative ? ({ "aria-hidden": true, tabIndex: -1 } as const) : {};
   if (target) {
     return (
       <Link
         to="/$username"
         params={{ username: target }}
         onClick={onOpen}
-        aria-label={`View ${user.display_name || user.username}'s profile`}
+        {...(decorative ? hidden : { "aria-label": `View ${nameOf(user)}'s profile` })}
         className={className}
       >
         {children}
@@ -59,7 +78,7 @@ function AuthorLink({ user, onOpen, children }: { user: FarcasterUser; onOpen: (
       href={`https://farcaster.xyz/${user.username}`}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`View ${user.display_name || user.username} on Farcaster`}
+      {...(decorative ? hidden : { "aria-label": `View ${nameOf(user)} on Farcaster` })}
       className={className}
     >
       {children}
@@ -67,25 +86,76 @@ function AuthorLink({ user, onOpen, children }: { user: FarcasterUser; onOpen: (
   );
 }
 
-function Author({ user, timestamp, onOpen }: { user: FarcasterUser; timestamp: string; onOpen: () => void }) {
+function Avatar({ user, size }: { user: FarcasterUser; size: string }) {
   return (
-    <AuthorLink user={user} onOpen={onOpen}>
-      <img
-        src={user.pfp_url}
-        alt=""
-        loading="lazy"
-        className="h-9 w-9 shrink-0 rounded-full border border-primary/30 bg-muted object-cover transition group-hover:border-primary"
-      />
-      <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold text-foreground group-hover:text-primary">
-          {user.display_name || user.username}
-        </span>
-        <span className="block truncate text-xs text-muted-foreground">
-          @{user.username}
-          {timeAgo(timestamp) ? ` · ${timeAgo(timestamp)}` : ""}
-        </span>
-      </span>
-    </AuthorLink>
+    <img
+      src={user.pfp_url}
+      alt=""
+      loading="lazy"
+      className={`${size} shrink-0 rounded-full bg-muted object-cover ring-1 ring-border transition group-hover:ring-primary`}
+    />
+  );
+}
+
+const FOCUS = "outline-hidden focus-visible:ring-2 focus-visible:ring-primary";
+
+/** One post or comment: picture on the left, name line, text and counts on the right. */
+function Entry({ cast, onOpen, lead = false }: { cast: FarcasterCast; onOpen: () => void; lead?: boolean }) {
+  const time = shortTime(cast.timestamp);
+  return (
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+      <ProfileLink user={cast.author} onOpen={onOpen} decorative className={`group self-start rounded-full ${FOCUS}`}>
+        <Avatar user={cast.author} size={lead ? "h-11 w-11" : "h-9 w-9"} />
+      </ProfileLink>
+      <div className="min-w-0">
+        <ProfileLink
+          user={cast.author}
+          onOpen={onOpen}
+          className={`group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md ${FOCUS}`}
+        >
+          <span className="flex min-w-0 items-baseline gap-1.5">
+            <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">{nameOf(cast.author)}</span>
+            <span className="shrink truncate text-xs text-muted-foreground">@{cast.author.username}</span>
+            {time && <span className="shrink-0 text-xs text-muted-foreground">· {time}</span>}
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60 transition group-hover:translate-x-0.5 group-hover:text-primary" />
+        </ProfileLink>
+        {cast.text && (
+          <p className={`mt-1 whitespace-pre-wrap break-words leading-relaxed text-foreground ${lead ? "text-[0.95rem]" : "text-sm"}`}>
+            <CastText text={cast.text} />
+          </p>
+        )}
+        {!lead && (
+          <div className="mt-2 flex items-center gap-4 text-xs tabular-nums text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <Heart className="h-3.5 w-3.5" />
+              {cast.reactions?.likes_count ?? 0}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <MessageCircle className="h-3.5 w-3.5" />
+              {cast.replies?.count ?? 0}
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function LoadingRows() {
+  return (
+    <div role="status" aria-label="Loading comments" className="space-y-5 px-5 py-5">
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="grid animate-pulse grid-cols-[auto_minmax(0,1fr)] gap-3">
+          <div className="h-9 w-9 rounded-full bg-muted" />
+          <div className="space-y-2 pt-1">
+            <div className="h-3 w-1/3 rounded-full bg-muted" />
+            <div className="h-3 w-5/6 rounded-full bg-muted" />
+            <div className="h-3 w-2/3 rounded-full bg-muted" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -106,80 +176,69 @@ export function FarcasterReplies({ cast, onClose }: { cast: FarcasterCast | null
     .flatMap((page) => page.casts)
     .filter((c) => (seen.has(c.hash) ? false : (seen.add(c.hash), true)));
   const failed = replies.isError || Boolean(replies.data?.pages[0]?.error);
+  const total = cast?.replies?.count ?? 0;
 
   return (
     <Dialog open={Boolean(cast)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="grid max-h-[82dvh] w-[calc(100vw-1.5rem)] max-w-lg grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-3xl border-border/60 p-0 sm:rounded-3xl [&>button:last-child]:hidden">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border/60 px-4 py-3">
-          <div className="min-w-0">
-            <DialogTitle className="text-base font-semibold">Comments</DialogTitle>
-            <DialogDescription className="truncate text-xs">
-              {cast ? `${cast.replies?.count ?? 0} on this post · tap a name to view their profile` : ""}
-            </DialogDescription>
+      <DialogContent className="grid max-h-[84dvh] w-[calc(100vw-1.5rem)] max-w-lg grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-3xl border-border/60 bg-background p-0 shadow-2xl sm:rounded-3xl [&>button:last-child]:hidden">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 pb-3 pt-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <DialogTitle className="text-lg font-semibold tracking-tight">Comments</DialogTitle>
+            <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-foreground">{total}</span>
+            <DialogDescription className="sr-only">Comments on this post. Choose a name to view that person's profile.</DialogDescription>
           </div>
           <DialogClose asChild>
-            <Button type="button" size="icon" variant="ghost" aria-label="Close comments" className="h-9 w-9 rounded-full">
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              aria-label="Close comments"
+              className="h-9 w-9 rounded-full bg-muted/70 text-foreground hover:bg-muted"
+            >
               <X className="h-4 w-4" />
             </Button>
           </DialogClose>
         </div>
 
-        <div className="overflow-y-auto overscroll-contain px-4 py-3" style={{ touchAction: "pan-y" }}>
+        <div className="overflow-y-auto overscroll-contain" style={{ touchAction: "pan-y" }}>
           {cast && (
-            <div className="rounded-2xl bg-muted/50 p-3">
-              <Author user={cast.author} timestamp={cast.timestamp} onOpen={onClose} />
-              {cast.text && (
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
-                  <CastText text={cast.text} />
-                </p>
-              )}
+            <div className="border-y border-border/60 bg-muted/40 px-5 py-4">
+              <Entry cast={cast} onOpen={onClose} lead />
             </div>
           )}
 
           {replies.isLoading ? (
-            <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin text-primary" /> Loading comments…
-            </div>
+            <LoadingRows />
           ) : failed && comments.length === 0 ? (
-            <div className="py-8 text-center text-sm text-muted-foreground">
+            <div className="px-5 py-12 text-center text-sm text-muted-foreground">
               <p>Comments could not be loaded.</p>
-              <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => void replies.refetch()}>
+              <Button type="button" variant="outline" size="sm" className="mt-3 rounded-full" onClick={() => void replies.refetch()}>
                 Try again
               </Button>
             </div>
           ) : comments.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">No comments yet.</p>
+            <div className="px-5 py-12 text-center">
+              <MessageCircle className="mx-auto h-8 w-8 text-muted-foreground/50" />
+              <p className="mt-3 text-sm font-medium text-foreground">No comments yet</p>
+              <p className="mt-1 text-xs text-muted-foreground">Replies to this post will appear here.</p>
+            </div>
           ) : (
-            <ul className="divide-y divide-border/60">
+            <ul className="space-y-5 px-5 py-5">
               {comments.map((comment) => (
-                <li key={comment.hash} className="py-3">
-                  <Author user={comment.author} timestamp={comment.timestamp} onOpen={onClose} />
-                  {comment.text && (
-                    <p className="mt-1.5 whitespace-pre-wrap break-words pl-[2.875rem] text-sm leading-relaxed text-foreground">
-                      <CastText text={comment.text} />
-                    </p>
-                  )}
-                  <div className="mt-1.5 flex items-center gap-4 pl-[2.875rem] text-xs tabular-nums text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      {comment.replies?.count ?? 0}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Heart className="h-3.5 w-3.5" />
-                      {comment.reactions?.likes_count ?? 0}
-                    </span>
-                  </div>
+                <li key={comment.hash}>
+                  <Entry cast={comment} onOpen={onClose} />
                 </li>
               ))}
             </ul>
           )}
 
           {replies.hasNextPage && (
-            <div className="flex justify-center pb-2 pt-1">
+            <div className="flex justify-center px-5 pb-5">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
+                className="w-full rounded-full"
                 disabled={replies.isFetchingNextPage}
                 onClick={() => void replies.fetchNextPage()}
               >

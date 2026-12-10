@@ -19,7 +19,7 @@ export function profileShareUrl(identifier: string): string {
 }
 
 /** Bump when the card design changes, so apps that remember a picture load the new one. */
-export const CARD_VERSION = "9";
+export const CARD_VERSION = "10";
 
 /** The worker that draws the picture (cloudflare-worker/share-preview.js); never handed out as a link. */
 export function profileCardSourceUrl(username: string): string {

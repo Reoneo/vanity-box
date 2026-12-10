@@ -74,3 +74,9 @@
 - [x] Comments pop-up on Farcaster posts with commenters opening their profiles.
 - [x] Preview text "Web3 Profile: <name>" plus bio, title only without a bio (share worker deployed).
 - [ ] Publish so vanity.box sends the new preview wording (waits on the owner pressing Publish).
+
+# Back arrow, comments window, Unstoppable preview avatars (10 Dec 2026)
+- [x] Dock back arrow only when a profile was opened from another profile (commenter or search).
+- [x] Cleaner Farcaster comments window.
+- [x] Unstoppable names show their avatar in link previews (worker deployed, card version 10).
+- [ ] Publish so shared links point at card version 10 (owner).

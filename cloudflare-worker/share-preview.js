@@ -94,7 +94,7 @@ const CARD_H = 630;
 // 75% of the card height, then a further 10% smaller.
 const AVATAR_SIZE = Math.round(Math.round(CARD_H * 0.75) * 0.9);
 const AVATAR_RADIUS = 58;
-const CARD_VERSION = "9";
+const CARD_VERSION = "10";
 // The banners the profile page shows when a profile has none of its own (or its own no longer loads).
 // Card-sized JPG copies in public/share/, because the card can only embed raster images.
 const DEFAULT_ENS_BANNER = `${SITE}/share/default-ens-header.jpg`;
@@ -163,6 +163,41 @@ export function fallbackSvg(imageDataUri) {
 </svg>`;
 }
 
+/**
+ * Unstoppable Domains serves a name's picture as a drawing that wraps the real
+ * picture; the card can only embed plain pictures, so take the wrapped one out.
+ */
+export function embeddedRaster(text) {
+  if (!/^\s*(<\?xml|<svg)/i.test(text)) return null;
+  const found = [...text.matchAll(/data:image\/(?:png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=]+)/g)];
+  // The picture itself is the largest one embedded; small ones are decorations.
+  const best = found.sort((a, b) => b[1].length - a[1].length)[0];
+  if (!best) return null;
+  try {
+    const bin = atob(best[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const type = sniffImageType(bytes);
+    return type && bytes.length <= MAX_AVATAR_BYTES ? { bytes, type } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The picture an Unstoppable name (other than .vanity) shows on its page: the
+ * owner's picture, else the name's own Unstoppable artwork.
+ */
+export function udAvatar(name, profileData) {
+  if (!profileData) return null;
+  const profile = profileData.profile || {};
+  const records = profileData.records || {};
+  const own = [profile.imagePath, profile.imageUrl, records["social.picture.value"], records["social.image.value"], records["ipfs.html.value"]]
+    .map(mediaUrl)
+    .find(Boolean);
+  return own || `https://api.unstoppabledomains.com/metadata/image-src/${encodeURIComponent(name)}?withOverlay=false`;
+}
+
 const IMAGE_REQUEST_HEADERS = {
   accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
   "accept-language": "en-GB,en;q=0.9",
@@ -180,7 +215,8 @@ async function fetchImage(url, timeout) {
     const bytes = new Uint8Array(await r.arrayBuffer());
     if (bytes.length > MAX_AVATAR_BYTES) return null;
     const type = sniffImageType(bytes);
-    return type ? { bytes, type } : null;
+    if (type) return { bytes, type };
+    return embeddedRaster(new TextDecoder().decode(bytes));
   } catch {
     return null;
   }
@@ -352,7 +388,8 @@ async function resolveProfileMedia(name) {
     return pageMedia(vanityMedia(profile, metadata), await linkedProfileMedia(ownerWallets(profile)));
   }
   const [avatar, own] = await Promise.all([resolveAvatarUrl(name), resolveBannerAndWallets(name)]);
-  return pageMedia({ avatar, banner: own.banner }, await linkedProfileMedia(own.wallets));
+  // Unstoppable names keep their picture with Unstoppable; the older lookup misses the ones drawn from an NFT or the name's artwork.
+  return pageMedia({ avatar: own.avatar || avatar, banner: own.banner }, await linkedProfileMedia(own.wallets));
 }
 
 const EVM_WALLET_REGEX = /^0x[a-f0-9]{40}$/;
@@ -370,7 +407,7 @@ async function resolveBannerAndWallets(name) {
     .filter((a) => EVM_WALLET_REGEX.test(a));
   const profile = ud && ud.profile;
   const banner = (own?.header && mediaUrl(own.header)) || (profile ? mediaUrl(profile.coverPath || profile.coverUrl) : null);
-  return { banner, wallets: [...new Set(wallets)] };
+  return { banner, avatar: udAvatar(name, ud), wallets: [...new Set(wallets)] };
 }
 
 /** The bio a .vanity or other Unstoppable name shows on its page. */

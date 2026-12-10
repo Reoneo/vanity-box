@@ -1,5 +1,5 @@
 import { describe, expect, it, spyOn } from "bun:test";
-import { buildCard, pageMedia, vanityMedia, cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, cleanBio, udBio, sniffImageType } from "./share-preview.js";
+import { buildCard, pageMedia, vanityMedia, cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, cleanBio, udBio, sniffImageType, embeddedRaster, udAvatar } from "./share-preview.js";
 
 describe("share link worker", () => {
   it("gives every chat app the preview page and sends people to the profile", () => {
@@ -67,7 +67,7 @@ describe("share link worker", () => {
   });
 
   it("names a JPG rendering of the card and only embeds images it recognises", () => {
-    expect(cardImageUrl("vitalik.eth")).toBe("https://vanity.box/api/public/og/vitalik.eth.jpg?v=9");
+    expect(cardImageUrl("vitalik.eth")).toBe("https://vanity.box/api/public/og/vitalik.eth.jpg?v=10");
     expect(sniffImageType(new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe("image/jpeg");
     expect(sniffImageType(new Uint8Array([0x3c, 0x73, 0x76, 0x67, 0, 0, 0, 0, 0, 0, 0, 0]))).toBeNull();
   });
@@ -137,5 +137,23 @@ describe(".vanity preview images", () => {
     expect(pageMedia(own, linked)).toEqual({ avatar: "https://linked/avatar", avatarFallback: own.avatar, banner: "https://own/header" });
     expect(pageMedia({ avatar: null, banner: null }, linked)).toEqual({ ...linked, avatarFallback: null });
     expect(pageMedia(own, { avatar: null, banner: null })).toEqual({ ...own, avatarFallback: null });
+  });
+});
+
+describe("Unstoppable name pictures", () => {
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+  it("takes the real picture out of the drawing Unstoppable wraps it in", () => {
+    const image = embeddedRaster(`<svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/png;base64,${png}"/></svg>`);
+    expect(image.type).toBe("image/png");
+    expect(image.bytes.length).toBeGreaterThan(40);
+    expect(embeddedRaster("<svg><text>brad.crypto</text></svg>")).toBeNull();
+    expect(embeddedRaster(`not a drawing data:image/png;base64,${png}`)).toBeNull();
+  });
+
+  it("uses the owner's picture, else the name's Unstoppable artwork, and nothing for other names", () => {
+    expect(udAvatar("sandy.nft", { profile: { imagePath: "https://storage.example/sandy.png" } })).toBe("https://storage.example/sandy.png");
+    expect(udAvatar("matt.x", { profile: {} })).toBe("https://api.unstoppabledomains.com/metadata/image-src/matt.x?withOverlay=false");
+    expect(udAvatar("someone.lens", null)).toBeNull();
   });
 });
