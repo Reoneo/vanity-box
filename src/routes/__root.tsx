@@ -84,7 +84,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           content:
             "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
         },
-        ...home.meta,
+        // Each page sends its own description; a profile without a bio must end up with none at all.
+        ...home.meta.filter((m) => !/description$/.test(String(("name" in m && m.name) || ("property" in m && m.property) || ""))),
         { property: "og:site_name", content: "Vanity.box" },
         { property: "og:locale", content: "en_GB" },
         { name: "twitter:site", content: "@vanitybox" },

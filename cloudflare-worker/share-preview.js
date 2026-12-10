@@ -47,23 +47,32 @@ function escapeHtml(value) {
   })[c]);
 }
 
-export function previewHtml(name, image) {
+/** A bio as one line of preview text, at most 200 characters. */
+export function cleanBio(value) {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  return text.length > 200 ? `${text.slice(0, 199).trimEnd()}…` : text;
+}
+
+/** Preview wording: "Web3 Profile: <name>", with the bio underneath only when the profile has one. */
+export function previewText(name, bio) {
   // Raw wallet addresses keep their casing rules; names are shown in Title Case.
   const display = name.includes(".") ? titleCase(name) : name;
+  return { display, title: `Web3 Profile: ${display}`, description: cleanBio(bio) };
+}
+
+export function previewHtml(name, image, bio = "") {
+  const { display, title, description } = previewText(name, bio);
   const profileUrl = `${SITE}/${encodeURIComponent(name)}/`;
   const shareUrl = `${SHARE_HOST}/${encodeURIComponent(name)}`;
-  const title = `${display} — Vanity ID | Web3 Profile`;
-  const desc = `Explore ${display}'s Vanity ID: linked blockchain wallets, social links, NFTs and Web3 activity on Vanity.box.`;
   const e = escapeHtml;
+  const descTags = (tags) => (description ? tags.map((t) => `${t}\n`).join("") : "");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8" />
 <title>${e(title)}</title>
-<meta name="description" content="${e(desc)}" />
-<link rel="canonical" href="${e(profileUrl)}" />
+${descTags([`<meta name="description" content="${e(description)}" />`])}<link rel="canonical" href="${e(profileUrl)}" />
 <meta property="og:site_name" content="Vanity.box" />
 <meta property="og:type" content="profile" />
 <meta property="og:title" content="${e(title)}" />
-<meta property="og:description" content="${e(desc)}" />
-<meta property="og:url" content="${e(shareUrl)}" />
+${descTags([`<meta property="og:description" content="${e(description)}" />`])}<meta property="og:url" content="${e(shareUrl)}" />
 <meta property="og:image" content="${e(image)}" />
 <meta property="og:image:secure_url" content="${e(image)}" />
 <meta property="og:image:type" content="image/jpeg" />
@@ -72,8 +81,7 @@ export function previewHtml(name, image) {
 <meta property="og:image:alt" content="${e(display)}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${e(title)}" />
-<meta name="twitter:description" content="${e(desc)}" />
-<meta name="twitter:image" content="${e(image)}" />
+${descTags([`<meta name="twitter:description" content="${e(description)}" />`])}<meta name="twitter:image" content="${e(image)}" />
 <script>location.replace(${JSON.stringify(profileUrl)});</script>
 </head><body><a href="${e(profileUrl)}">${e(display)} on Vanity.box</a></body></html>`;
 }
@@ -365,6 +373,52 @@ async function resolveBannerAndWallets(name) {
   return { banner, wallets: [...new Set(wallets)] };
 }
 
+/** The bio a .vanity or other Unstoppable name shows on its page. */
+export function udBio(profileData) {
+  const records = profileData?.records || {};
+  return profileData?.profile?.description || records["social.bio.value"] || records["ipfs.description"] || "";
+}
+
+/** The bio the profile page shows under the name; empty when the profile has none. */
+async function resolveBio(name) {
+  if (IOTA_WALLET_REGEX.test(name)) {
+    const result = await backend("verify-profile-integrity", { iotaName: name }, 15000);
+    return cleanBio(result?.verified ? result.profile?.bio : "");
+  }
+  if (name.endsWith(".iota")) {
+    const saved = await backend("get-iota-onchain-profile", { name });
+    return cleanBio(saved?.success ? saved.profile?.bio : "");
+  }
+  const encoded = encodeURIComponent(name);
+  const udUrl = `https://api.unstoppabledomains.com/profile/public/${encoded}`;
+  if (name.endsWith(".vanity")) return cleanBio(udBio(await json(udUrl)));
+  const [bio, ud] = await Promise.all([
+    json(`https://api.web3.bio/profile/${encoded}`),
+    /\.(eth|box|hl)$/.test(name) || EVM_WALLET_REGEX.test(name) ? null : json(udUrl),
+  ]);
+  const entries = Array.isArray(bio) ? bio.filter(Boolean) : [];
+  const own = entries.find((p) => String(p.identity).toLowerCase() === name) || entries[0];
+  return cleanBio(own?.description || udBio(ud));
+}
+
+/** Bio as JSON for the app's profile pages; kept an hour (five minutes when empty). */
+async function bioResponse(request, name, ctx) {
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const key = new Request(`${SHARE_HOST}/bio/${encodeURIComponent(name)}.json`);
+  const hit = cache ? await cache.match(key) : null;
+  if (hit) return hit;
+  const bio = await resolveBio(name).catch(() => "");
+  const response = new Response(JSON.stringify({ bio }), {
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": `public, max-age=${bio ? 3600 : 300}`,
+      "access-control-allow-origin": "*",
+    },
+  });
+  if (cache && ctx) ctx.waitUntil(cache.put(key, response.clone()));
+  return response;
+}
+
 /** Banner for the card background; the drawing crops it to fill the card. */
 async function bannerDataUri(url) {
   // Embedded as it is: the image service refuses requests from workers (403).
@@ -469,13 +523,20 @@ export async function handle(request, ctx, rasterize) {
       return cardJpgResponse(request, name, rasterize, ctx);
     }
 
+    if (segs.length === 2 && segs[0] === "bio") {
+      const name = parseProfileName(segs[1].replace(/\.json$/i, ""));
+      if (!name) return new Response("Not found", { status: 404 });
+      return bioResponse(request, name, ctx);
+    }
+
     const name = segs.length === 1 ? parseProfileName(segs[0]) : null;
     if (!name) return Response.redirect(`${SITE}/`, 302);
 
     if (!isPreviewFetcher(request.headers.get("user-agent"))) {
       return Response.redirect(`${SITE}/${encodeURIComponent(name)}/`, 302);
     }
-    return new Response(previewHtml(name, cardImageUrl(name)), {
+    const { bio } = await (await bioResponse(request, name, ctx)).json();
+    return new Response(previewHtml(name, cardImageUrl(name), bio), {
       status: 200,
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" },
     });

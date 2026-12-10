@@ -68,3 +68,9 @@
 - [x] Dock shows Back to top once the section buttons scroll away, and returns to the top (checked at phone size).
 - [ ] Publish to make these live on vanity.box; waits on the owner.
 - [x] Link-preview picture uses the name's own avatar when the linked profile's picture no longer loads (softmod.eth picture checked live); the avatar viewer leaves the dead picture out.
+
+# Avatar window, Farcaster comments, preview wording (10 Dec 2026)
+- [x] Cleaner picture-first avatar/header window.
+- [x] Comments pop-up on Farcaster posts with commenters opening their profiles.
+- [x] Preview text "Web3 Profile: <name>" plus bio, title only without a bio (share worker deployed).
+- [ ] Publish so vanity.box sends the new preview wording (waits on the owner pressing Publish).

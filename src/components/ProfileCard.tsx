@@ -5,6 +5,7 @@ import { useFirstLoadableImage } from '@/hooks/useFirstLoadableImage';
 import { useSnapshot } from '@/hooks/useSnapshot';
 import { SnapshotPanel, snapshotSummaryLine } from './SnapshotPanel';
 import { FarcasterFeed } from './FarcasterFeed';
+import { ProfileMediaViewer } from './ProfileMediaViewer';
 import './Dock.css';
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -389,8 +390,6 @@ export const ProfileCard = ({
   const [showAvatarPopup, setShowAvatarPopup] = useState(false);
   const [showHeaderPopup, setShowHeaderPopup] = useState(false);
   const [mediaSlideIndex, setMediaSlideIndex] = useState(0);
-  const mediaTouchStartXRef = useRef<number | null>(null);
-  const mediaTouchDeltaXRef = useRef(0);
   
   // EVM social links state for .iota profiles
   const [evmSocialLinks, setEvmSocialLinks] = useState<Array<{ platform: string; linkData: any; origin: string }>>([]);
@@ -1403,7 +1402,6 @@ export const ProfileCard = ({
   }, [iotaOnchainProfile, searchedChainLabel, searchedHeaderTitle, searchedMediaIcon, profileHeader]);
 
   const activeMediaSlides = showAvatarPopup ? avatarSlides : headerSlides;
-  const activeMediaItem = activeMediaSlides[Math.min(mediaSlideIndex, Math.max(activeMediaSlides.length - 1, 0))];
 
   useEffect(() => {
     if (showAvatarPopup || showHeaderPopup) {
@@ -1421,29 +1419,6 @@ export const ProfileCard = ({
     setMediaSlideIndex(0);
     setShowAvatarPopup(false);
     setShowHeaderPopup(true);
-  };
-
-  const moveMediaSlide = (direction: number) => {
-    if (activeMediaSlides.length <= 1) return;
-    setMediaSlideIndex((current) => (current + direction + activeMediaSlides.length) % activeMediaSlides.length);
-  };
-
-  const handleMediaTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
-    mediaTouchStartXRef.current = event.touches[0]?.clientX ?? null;
-    mediaTouchDeltaXRef.current = 0;
-  };
-
-  const handleMediaTouchMove = (event: React.TouchEvent<HTMLDivElement>) => {
-    if (mediaTouchStartXRef.current === null) return;
-    mediaTouchDeltaXRef.current = (event.touches[0]?.clientX ?? 0) - mediaTouchStartXRef.current;
-  };
-
-  const handleMediaTouchEnd = () => {
-    if (Math.abs(mediaTouchDeltaXRef.current) > 48) {
-      moveMediaSlide(mediaTouchDeltaXRef.current > 0 ? -1 : 1);
-    }
-    mediaTouchStartXRef.current = null;
-    mediaTouchDeltaXRef.current = 0;
   };
 
   useEffect(() => {
@@ -4940,94 +4915,17 @@ export const ProfileCard = ({
         </div>
       )}
 
-      <Dialog open={showAvatarPopup || showHeaderPopup} onOpenChange={(open) => {
-        if (!open) {
+      <ProfileMediaViewer
+        open={showAvatarPopup || showHeaderPopup}
+        onClose={() => {
           setShowAvatarPopup(false);
           setShowHeaderPopup(false);
-        }
-      }}>
-        <DialogContent className="w-[calc(100vw-1rem)] max-w-5xl border-border/60 bg-background/95 p-3 sm:p-4">
-          <DialogTitle className="sr-only">Profile media gallery</DialogTitle>
-          <DialogDescription className="sr-only">Swipe or use the arrow buttons to browse searched and linked profile media.</DialogDescription>
-          {activeMediaItem && (
-            <div className="space-y-4">
-              <div className="flex flex-col gap-2 pr-10 sm:pr-12">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-1 items-center gap-2">
-                    <Badge variant="secondary" className="gap-1.5 bg-secondary text-secondary-foreground">
-                      <img src={activeMediaItem.icon} alt="" className="h-3.5 w-3.5 rounded-full" />
-                      {activeMediaItem.label}
-                    </Badge>
-                    <span className="truncate text-sm text-muted-foreground">{activeMediaItem.title}</span>
-                  </div>
-                </div>
-                <div className="flex justify-start sm:justify-end">
-                  <Badge variant="secondary" className="gap-1.5 bg-secondary text-secondary-foreground">
-                    {mediaSlideIndex + 1} / {activeMediaSlides.length}
-                  </Badge>
-                </div>
-              </div>
-
-              <div
-                className="relative overflow-hidden rounded-lg border border-border/60 bg-muted/30"
-                onTouchStart={handleMediaTouchStart}
-                onTouchMove={handleMediaTouchMove}
-                onTouchEnd={handleMediaTouchEnd}
-              >
-                <img
-                  src={activeMediaItem.image ?? undefined}
-                  alt={activeMediaItem.title || 'Profile media'}
-                  className="max-h-[72vh] w-full object-contain"
-                />
-
-                {activeMediaSlides.length > 1 && (
-                  <>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="secondary"
-                      onClick={() => moveMediaSlide(-1)}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full"
-                    >
-                      <ChevronLeft className="h-5 w-5" />
-                    </Button>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="secondary"
-                      onClick={() => moveMediaSlide(1)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full"
-                    >
-                      <ChevronRight className="h-5 w-5" />
-                    </Button>
-                  </>
-                )}
-              </div>
-
-              {activeMediaSlides.length > 1 && (
-                <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                  {activeMediaSlides.map((item, index) => (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() => setMediaSlideIndex(index)}
-                      className={`overflow-hidden rounded-lg border p-1 text-left transition ${index === mediaSlideIndex ? 'border-primary bg-accent/40' : 'border-border/60 bg-muted/20 hover:bg-muted/40'}`}
-                    >
-                      <div className="mx-auto aspect-square w-14 overflow-hidden rounded-full border border-border/50 bg-muted/30 sm:w-16">
-                        <img src={item.image ?? undefined} alt={item.title || 'Profile media'} className="h-full w-full object-cover" />
-                      </div>
-                      <div className="flex items-center justify-center gap-2 px-1 pt-2">
-                        <img src={item.icon} alt="" className="h-4 w-4 rounded-full" />
-                        <span className="truncate text-xs font-medium text-foreground sm:text-sm">{item.label}</span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+        }}
+        kind={showAvatarPopup ? 'avatar' : 'header'}
+        slides={activeMediaSlides}
+        index={mediaSlideIndex}
+        onIndexChange={setMediaSlideIndex}
+      />
 
       {/* ENS Domain Detail Modal */}
       <ENSDomainDetailModal

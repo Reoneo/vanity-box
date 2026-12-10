@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, Heart, Loader2, MessageCircle, Repeat2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { CastText, FarcasterReplies } from "@/components/FarcasterReplies";
 import type { FarcasterCast, FarcasterFeedResponse } from "@/types/farcaster";
 
 interface FarcasterFeedProps {
@@ -10,7 +11,6 @@ interface FarcasterFeedProps {
 }
 
 const PAGE_SIZE = 25;
-const URL_PATTERN = /(https?:\/\/[^\s]+)/g;
 
 async function fetchCasts(body: Record<string, unknown>, signal: AbortSignal): Promise<FarcasterFeedResponse> {
   const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-farcaster-casts`, {
@@ -27,29 +27,7 @@ async function fetchCasts(body: Record<string, unknown>, signal: AbortSignal): P
   return { casts: Array.isArray(data.casts) ? data.casts : [], next: data.next ?? null };
 }
 
-function CastText({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(URL_PATTERN).map((part, i) =>
-        /^https?:\/\//.test(part) ? (
-          <a
-            key={i}
-            href={part}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#B8860B] dark:text-[#D4AF37] hover:underline break-all"
-          >
-            {part}
-          </a>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
-}
-
-function CastCard({ cast }: { cast: FarcasterCast }) {
+function CastCard({ cast, onShowComments }: { cast: FarcasterCast; onShowComments: () => void }) {
   const embeds = Array.isArray(cast.embeds) ? cast.embeds : [];
   const isImage = (e: FarcasterCast["embeds"][number]) =>
     e?.metadata?.content_type?.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(e?.url || "");
@@ -100,10 +78,15 @@ function CastCard({ cast }: { cast: FarcasterCast }) {
       )}
 
       <div className="mt-2 flex items-center gap-5 text-xs text-muted-foreground tabular-nums">
-        <span className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={onShowComments}
+          aria-label={`View ${cast.replies?.count ?? 0} comments`}
+          className="-my-1.5 -ml-2 flex items-center gap-1 rounded-full px-2 py-1.5 transition hover:bg-primary/10 hover:text-primary"
+        >
           <MessageCircle className="w-3.5 h-3.5" />
           {cast.replies?.count ?? 0}
-        </span>
+        </button>
         <span className="flex items-center gap-1">
           <Repeat2 className="w-3.5 h-3.5" />
           {cast.reactions?.recasts_count ?? 0}
@@ -128,6 +111,7 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [resolvedFid, setResolvedFid] = useState<number | null>(null);
+  const [commentsFor, setCommentsFor] = useState<FarcasterCast | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -135,6 +119,7 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
     setCasts([]);
     setCursor(null);
     setResolvedFid(null);
+    setCommentsFor(null);
     if (!username && !fid && !walletAddress) return undefined;
     const controller = new AbortController();
     abortRef.current = controller;
@@ -209,7 +194,7 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
         Farcaster feed
       </h3>
       {casts.map((cast) => (
-        <CastCard key={cast.hash} cast={cast} />
+        <CastCard key={cast.hash} cast={cast} onShowComments={() => setCommentsFor(cast)} />
       ))}
       {cursor ? (
         <div ref={sentinelRef} className="flex items-center justify-center py-4">
@@ -218,6 +203,7 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
       ) : (
         <p className="py-3 text-center text-xs text-muted-foreground">End of feed</p>
       )}
+      <FarcasterReplies cast={commentsFor} onClose={() => setCommentsFor(null)} />
     </section>
   );
 };

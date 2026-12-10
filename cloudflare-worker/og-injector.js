@@ -91,12 +91,16 @@ async function rewriteCrawler(originResponse, requestUrl, username) {
     ? `https://vanity.box${requestUrl.pathname}`
     : `${requestUrl.origin}${requestUrl.pathname}`;
   const ogImage = cardImageUrl(username);
-  const title = `${display} — Vanity ID | Web3 Profile`;
-  const desc = `Explore ${display}'s Vanity ID: linked blockchain wallets, social links, NFTs and Web3 activity on Vanity.box.`;
+  // Same wording as the app's own pages (src/lib/seo.ts): the title, then the bio when there is one.
+  const title = `Web3 Profile: ${display}`;
+  const desc = await fetch(`https://id.vanity.box/bio/${encodeURIComponent(username.toLowerCase())}.json`, { signal: AbortSignal.timeout(3500) })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => (typeof j?.bio === "string" ? j.bio : ""))
+    .catch(() => "");
 
   const rewriter = new HTMLRewriter()
     .on('title', { element(el) { el.setInnerContent(title); } })
-    .on('meta[name="description"]', { element(el) { el.setAttribute('content', desc); } })
+    .on('meta[name="description"]', { element(el) { if (desc) el.setAttribute('content', desc); else el.remove(); } })
     .on('meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]', {
       element(el) { el.remove(); },
     })
@@ -105,14 +109,14 @@ async function rewriteCrawler(originResponse, requestUrl, username) {
         const tags = [
           `<meta property="og:type" content="profile" />`,
           `<meta property="og:title" content="${escapeHtml(title)}" />`,
-          `<meta property="og:description" content="${escapeHtml(desc)}" />`,
+          desc ? `<meta property="og:description" content="${escapeHtml(desc)}" />` : '',
           `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
           `<meta property="og:image" content="${escapeHtml(ogImage)}" />`,
           `<meta property="og:image:width" content="1200" />`,
           `<meta property="og:image:height" content="630" />`,
           `<meta name="twitter:card" content="summary_large_image" />`,
           `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
-          `<meta name="twitter:description" content="${escapeHtml(desc)}" />`,
+          desc ? `<meta name="twitter:description" content="${escapeHtml(desc)}" />` : '',
           `<meta name="twitter:image" content="${escapeHtml(ogImage)}" />`,
           `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
         ].join('');

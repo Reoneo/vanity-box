@@ -3,6 +3,11 @@ export interface FarcasterUser {
   username: string;
   display_name: string;
   pfp_url: string;
+  custody_address?: string | undefined;
+  verified_addresses?: {
+    eth_addresses?: string[] | undefined;
+    primary?: { eth_address?: string | null | undefined } | undefined;
+  };
   profile?: {
     bio?: {
       text: string;

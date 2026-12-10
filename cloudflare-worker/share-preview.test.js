@@ -1,5 +1,5 @@
 import { describe, expect, it, spyOn } from "bun:test";
-import { buildCard, pageMedia, vanityMedia, cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, sniffImageType } from "./share-preview.js";
+import { buildCard, pageMedia, vanityMedia, cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, cleanBio, udBio, sniffImageType } from "./share-preview.js";
 
 describe("share link worker", () => {
   it("gives every chat app the preview page and sends people to the profile", () => {
@@ -23,12 +23,27 @@ describe("share link worker", () => {
     expect(parseProfileName("a/b")).toBeNull();
   });
 
-  it("previews the avatar card, never the bio, and points back to the profile", () => {
+  it("titles the preview Web3 Profile: <name> and points back to the profile", () => {
     const html = previewHtml("vitalik.eth", "https://img.example/card.jpg");
     expect(html).toContain('<meta property="og:image" content="https://img.example/card.jpg" />');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
-    expect(html).toContain('<meta property="og:title" content="Vitalik.Eth — Vanity ID | Web3 Profile" />');
+    expect(html).toContain('<meta property="og:title" content="Web3 Profile: Vitalik.Eth" />');
     expect(html).toContain('<link rel="canonical" href="https://vanity.box/vitalik.eth/" />');
+  });
+
+  it("follows the title with the bio, and shows only the title when there is no bio", () => {
+    const withBio = previewHtml("nick.eth", "https://img.example/card.jpg", "Lead developer\n of ENS");
+    expect(withBio).toContain('<meta property="og:description" content="Lead developer of ENS" />');
+    expect(withBio).toContain('<meta name="twitter:description" content="Lead developer of ENS" />');
+    const noBio = previewHtml("nick.eth", "https://img.example/card.jpg");
+    expect(noBio).not.toContain("description");
+  });
+
+  it("keeps a long bio to 200 characters and reads Unstoppable bios from the profile or its records", () => {
+    expect(cleanBio("a".repeat(300))).toHaveLength(200);
+    expect(udBio({ profile: { description: "Hello" } })).toBe("Hello");
+    expect(udBio({ profile: {}, records: { "social.bio.value": "From records" } })).toBe("From records");
+    expect(udBio(null)).toBe("");
   });
 
   it("draws the avatar centred with rounded corners, 10% smaller than before, on the header banner", () => {

@@ -20,11 +20,17 @@ function seoHead(seo: PageSeo) {
   return {
     meta: [
       { title: seo.title },
-      { name: "description", content: seo.description },
       { property: "og:type", content: seo.type },
       { property: "og:url", content: seo.url },
       { property: "og:title", content: seo.socialTitle },
-      { property: "og:description", content: seo.description },
+      // No description tags at all for a profile without a bio: the preview is then just its title.
+      ...(seo.description
+        ? [
+            { name: "description", content: seo.description },
+            { property: "og:description", content: seo.description },
+            { name: "twitter:description", content: seo.description },
+          ]
+        : []),
       { property: "og:image", content: seo.image },
       { property: "og:image:secure_url", content: seo.image },
       { property: "og:image:type", content: "image/jpeg" },
@@ -33,7 +39,6 @@ function seoHead(seo: PageSeo) {
       { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: seo.socialTitle },
-      { name: "twitter:description", content: seo.description },
       { name: "twitter:image", content: seo.image },
       { name: "twitter:image:alt", content: seo.imageAlt },
     ],
@@ -54,18 +59,31 @@ export function pageHead(path: string, title?: string) {
   });
 }
 
+/** A bio as one line of preview text, at most 200 characters. */
+export function previewBio(bio: string | null | undefined): string {
+  const text = String(bio ?? "").replace(/\s+/g, " ").trim();
+  return text.length > 200 ? `${text.slice(0, 199).trimEnd()}…` : text;
+}
+
+/** Names are shown in Title Case (Vitalik.Eth); raw wallet addresses stay as they are. */
+function displayName(name: string): string {
+  if (!name.includes(".")) return name;
+  return name.split(".").map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1) : part)).join(".");
+}
+
 /**
  * Preview tags for a profile page, sent by the server so every preview
- * service sees the profile's name and avatar card. Never includes the bio.
+ * service sees them: "Web3 Profile: <name>" as the title, the profile's bio
+ * underneath when it has one, and its avatar card as the picture.
  */
-export function profileHead(segment: string) {
+export function profileHead(segment: string, bio?: string | null) {
   const name = profileNameFromPath(`/${segment}`);
   if (!name) return pageHead(`/${segment}`);
-  const title = `${name} — Vanity ID | Web3 Profile`;
+  const title = `Web3 Profile: ${displayName(name.toLowerCase())}`;
   return seoHead({
     title,
     socialTitle: title,
-    description: `Explore ${name}'s Vanity ID: linked blockchain wallets, social links, NFTs and Web3 activity on Vanity.box.`,
+    description: previewBio(bio),
     url: profileShareUrl(name),
     image: profilePreviewImageUrl(name),
     imageAlt: `${name} profile picture`,

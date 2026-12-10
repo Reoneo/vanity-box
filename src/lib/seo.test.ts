@@ -9,16 +9,24 @@ const tag = (head: ReturnType<typeof pageHead>, key: string) =>
 describe("profile preview tags", () => {
   it("names the profile and points at its avatar card", () => {
     const head = profileHead("vitalik.eth");
-    expect(tag(head, "og:title")?.content).toBe("vitalik.eth — Vanity ID | Web3 Profile");
+    expect(tag(head, "og:title")?.content).toBe("Web3 Profile: Vitalik.Eth");
     expect(tag(head, "og:url")?.content).toBe("https://vanity.box/vitalik.eth/");
     expect(tag(head, "og:image")?.content).toContain("https://vanity.box/api/public/og/vitalik.eth.jpg");
     expect(tag(head, "twitter:image")?.content).toBe(tag(head, "og:image")?.content);
   });
 
-  it("never includes a bio, only the generic profile line", () => {
-    expect(tag(profileHead("nick.eth"), "og:description")?.content).toBe(
-      "Explore nick.eth's Vanity ID: linked blockchain wallets, social links, NFTs and Web3 activity on Vanity.box.",
-    );
+  it("follows the title with the bio", () => {
+    const head = profileHead("nick.eth", "Lead developer\n of ENS");
+    expect(tag(head, "og:title")?.content).toBe("Web3 Profile: Nick.Eth");
+    expect(tag(head, "og:description")?.content).toBe("Lead developer of ENS");
+    expect(tag(head, "description")?.content).toBe("Lead developer of ENS");
+  });
+
+  it("shows only the title when the profile has no bio", () => {
+    const head = profileHead("nick.eth");
+    expect(tag(head, "og:description")).toBeUndefined();
+    expect(tag(head, "twitter:description")).toBeUndefined();
+    expect(tag(head, "description")).toBeUndefined();
   });
 
   it("keeps the homepage banner for the homepage and unreadable names", () => {

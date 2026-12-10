@@ -49,3 +49,12 @@ export function profileNameFromPath(pathname: string): string | null {
   try { name = decodeURIComponent(seg); } catch { return null; }
   return /^[a-z0-9@_-]+(\.[a-z0-9@_-]+)*$/i.test(name) ? name : null;
 }
+
+const PREVIEW_FETCHER_REGEX = /bot|crawl|spider|preview|cardyb|facebook|whatsapp|slack|discord|telegram|linkedin|pinterest|embed|skype|signal|snapchat|vkshare|mastodon|curl|wget|python|okhttp|go-http|node|axios|fetch/i;
+
+/** True for apps and services that read a page to build a link preview, false for a person's browser. */
+export function isPreviewFetcher(userAgent: string | null | undefined): boolean {
+  const ua = userAgent || "";
+  if (!/^Mozilla\/5\.0 \((?!compatible)/i.test(ua)) return true;
+  return PREVIEW_FETCHER_REGEX.test(ua);
+}
