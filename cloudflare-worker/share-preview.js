@@ -8,8 +8,7 @@
  *   - link-preview fetchers get a small HTML page with the profile's tags;
  *   - people are redirected to https://vanity.box/<name>/;
  *   - /card/<name>.svg draws the 1200x630 card (profile header banner, rounded avatar)
- *     with the avatar embedded; pages name vanity.box/api/public/og/<name>.jpg,
- *     which streams the JPG rendering of it
+ *     with the avatar embedded; pages name the wsrv.nl JPG rendering of it
  *     directly, because preview fetchers need a raster image without redirects.
  */
 
@@ -85,7 +84,7 @@ const CARD_H = 630;
 // 75% of the card height, then a further 10% smaller.
 const AVATAR_SIZE = Math.round(Math.round(CARD_H * 0.75) * 0.9);
 const AVATAR_RADIUS = 58;
-const CARD_VERSION = "3";
+const CARD_VERSION = "4";
 // The banners the profile page shows when a profile has none of its own (or its own no longer loads).
 // Card-sized JPG copies in public/share/, because the card can only embed raster images.
 const DEFAULT_ENS_BANNER = `${SITE}/share/default-ens-header.jpg`;
@@ -99,8 +98,8 @@ const MAX_AVATAR_BYTES = 3_000_000;
 
 /** Image URL chat apps load: the image service turns the card drawing into a JPG. */
 export function cardImageUrl(name) {
-  // Same address profile pages name (src/lib/profileShare.ts): a plain .jpg on vanity.box.
-  return `${SITE}/api/public/og/${encodeURIComponent(name).replace(/%40/g, "@")}.jpg?v=${CARD_VERSION}`;
+  const card = `id.vanity.box/card/${encodeURIComponent(name)}.svg?v=${CARD_VERSION}`;
+  return `https://wsrv.nl/?url=${encodeURIComponent(card)}&w=${CARD_W}&h=${CARD_H}&output=jpg&q=85&default=${encodeURIComponent(FALLBACK_IMAGE)}`;
 }
 
 /** Raster type from the file's first bytes; null for anything the card cannot embed. */
@@ -218,11 +217,10 @@ async function resolveBannerUrl(name) {
   return profile ? mediaUrl(profile.coverPath || profile.coverUrl) : null;
 }
 
-/** Banner cropped to the card by the image service, so the drawing stays small. */
+/** Banner for the card background; the drawing crops it to fill the card. */
 async function bannerDataUri(url) {
-  if (url.startsWith(`${SITE}/share/`)) return imageDataUri(url); // already card-sized
-  const sized = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${CARD_W}&h=${CARD_H}&fit=cover&output=jpg&q=82`;
-  return (await imageDataUri(sized)) || (await imageDataUri(url));
+  // Embedded as it is: the image service refuses requests from workers (403).
+  return imageDataUri(url);
 }
 
 async function cardResponse(name) {

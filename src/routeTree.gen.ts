@@ -16,7 +16,6 @@ import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as TermsOfUseRouteImport } from './routes/terms-of-use'
 import { Route as UdRouteImport } from './routes/ud'
 import { Route as DotwellKnownAtprotoDidRouteImport } from './routes/[.]well-known/atproto-did'
-import { Route as ApiPublicOgFileRouteImport } from './routes/api/public/og/$file'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,11 +52,6 @@ const DotwellKnownAtprotoDidRoute = DotwellKnownAtprotoDidRouteImport.update({
   path: '/.well-known/atproto-did',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicOgFileRoute = ApiPublicOgFileRouteImport.update({
-  id: '/api/public/og/$file',
-  path: '/api/public/og/$file',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -67,7 +61,6 @@ export interface FileRoutesByFullPath {
   '/terms-of-use': typeof TermsOfUseRoute
   '/ud': typeof UdRoute
   '/.well-known/atproto-did': typeof DotwellKnownAtprotoDidRoute
-  '/api/public/og/$file': typeof ApiPublicOgFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -77,7 +70,6 @@ export interface FileRoutesByTo {
   '/terms-of-use': typeof TermsOfUseRoute
   '/ud': typeof UdRoute
   '/.well-known/atproto-did': typeof DotwellKnownAtprotoDidRoute
-  '/api/public/og/$file': typeof ApiPublicOgFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -88,7 +80,6 @@ export interface FileRoutesById {
   '/terms-of-use': typeof TermsOfUseRoute
   '/ud': typeof UdRoute
   '/.well-known/atproto-did': typeof DotwellKnownAtprotoDidRoute
-  '/api/public/og/$file': typeof ApiPublicOgFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -100,7 +91,6 @@ export interface FileRouteTypes {
     | '/terms-of-use'
     | '/ud'
     | '/.well-known/atproto-did'
-    | '/api/public/og/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -110,7 +100,6 @@ export interface FileRouteTypes {
     | '/terms-of-use'
     | '/ud'
     | '/.well-known/atproto-did'
-    | '/api/public/og/$file'
   id:
     | '__root__'
     | '/'
@@ -120,7 +109,6 @@ export interface FileRouteTypes {
     | '/terms-of-use'
     | '/ud'
     | '/.well-known/atproto-did'
-    | '/api/public/og/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -131,7 +119,6 @@ export interface RootRouteChildren {
   TermsOfUseRoute: typeof TermsOfUseRoute
   UdRoute: typeof UdRoute
   DotwellKnownAtprotoDidRoute: typeof DotwellKnownAtprotoDidRoute
-  ApiPublicOgFileRoute: typeof ApiPublicOgFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -185,13 +172,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotwellKnownAtprotoDidRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/og/$file': {
-      id: '/api/public/og/$file'
-      path: '/api/public/og/$file'
-      fullPath: '/api/public/og/$file'
-      preLoaderRoute: typeof ApiPublicOgFileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -203,7 +183,6 @@ const rootRouteChildren: RootRouteChildren = {
   TermsOfUseRoute: TermsOfUseRoute,
   UdRoute: UdRoute,
   DotwellKnownAtprotoDidRoute: DotwellKnownAtprotoDidRoute,
-  ApiPublicOgFileRoute: ApiPublicOgFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

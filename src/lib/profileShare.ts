@@ -21,26 +21,18 @@ export function profileShareUrl(identifier: string): string {
 }
 
 /** Bump when the card design changes, so image caches draw it again. */
-const CARD_VERSION = "3";
-
-/**
- * Where the card JPG is rendered: the image service turns the card drawing
- * (cloudflare-worker/share-preview.js) into a 1200x630 JPG. Server-side only;
- * pages name profilePreviewImageUrl instead.
- */
-export function profileCardSourceUrl(username: string): string {
-  const card = `${CARD_HOST}/card/${encodeURIComponent(username.trim().toLowerCase())}.svg?v=${CARD_VERSION}`;
-  return `https://wsrv.nl/?url=${encodeURIComponent(card)}&w=1200&h=630&output=jpg&q=85&default=${encodeURIComponent(HOME_SHARE_IMAGE)}`;
-}
+const CARD_VERSION = "4";
 
 /**
  * Wide (1200x630) link-preview image: the profile's header banner with the
- * avatar centred on it, rounded corners. A plain .jpg on vanity.box itself
- * (src/routes/api/public/og/$file.ts), like the homepage image.
+ * avatar centred on it, rounded corners. The image service turns the card
+ * drawing (cloudflare-worker/share-preview.js) into a JPG, served without
+ * redirects. It refuses requests from this host's servers (403), so the
+ * address is named directly rather than passed through a vanity.box route.
  */
 export function profilePreviewImageUrl(username: string): string {
-  const name = encodeURIComponent(username.trim().toLowerCase()).replace(/%40/g, "@");
-  return `${PROFILE_SHARE_ORIGIN}/api/public/og/${name}.jpg?v=${CARD_VERSION}`;
+  const card = `${CARD_HOST}/card/${encodeURIComponent(username.trim().toLowerCase())}.svg?v=${CARD_VERSION}`;
+  return `https://wsrv.nl/?url=${encodeURIComponent(card)}&w=1200&h=630&output=jpg&q=85&default=${encodeURIComponent(HOME_SHARE_IMAGE)}`;
 }
 
 const NON_PROFILE_PATHS = /^(messages|privacy-policy|terms-of-use|ud|index\.html)$/i;

@@ -11,7 +11,7 @@ describe("profile preview tags", () => {
     const head = profileHead("vitalik.eth");
     expect(tag(head, "og:title")?.content).toBe("vitalik.eth — Vanity ID | Web3 Profile");
     expect(tag(head, "og:url")?.content).toBe("https://vanity.box/vitalik.eth/");
-    expect(tag(head, "og:image")?.content).toContain("https://vanity.box/api/public/og/vitalik.eth.jpg");
+    expect(tag(head, "og:image")?.content).toContain("card%2Fvitalik.eth.svg");
     expect(tag(head, "twitter:image")?.content).toBe(tag(head, "og:image")?.content);
   });
 
