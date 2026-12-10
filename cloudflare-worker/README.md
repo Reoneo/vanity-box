@@ -43,7 +43,7 @@ wrangler deploy
 # As a real user — should return the SPA index.html unchanged
 curl -sI https://vanity.box/smith.box
 
-# As Twitterbot — should return HTML with og:image pointing at the og-image function
+# As Twitterbot — should return HTML with og:image pointing at vanity.box/api/public/og/<name>.jpg
 curl -s -H "User-Agent: Twitterbot/1.0" https://vanity.box/smith.box | grep og:image
 ```
 

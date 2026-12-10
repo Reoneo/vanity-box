@@ -19,7 +19,11 @@
  */
 
 const SUPABASE_PROJECT = "gdjjboorqviobvvygpca";
-const SUPABASE_OG_BASE = `https://${SUPABASE_PROJECT}.supabase.co/functions/v1/og-image`;
+// The same preview picture the app's own pages name (src/lib/profileShare.ts): header banner
+// behind the rounded avatar, 1200x630. Never the square og-image function, which apps letterbox
+// with black bars. Keep CARD_VERSION equal to the one in share-preview.js.
+const CARD_VERSION = "5";
+const cardImageUrl = (name) => `https://vanity.box/api/public/og/${encodeURIComponent(name.toLowerCase())}.jpg?v=${CARD_VERSION}`;
 const SUPABASE_BLUESKY_GET = `https://${SUPABASE_PROJECT}.supabase.co/functions/v1/get-bluesky-did`;
 
 const CRAWLER_REGEX = /(twitterbot|facebookexternalhit|facebot|linkedinbot|slackbot|discordbot|telegrambot|whatsapp|skypeuripreview|pinterest|redditbot|applebot|vkshare|w3c_validator|bingpreview|yandexbot|googlebot|google-inspectiontool|baiduspider|duckduckbot|mj12bot|embedly|nuzzel|outbrain|quora link preview|showyoubot|tumblr|bitlybot|flipboard|qwantify|chatgpt-user|gptbot|perplexitybot|claudebot|imessagebot|signal)/i;
@@ -86,7 +90,7 @@ async function rewriteCrawler(originResponse, requestUrl, username) {
   const canonical = APEX_HOSTS.has(requestUrl.hostname)
     ? `https://vanity.box${requestUrl.pathname}`
     : `${requestUrl.origin}${requestUrl.pathname}`;
-  const ogImage = `${SUPABASE_OG_BASE}?username=${encodeURIComponent(username)}&displayName=${encodeURIComponent(display)}`;
+  const ogImage = cardImageUrl(username);
   const title = `${display} — Vanity ID | Web3 Profile`;
   const desc = `Explore ${display}'s Vanity ID: linked blockchain wallets, social links, NFTs and Web3 activity on Vanity.box.`;
 
