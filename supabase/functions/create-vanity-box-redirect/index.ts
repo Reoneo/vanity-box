@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
             {
               id: "forwarding_url",
               value: {
-                url: `https://vanity.box/${cleanSubdomain}.vanity.iota`,
+                url: `https://vanity.box/${cleanSubdomain}.vanity.iota/`,
                 status_code: 301,
               },
             },
@@ -222,7 +222,7 @@ Deno.serve(async (req) => {
         success: true,
         subdomain: cleanSubdomain,
         vanityBoxUrl: `https://${cleanSubdomain}.vanity.box`,
-        vanityIotaUrl: `https://vanity.box/${cleanSubdomain}.vanity.iota`,
+        vanityIotaUrl: `https://vanity.box/${cleanSubdomain}.vanity.iota/`,
         dnsRecordId: dnsResult.result?.id,
         pageRuleId: pageRuleResult.result?.id,
       }),

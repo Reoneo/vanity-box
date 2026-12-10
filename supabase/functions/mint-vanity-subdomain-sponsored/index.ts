@@ -204,7 +204,7 @@ serve(async (req) => {
         subdomain,
         fullName,
         vanityBoxUrl: `https://${subdomain}.vanity.box`,
-        profileUrl: `https://vanity.box/${fullName}`,
+        profileUrl: `https://vanity.box/${fullName}/`,
         expiryDate: expiryDate.toISOString(),
         sponsored: true,
       }),
