@@ -8,7 +8,8 @@
  *   - link-preview fetchers get a small HTML page with the profile's tags;
  *   - people are redirected to https://vanity.box/<name>/;
  *   - /card/<name>.svg draws the 1200x630 card (profile header banner, rounded avatar)
- *     with the avatar embedded; pages name the wsrv.nl JPG rendering of it
+ *     with the avatar embedded; pages name vanity.box/api/public/og/<name>.jpg,
+ *     which streams the JPG rendering of it
  *     directly, because preview fetchers need a raster image without redirects.
  */
 
@@ -89,6 +90,7 @@ const CARD_VERSION = "3";
 // Card-sized JPG copies in public/share/, because the card can only embed raster images.
 const DEFAULT_ENS_BANNER = `${SITE}/share/default-ens-header.jpg`;
 const DEFAULT_BANNER = `${SITE}/share/default-header.jpg`;
+const DEFAULT_AVATAR = `${SITE}/share/default-avatar.jpg`;
 
 export function defaultBannerUrl(name) {
   return /\.(eth|box)$/.test(name) ? DEFAULT_ENS_BANNER : DEFAULT_BANNER;
@@ -97,8 +99,8 @@ const MAX_AVATAR_BYTES = 3_000_000;
 
 /** Image URL chat apps load: the image service turns the card drawing into a JPG. */
 export function cardImageUrl(name) {
-  const card = `id.vanity.box/card/${encodeURIComponent(name)}.svg?v=${CARD_VERSION}`;
-  return `https://wsrv.nl/?url=${encodeURIComponent(card)}&w=${CARD_W}&h=${CARD_H}&output=jpg&q=85&default=${encodeURIComponent(FALLBACK_IMAGE)}`;
+  // Same address profile pages name (src/lib/profileShare.ts): a plain .jpg on vanity.box.
+  return `${SITE}/api/public/og/${encodeURIComponent(name).replace(/%40/g, "@")}.jpg?v=${CARD_VERSION}`;
 }
 
 /** Raster type from the file's first bytes; null for anything the card cannot embed. */
@@ -225,25 +227,29 @@ async function bannerDataUri(url) {
 
 async function cardResponse(name) {
   const [avatarUrl, bannerUrl] = await Promise.all([resolveAvatarUrl(name), resolveBannerUrl(name)]);
-  const [avatar, ownBanner] = await Promise.all([
+  const [ownAvatar, ownBanner] = await Promise.all([
     avatarUrl ? imageDataUri(avatarUrl) : null,
     bannerUrl ? bannerDataUri(bannerUrl) : null,
   ]);
+  // Same rules as the profile page: its own picture and banner, else the site's default ones.
+  const [avatar, banner] = await Promise.all([
+    ownAvatar || imageDataUri(DEFAULT_AVATAR),
+    ownBanner || bannerDataUri(defaultBannerUrl(name)),
+  ]);
   let svg;
   if (avatar) {
-    // Same rule as the profile page: its own banner, else the site's default one.
-    svg = cardSvg(avatar, ownBanner || (await bannerDataUri(defaultBannerUrl(name))));
+    svg = cardSvg(avatar, banner);
   } else {
-    const banner = await imageDataUri(FALLBACK_IMAGE);
-    if (!banner) return Response.redirect(FALLBACK_IMAGE, 302);
-    svg = fallbackSvg(banner);
+    const artwork = await imageDataUri(FALLBACK_IMAGE);
+    if (!artwork) return Response.redirect(FALLBACK_IMAGE, 302);
+    svg = fallbackSvg(artwork);
   }
   return new Response(svg, {
     status: 200,
     headers: {
       "content-type": "image/svg+xml",
       // Short for cards without an avatar, so a newly set avatar shows up soon.
-      "cache-control": avatar ? "public, max-age=3600" : "public, max-age=300",
+      "cache-control": ownAvatar ? "public, max-age=3600" : "public, max-age=300",
       "access-control-allow-origin": "*",
     },
   });
