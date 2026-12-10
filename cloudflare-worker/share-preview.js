@@ -7,7 +7,7 @@
  * the one place we control the response:
  *   - link-preview fetchers get a small HTML page with the profile's tags;
  *   - people are redirected to https://vanity.box/<name>/;
- *   - /card/<name>.svg draws the 1200x630 card (gold gradient, rounded avatar)
+ *   - /card/<name>.svg draws the 1200x630 card (profile header banner, rounded avatar)
  *     with the avatar embedded; pages name the wsrv.nl JPG rendering of it
  *     directly, because preview fetchers need a raster image without redirects.
  */
@@ -76,20 +76,29 @@ export function previewHtml(name, image) {
 </head><body><a href="${e(profileUrl)}">${e(display)} on Vanity.box</a></body></html>`;
 }
 
-/** Card colours: the same gold gradient as the site's header and footer. */
+/** Card colours when a profile has no header banner: the site's gold gradient. */
 const GOLD = "#D4AF37";
 const GOLD_LIGHT = "#F4E4BC";
 const CARD_W = 1200;
 const CARD_H = 630;
-// The avatar used to fill the card height; it is now 25% smaller.
-const AVATAR_SIZE = Math.round(CARD_H * 0.75);
-const AVATAR_RADIUS = 64;
+// 75% of the card height, then a further 10% smaller.
+const AVATAR_SIZE = Math.round(Math.round(CARD_H * 0.75) * 0.9);
+const AVATAR_RADIUS = 58;
+const CARD_VERSION = "3";
+// The banners the profile page shows when a profile has none of its own (or its own no longer loads).
+// Card-sized JPG copies in public/share/, because the card can only embed raster images.
+const DEFAULT_ENS_BANNER = `${SITE}/share/default-ens-header.jpg`;
+const DEFAULT_BANNER = `${SITE}/share/default-header.jpg`;
+
+export function defaultBannerUrl(name) {
+  return /\.(eth|box)$/.test(name) ? DEFAULT_ENS_BANNER : DEFAULT_BANNER;
+}
 const MAX_AVATAR_BYTES = 3_000_000;
 
 /** Image URL chat apps load: the image service turns the card drawing into a JPG. */
 export function cardImageUrl(name) {
-  const card = `id.vanity.box/card/${encodeURIComponent(name)}.svg`;
-  return `https://wsrv.nl/?url=${encodeURIComponent(card)}&w=${CARD_W}&h=${CARD_H}&output=jpg&q=88&default=${encodeURIComponent(FALLBACK_IMAGE)}`;
+  const card = `id.vanity.box/card/${encodeURIComponent(name)}.svg?v=${CARD_VERSION}`;
+  return `https://wsrv.nl/?url=${encodeURIComponent(card)}&w=${CARD_W}&h=${CARD_H}&output=jpg&q=85&default=${encodeURIComponent(FALLBACK_IMAGE)}`;
 }
 
 /** Raster type from the file's first bytes; null for anything the card cannot embed. */
@@ -110,20 +119,30 @@ function toBase64(bytes) {
   return btoa(bin);
 }
 
-/** Gold gradient card with the avatar centred, 25% smaller, with rounded corners. */
-export function cardSvg(avatarDataUri) {
+/**
+ * The profile's header banner filling the card (the site's gold gradient only
+ * if no banner can be loaded), with the avatar centred on it with rounded corners.
+ */
+export function cardSvg(avatarDataUri, bannerDataUri) {
   const x = (CARD_W - AVATAR_SIZE) / 2;
   const y = (CARD_H - AVATAR_SIZE) / 2;
   const box = `x="${x}" y="${y}" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}"`;
+  const round = `rx="${AVATAR_RADIUS}" ry="${AVATAR_RADIUS}"`;
+  const background = bannerDataUri
+    ? `<image x="0" y="0" width="${CARD_W}" height="${CARD_H}" preserveAspectRatio="xMidYMid slice" xlink:href="${bannerDataUri}"/>`
+    : `<rect width="${CARD_W}" height="${CARD_H}" fill="url(#gold)"/>`;
+  const avatar = avatarDataUri
+    ? `<rect x="${x}" y="${y + 10}" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" ${round} fill="#000000" opacity="0.25"/>
+<rect ${box} ${round} fill="#000000"/>
+<image ${box} preserveAspectRatio="xMidYMid slice" clip-path="url(#round)" xlink:href="${avatarDataUri}"/>`
+    : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}">
 <defs>
 <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${GOLD}"/><stop offset="0.5" stop-color="${GOLD_LIGHT}"/><stop offset="1" stop-color="${GOLD}"/></linearGradient>
-<clipPath id="round"><rect ${box} rx="${AVATAR_RADIUS}" ry="${AVATAR_RADIUS}"/></clipPath>
+<clipPath id="round"><rect ${box} ${round}/></clipPath>
 </defs>
-<rect width="${CARD_W}" height="${CARD_H}" fill="url(#gold)"/>
-<rect x="${x}" y="${y + 10}" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" rx="${AVATAR_RADIUS}" ry="${AVATAR_RADIUS}" fill="#000000" opacity="0.18"/>
-<rect ${box} rx="${AVATAR_RADIUS}" ry="${AVATAR_RADIUS}" fill="#000000"/>
-<image ${box} preserveAspectRatio="xMidYMid slice" clip-path="url(#round)" xlink:href="${avatarDataUri}"/>
+${background}
+${avatar}
 </svg>`;
 }
 
@@ -166,12 +185,54 @@ async function resolveAvatarUrl(name) {
   }
 }
 
+export function mediaUrl(value) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (raw.startsWith("ipfs://ipfs/")) return `https://ipfs.io/ipfs/${raw.slice(12)}`;
+  if (raw.startsWith("ipfs://")) return `https://ipfs.io/ipfs/${raw.slice(7)}`;
+  if (raw.startsWith("ar://")) return `https://arweave.net/${raw.slice(5)}`;
+  return /^https:\/\//i.test(raw) ? raw : null;
+}
+
+async function json(url) {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The profile's own header banner, or null when it has none. */
+async function resolveBannerUrl(name) {
+  const [bio, ud] = await Promise.all([
+    json(`https://api.web3.bio/profile/${encodeURIComponent(name)}`),
+    /\.(eth|box|hl|iota)$/.test(name) ? null : json(`https://api.unstoppabledomains.com/profile/public/${encodeURIComponent(name)}`),
+  ]);
+  if (Array.isArray(bio)) {
+    const own = bio.find((p) => p && String(p.identity).toLowerCase() === name && p.header);
+    if (own) return mediaUrl(own.header);
+  }
+  const profile = ud && ud.profile;
+  return profile ? mediaUrl(profile.coverPath || profile.coverUrl) : null;
+}
+
+/** Banner cropped to the card by the image service, so the drawing stays small. */
+async function bannerDataUri(url) {
+  if (url.startsWith(`${SITE}/share/`)) return imageDataUri(url); // already card-sized
+  const sized = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${CARD_W}&h=${CARD_H}&fit=cover&output=jpg&q=82`;
+  return (await imageDataUri(sized)) || (await imageDataUri(url));
+}
+
 async function cardResponse(name) {
-  const avatarUrl = await resolveAvatarUrl(name);
-  const avatar = avatarUrl ? await imageDataUri(avatarUrl) : null;
+  const [avatarUrl, bannerUrl] = await Promise.all([resolveAvatarUrl(name), resolveBannerUrl(name)]);
+  const [avatar, ownBanner] = await Promise.all([
+    avatarUrl ? imageDataUri(avatarUrl) : null,
+    bannerUrl ? bannerDataUri(bannerUrl) : null,
+  ]);
   let svg;
   if (avatar) {
-    svg = cardSvg(avatar);
+    // Same rule as the profile page: its own banner, else the site's default one.
+    svg = cardSvg(avatar, ownBanner || (await bannerDataUri(defaultBannerUrl(name))));
   } else {
     const banner = await imageDataUri(FALLBACK_IMAGE);
     if (!banner) return Response.redirect(FALLBACK_IMAGE, 302);

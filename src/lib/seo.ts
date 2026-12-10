@@ -26,6 +26,8 @@ function seoHead(seo: PageSeo) {
       { property: "og:title", content: seo.socialTitle },
       { property: "og:description", content: seo.description },
       { property: "og:image", content: seo.image },
+      { property: "og:image:secure_url", content: seo.image },
+      { property: "og:image:type", content: "image/jpeg" },
       { property: "og:image:alt", content: seo.imageAlt },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
