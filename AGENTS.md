@@ -8,7 +8,7 @@
 - Fetch activity independently in progressive chain batches and merge by chain plus hash; show current-price USD estimates explicitly and leave unknown prices unavailable.
 - OpenSea NFT requests return bounded cursor pages; merge by chain, contract, and token ID, preserving continuation without waiting for whole portfolios.
 
-- Shared profile links end with a slash (`profileShareUrl`) because the host 404s dotted last segments; profile og:image is the og-image function's wide avatar card keyed only on the lowercase name, and previews never include the bio.
+- Shared profile links use `profileShareUrl` (id.vanity.box, served by `cloudflare-worker/share-preview.js`, deployed as `vanity-box-share`) because the app host gives chat apps the homepage head for every profile and 404s dotted paths; the worker returns per-profile tags to preview fetchers, redirects people to the profile, and previews never include the bio.
 
 # DNS maintenance
 - Validate completed Dune results before Cloudflare writes; missing executions defer sync without starting billable queries, and shared browser sync deduplicates attempts so maintenance never blocks navigation.

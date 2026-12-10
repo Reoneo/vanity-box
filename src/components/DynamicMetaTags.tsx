@@ -18,7 +18,6 @@ export const DynamicMetaTags: React.FC<DynamicMetaTagsProps> = ({
   banner,
 }) => {
   const origin = "https://vanity.box";
-  const supabaseUrl = "https://gdjjboorqviobvvygpca.supabase.co";
 
   const title = username ? `${displayName || username} — Vanity ID | Web3 Profile` : "Wallet iD's & Blockchain Profiles";
 
@@ -30,7 +29,7 @@ export const DynamicMetaTags: React.FC<DynamicMetaTagsProps> = ({
 
   // Wide avatar card from og-image, keyed only on the name so it stays stable.
   const ogImageUrl = username
-    ? profilePreviewImageUrl(supabaseUrl, username)
+    ? profilePreviewImageUrl(username)
     : `${origin}${sharingImage.url}`;
 
   return (

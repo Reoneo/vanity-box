@@ -1990,7 +1990,7 @@ export const ProfileCard = ({
   const handleShareProfile = async () => {
     const identifier = (searchedIdentity || web3BioProfile?.identity || iotaOwnerAddress || linkedEvmAddress || '').toString();
     if (!identifier) return;
-    const url = profileShareUrl('https://vanity.box', identifier);
+    const url = profileShareUrl(identifier);
 
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {

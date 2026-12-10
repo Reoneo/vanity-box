@@ -9,3 +9,7 @@ routes = [
   { pattern = "www.vanity.box/*", zone_name = "vanity.box" },
   { pattern = "*.vanity.box/*", zone_name = "vanity.box" },
 ]
+
+# Share links (id.vanity.box/<name>) are a separate worker, `vanity-box-share`,
+# from share-preview.js, bound to the route id.vanity.box/*. Wildcard name
+# subdomains are handled by the `vanity-box-redirect` worker.
