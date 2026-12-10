@@ -192,9 +192,13 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
   const { theme } = useTheme();
   const { username: routeUsername } = useParams();
   const location = useLocation();
-  // The path updates before the route params do when leaving a profile, so a
-  // stale name must not count as "the URL names a profile" on the home page.
-  const username = location.pathname === '/' ? undefined : routeUsername;
+  // Read the name from the path itself: the path updates before the route
+  // params do, so a stale param would reload the profile being left.
+  const username = (() => {
+    const segment = location.pathname.replace(/^\/+|\/+$/g, '');
+    if (!segment || segment.includes('/')) return undefined;
+    try { return decodeURIComponent(segment); } catch { return routeUsername; }
+  })();
   const navigate = useNavigate();
   const initialUrlProfile = username?.toLowerCase() || null;
   const searchIdRef = useRef(0); // Prevent stale searches

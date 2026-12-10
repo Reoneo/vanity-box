@@ -33,4 +33,4 @@
 - `clientPages.tsx` loads `src/app/bufferPolyfill.ts` before any page; do not reintroduce a build-time Node polyfill plugin, the dev bundler cannot resolve it.
 - Component CSS files sit inside `@layer components`, and `.container` spacing lives in that layer too, so Tailwind utilities on the same element keep winning as they did on v3.
 - New backend logic that needs no service-role key goes in `src/lib/*.functions.ts` server functions; `.lovable/migrate-to-tanstack/edge-function-classification.json` records which old edge functions moved and which remain.
-- `SearchInterface` ignores the route's `username` param while the path is `/`: the path updates before the params when leaving a profile, and a stale name would reload that profile.
+- `SearchInterface` reads the profile name from the path, not the route params: the path updates before the params when leaving a profile, and a stale name would reload that profile.
