@@ -1,6 +1,10 @@
 import { fetchEnsDomains } from "@/lib/ensDomainsFetch";
 import { profileNameFromPath, profilePreviewImageUrl, profileShareUrl } from '@/lib/profileShare';
 import { useProfileFavicon } from '@/hooks/useProfileFavicon';
+import { useFirstLoadableImage } from '@/hooks/useFirstLoadableImage';
+import { useSnapshot } from '@/hooks/useSnapshot';
+import { SnapshotPanel, snapshotSummaryLine } from './SnapshotPanel';
+import { FarcasterFeed } from './FarcasterFeed';
 import './Dock.css';
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -398,7 +402,7 @@ export const ProfileCard = ({
   
   // Desktop split layout state - which panel to show on the right
   const [desktopActivePanel, setDesktopActivePanel] = useState<'nfts' | 'social' | 'tokens' | 'activity' | 'reputation' | 'wallets' | null>(null);
-  const [desktopReputationCategory, setDesktopReputationCategory] = useState<'main' | 'badges'>('main');
+  const [desktopReputationCategory, setDesktopReputationCategory] = useState<'main' | 'badges' | 'snapshot'>('main');
   const [desktopSelectedBadge, setDesktopSelectedBadge] = useState<UdBadgeItem | null>(null);
   const isMobile = useIsMobile();
   const effectiveEvmWallet = useMemo(() => {
@@ -406,6 +410,34 @@ export const ProfileCard = ({
     if (isValidEvmAddress(linkedEvmAddress ?? undefined)) return linkedEvmAddress ?? undefined;
     return undefined;
   }, [currentWalletAddress, linkedEvmAddress]);
+
+  // Snapshot governance history (votes, proposals, spaces) for the Reputation section.
+  const snapshot = useSnapshot(effectiveEvmWallet);
+
+  // Phones: tell the dock when the section buttons have scrolled out of view, and scroll back up on request.
+  const [mobileActionsEl, setMobileActionsEl] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!mobileActionsEl) return undefined;
+    const announce = (scrolled: boolean) =>
+      window.dispatchEvent(new CustomEvent('vanity-profile-scrolled', { detail: { scrolled } }));
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (entry) announce(!entry.isIntersecting);
+    });
+    observer.observe(mobileActionsEl);
+    const toTop = () => {
+      for (let node: HTMLElement | null = mobileActionsEl; node; node = node.parentElement) {
+        if (node.scrollTop > 0) node.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('vanity-scroll-top', toTop);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('vanity-scroll-top', toTop);
+      announce(false);
+    };
+  }, [mobileActionsEl]);
 
   // Re-fetch Talent Protocol for IOTA profiles once linkedEvmAddress resolves
   useEffect(() => {
@@ -1317,7 +1349,11 @@ export const ProfileCard = ({
   };
 
   // Phone share sheets show the page icon beside the link: make it this profile's avatar.
-  useProfileFavicon(avatarPending ? null : normalizeMediaUrl(iotaOnchainProfile?.avatarUrl) || normalizeMediaUrl(web3BioProfile?.avatar));
+  // The linked profile's picture comes first; when its address no longer loads, the name's own picture is shown.
+  const avatarImage = useFirstLoadableImage(
+    avatarPending ? [] : [normalizeMediaUrl(iotaOnchainProfile?.avatarUrl), normalizeMediaUrl(web3BioProfile?.avatar)],
+  );
+  useProfileFavicon(avatarImage.src);
 
   // Drawing a profile's link-preview picture can take several seconds the first time.
   // Ask for it while the profile is open, so it is ready before the link is pasted into a chat.
@@ -2344,12 +2380,12 @@ export const ProfileCard = ({
                     onClick={openAvatarGallery}
                   >
                     <div className="relative group">
-                      {avatarPending ? (
+                      {avatarPending || avatarImage.pending ? (
                         <div className="h-32 w-32 rounded-lg shadow-xl bg-muted animate-pulse" />
                       ) : (
                         <Avatar className="h-32 w-32 rounded-lg shadow-xl">
                           <AvatarImage 
-                            src={normalizeMediaUrl(iotaOnchainProfile?.avatarUrl) || web3BioProfile?.avatar} 
+                            src={avatarImage.src ?? undefined} 
                             alt={web3BioProfile?.displayName || 'User'}
                             className="object-cover rounded-lg"
                           />
@@ -2508,7 +2544,7 @@ export const ProfileCard = ({
                         {(() => {
                           if (desktopActivePanel !== 'nfts') {
                             const repTitle = desktopActivePanel === 'reputation'
-                              ? (desktopReputationCategory === 'badges' ? 'Unstoppable Badges' : 'Reputation')
+                              ? (desktopReputationCategory === 'badges' ? 'Unstoppable Badges' : desktopReputationCategory === 'snapshot' ? 'Snapshot' : 'Reputation')
                               : null;
                             return (
                               <h3 className="text-sm font-semibold text-primary capitalize">
@@ -2617,6 +2653,20 @@ export const ProfileCard = ({
                                 </div>
                               </button>
                             )}
+                            {snapshot.data && (
+                              <button
+                                onClick={() => setDesktopReputationCategory('snapshot')}
+                                className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]"
+                              >
+                                <div className="flex items-center justify-between h-full">
+                                  <div className="text-left flex-1 min-w-0 mr-3">
+                                    <h4 className="font-medium text-black text-base">Snapshot</h4>
+                                    <p className="text-sm text-black/70 truncate">{snapshotSummaryLine(snapshot.data)}</p>
+                                  </div>
+                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
+                                </div>
+                              </button>
+                            )}
                             {udBadgesLoading && udBadges.length === 0 && (
                               <div className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black flex items-center justify-between">
                                 <span className="text-sm font-medium">Unstoppable Badges — Loading…</span>
@@ -2653,6 +2703,8 @@ export const ProfileCard = ({
                               </button>
                             )}
                           </div>
+                        ) : desktopReputationCategory === 'snapshot' && snapshot.data ? (
+                          <SnapshotPanel data={snapshot.data} />
                         ) : (
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-3xl mx-auto">
                             {udBadges.map((badge) => (
@@ -3180,12 +3232,12 @@ export const ProfileCard = ({
 
                       <div className="relative group cursor-pointer" onClick={openAvatarGallery}>
 
-                        {avatarPending ? (
+                        {avatarPending || avatarImage.pending ? (
                           <div className="relative h-28 w-28 rounded-2xl shadow-xl bg-muted animate-pulse" />
                         ) : (
                           <Avatar className="relative h-28 w-28 rounded-2xl shadow-xl">
                             <AvatarImage 
-                              src={normalizeMediaUrl(iotaOnchainProfile?.avatarUrl) || web3BioProfile?.avatar} 
+                              src={avatarImage.src ?? undefined} 
                               alt={web3BioProfile?.displayName || 'User'}
                               className="object-cover rounded-2xl"
                             />
@@ -3316,7 +3368,7 @@ export const ProfileCard = ({
                   </div>
 
                   {/* Right column: action buttons stacked vertically (30%) */}
-                  <div className="w-[30%] shrink-0 flex flex-col items-center gap-2">
+                  <div ref={setMobileActionsEl} className="w-[30%] shrink-0 flex flex-col items-center gap-2">
                     {(() => {
                       const hasWorldchainNfts = worldchainNftsLoading || worldchainNftCount > 0;
                       const hasTonNfts = tonNftsLoading || tonNftCount > 0;
@@ -3324,7 +3376,7 @@ export const ProfileCard = ({
                       const hasTokens = portfolioTokens.length > 0;
                       const hasSocials = mergedSocialLinks.length > 0;
                       const hasTransactions = transactions.length > 0;
-                      const hasReputation = hasTalentData || hasPolymarketData || udBadges.length > 0;
+                      const hasReputation = hasTalentData || hasPolymarketData || udBadges.length > 0 || !!snapshot.data;
                       const hasWallets = linkedWalletOptions.length >= 2;
 
                       const buttons: { title: string; enabled: boolean; onClick: () => void }[] = [
@@ -3353,6 +3405,22 @@ export const ProfileCard = ({
                     })()}
                   </div>
                 </div>
+
+                {/* Farcaster feed under the profile details; more posts load as the visitor scrolls */}
+                {(() => {
+                  const entry = mergedSocialLinks.find((l) => l.platform?.toLowerCase() === 'farcaster');
+                  const linked = entry && typeof entry.linkData === 'object' ? entry.linkData?.handle : null;
+                  const handle = String(linked || web3BioProfile?.links?.farcaster?.handle || '').replace(/^@/, '').trim();
+                  if (!handle && !effectiveEvmWallet) return null;
+                  return (
+                    <div className="px-4 pt-4">
+                      <FarcasterFeed
+                        username={handle || undefined}
+                        walletAddress={handle ? undefined : effectiveEvmWallet}
+                      />
+                    </div>
+                  );
+                })()}
               </div>
             )}
 
@@ -4796,6 +4864,7 @@ export const ProfileCard = ({
         polymarketProfit={polymarketProfit}
         udBadges={udBadges}
         udBadgesLoading={udBadgesLoading}
+        snapshot={snapshot.data}
         onOpenTalent={() => {
           setShowReputationModal(false);
           setShowTalentModal(true);

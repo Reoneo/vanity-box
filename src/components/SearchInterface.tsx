@@ -93,7 +93,7 @@ import whatsappIcon from "@/assets/whatsapp-icon.png";
 import { formatDistanceToNow } from "date-fns";
 import type { FarcasterCast } from "@/types/farcaster";
 import { callEdge } from "@/lib/supaInvoke";
-import { User, Link2, Image, MessageSquare } from "lucide-react";
+import { User, Link2, Image, MessageSquare, ArrowUp } from "lucide-react";
 import ensV2Logo from "@/assets/ens-v2-logo.png";
 import web3BioLogo from "@/assets/web3bio-logo.png";
 import efpLogoFullDark from "@/assets/efp-logo-full-dark.png";
@@ -302,6 +302,13 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
   const [iotaOnchainProfileLoading, setIotaOnchainProfileLoading] = useState(false);
   const [showIotaEditModal, setShowIotaEditModal] = useState(false);
   const [showPasskeyModal, setShowPasskeyModal] = useState(false);
+  // Phones: the open profile reports when its section buttons have scrolled out of view.
+  const [profileScrolled, setProfileScrolled] = useState(false);
+  useEffect(() => {
+    const onScrolled = (event: Event) => setProfileScrolled(!!(event as CustomEvent).detail?.scrolled);
+    window.addEventListener('vanity-profile-scrolled', onScrolled);
+    return () => window.removeEventListener('vanity-profile-scrolled', onScrolled);
+  }, []);
   const iotaProfileCacheRef = useRef<Map<string, { profile: any; nameObjectId: string | null; ownerAddress: string | null }>>(new Map());
 
   // Linked EVM address for .iota profiles (resolved from iota_wallet_links)
@@ -2704,6 +2711,13 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                     },
                     isActive: showSearchBar,
                   },
+                  // Back to top — only once the profile's section buttons have scrolled away
+                  ...(profileScrolled ? [{
+                    icon: <ArrowUp className="w-6 h-6 text-[#D4AF37]" />,
+                    label: 'Back to top',
+                    onClick: () => window.dispatchEvent(new CustomEvent('vanity-scroll-top')),
+                    isActive: false,
+                  }] : []),
                   ];
                 })()}
               />

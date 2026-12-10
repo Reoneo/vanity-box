@@ -1,12 +1,7 @@
-import { useState, useEffect } from "react";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { MessageCircle, Repeat2, Heart, ExternalLink } from "lucide-react";
-import { callEdge } from "@/lib/supaInvoke";
-import type { FarcasterCast, FarcasterFeedResponse } from "@/types/farcaster";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ExternalLink, Heart, Loader2, MessageCircle, Repeat2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import type { FarcasterCast, FarcasterFeedResponse } from "@/types/farcaster";
 
 interface FarcasterFeedProps {
   username?: string | undefined;
@@ -14,227 +9,215 @@ interface FarcasterFeedProps {
   walletAddress?: string | undefined;
 }
 
-export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedProps) => {
-  const [casts, setCasts] = useState<FarcasterCast[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const PAGE_SIZE = 25;
+const URL_PATTERN = /(https?:\/\/[^\s]+)/g;
 
-  useEffect(() => {
-    // Only fetch if we have at least one identifier
-    if (username || fid || walletAddress) {
-      fetchCasts();
-    }
-  }, [username, fid, walletAddress]);
+async function fetchCasts(body: Record<string, unknown>, signal: AbortSignal): Promise<FarcasterFeedResponse> {
+  const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-farcaster-casts`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+    body: JSON.stringify(body),
+    signal,
+  });
+  const data: any = await response.json();
+  if (!response.ok || data?.error) throw new Error(data?.error || "Farcaster feed unavailable");
+  return { casts: Array.isArray(data.casts) ? data.casts : [], next: data.next ?? null };
+}
 
-  const fetchCasts = async () => {
-    // Additional validation before making the API call
-    if (!username && !fid && !walletAddress) {
-      console.warn('Cannot fetch Farcaster casts: No valid identifier provided');
-      setLoading(false);
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      const data = await callEdge<FarcasterFeedResponse>("get-farcaster-casts", {
-        username,
-        fid,
-        walletAddress,
-        limit: 25,
-      });
-
-      setCasts(data.casts);
-      setError(null);
-    } catch (err) {
-      console.error("Error fetching Farcaster casts:", err);
-      setError(err instanceof Error ? err.message : "Failed to load Farcaster activity");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const formatCastText = (text: string) => {
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    const parts = text.split(urlRegex);
-    
-    return parts.map((part, i) => {
-      if (part.match(urlRegex)) {
-        return (
+function CastText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(URL_PATTERN).map((part, i) =>
+        /^https?:\/\//.test(part) ? (
           <a
             key={i}
             href={part}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#D4AF37] hover:underline"
+            className="text-[#B8860B] dark:text-[#D4AF37] hover:underline break-all"
           >
             {part}
           </a>
-        );
-      }
-      return part;
-    });
-  };
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
 
-  // Show only the first cast
-  const displayCast = casts.length > 0 ? casts[0] : null;
-
-  if (loading) {
-    return (
-      <div className="space-y-3">
-        <div className="flex items-center justify-center gap-2 mb-3">
-          <span className="text-lg">📰</span>
-          <h3 className="text-sm font-semibold text-white">
-            Feed
-          </h3>
-        </div>
-        <Card className="p-4 bg-card/50 backdrop-blur-xs border-border/50">
-          <div className="flex gap-3">
-            <Skeleton className="h-12 w-12 rounded-full" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-4 w-1/3" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-2/3" />
-            </div>
+function CastCard({ cast }: { cast: FarcasterCast }) {
+  const embeds = Array.isArray(cast.embeds) ? cast.embeds : [];
+  const isImage = (e: FarcasterCast["embeds"][number]) =>
+    e?.metadata?.content_type?.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(e?.url || "");
+  const image = embeds.find(isImage);
+  return (
+    <article className="rounded-2xl border border-[#D4AF37]/30 bg-card p-3 text-left">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+        <img
+          src={cast.author.pfp_url}
+          alt=""
+          loading="lazy"
+          className="w-8 h-8 rounded-full object-cover bg-muted border border-[#D4AF37]/30"
+        />
+        <div className="min-w-0">
+          <div className="text-sm font-semibold text-foreground truncate">{cast.author.display_name}</div>
+          <div className="text-xs text-muted-foreground truncate">
+            @{cast.author.username} · {formatDistanceToNow(new Date(cast.timestamp), { addSuffix: true })}
+            {cast.channel ? ` · /${cast.channel.id}` : ""}
           </div>
-        </Card>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="space-y-3">
-        <div className="flex items-center justify-center gap-2 mb-3">
-          <span className="text-lg">📰</span>
-          <h3 className="text-sm font-semibold text-white">
-            Feed
-          </h3>
         </div>
-        <Card className="p-6 bg-card/50 backdrop-blur-xs border-border/50 text-center">
-          <p className="text-muted-foreground">{error}</p>
-        </Card>
+        <a
+          href={`https://farcaster.xyz/${cast.author.username}/${cast.hash.slice(0, 10)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open on Farcaster"
+          className="w-8 h-8 flex items-center justify-center rounded-full text-muted-foreground hover:text-[#D4AF37]"
+        >
+          <ExternalLink className="w-4 h-4" />
+        </a>
       </div>
-    );
-  }
 
-  if (!displayCast) {
+      {cast.text && (
+        <p className="mt-2 text-sm text-foreground whitespace-pre-wrap break-words leading-relaxed">
+          <CastText text={cast.text} />
+        </p>
+      )}
+
+      {image && (
+        <img
+          src={image.url}
+          alt="Cast media"
+          loading="lazy"
+          className="mt-2 w-full max-h-80 object-cover rounded-xl border border-[#D4AF37]/20 bg-muted"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
+      )}
+
+      <div className="mt-2 flex items-center gap-5 text-xs text-muted-foreground tabular-nums">
+        <span className="flex items-center gap-1">
+          <MessageCircle className="w-3.5 h-3.5" />
+          {cast.replies?.count ?? 0}
+        </span>
+        <span className="flex items-center gap-1">
+          <Repeat2 className="w-3.5 h-3.5" />
+          {cast.reactions?.recasts_count ?? 0}
+        </span>
+        <span className="flex items-center gap-1">
+          <Heart className="w-3.5 h-3.5" />
+          {cast.reactions?.likes_count ?? 0}
+        </span>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * A profile's Farcaster posts, newest first. More load as the visitor scrolls
+ * to the end, until the whole feed has been shown. Renders nothing for
+ * profiles with no Farcaster posts.
+ */
+export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedProps) => {
+  const [casts, setCasts] = useState<FarcasterCast[]>([]);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [resolvedFid, setResolvedFid] = useState<number | null>(null);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    setCasts([]);
+    setCursor(null);
+    setResolvedFid(null);
+    if (!username && !fid && !walletAddress) return undefined;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setLoading(true);
+    fetchCasts(
+      { ...(username ? { username } : {}), ...(fid ? { fid } : {}), ...(walletAddress ? { walletAddress } : {}), limit: PAGE_SIZE },
+      controller.signal,
+    )
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setCasts(data.casts);
+        setCursor(data.next?.cursor ?? null);
+        setResolvedFid(data.casts[0]?.author?.fid ?? null);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) console.warn("Farcaster feed unavailable:", err);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [username, fid, walletAddress]);
+
+  const loadMore = useCallback(async () => {
+    const signal = abortRef.current?.signal;
+    if (!cursor || !resolvedFid || loadingMore || !signal || signal.aborted) return;
+    setLoadingMore(true);
+    try {
+      const data = await fetchCasts({ fid: resolvedFid, limit: PAGE_SIZE, cursor }, signal);
+      if (signal.aborted) return;
+      setCasts((prev) => {
+        const seen = new Set(prev.map((c) => c.hash));
+        return [...prev, ...data.casts.filter((c) => !seen.has(c.hash))];
+      });
+      setCursor(data.casts.length > 0 ? (data.next?.cursor ?? null) : null);
+    } catch (err) {
+      if (!signal.aborted) {
+        console.warn("Could not load more Farcaster posts:", err);
+        setCursor(null);
+      }
+    } finally {
+      if (!signal.aborted) setLoadingMore(false);
+    }
+  }, [cursor, resolvedFid, loadingMore]);
+
+  // Load the next page when the end of the list scrolls into view.
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || !cursor) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) void loadMore();
+      },
+      { rootMargin: "400px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [cursor, loadMore]);
+
+  if (loading && (username || fid)) {
     return (
-      <div className="space-y-3">
-        <div className="flex items-center justify-center gap-2 mb-3">
-          <span className="text-lg">📰</span>
-          <h3 className="text-sm font-semibold text-white">
-            Feed
-          </h3>
-        </div>
-        <Card className="p-6 bg-card/50 backdrop-blur-xs border-border/50 text-center">
-          <p className="text-muted-foreground">No Farcaster activity found</p>
-        </Card>
+      <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+        <Loader2 className="w-4 h-4 animate-spin text-[#D4AF37]" /> Loading Farcaster feed…
       </div>
     );
   }
+  if (casts.length === 0) return null;
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-center gap-2 mb-3">
-        <span className="text-lg">📰</span>
-        <h3 className="text-sm font-semibold text-white">
-          Feed
-        </h3>
-      </div>
-
-      <Card
-        className="p-4 bg-card/50 backdrop-blur-xs border-border/50 hover:border-[#D4AF37]/30 transition-all duration-300"
-      >
-        <div className="flex gap-3">
-          <Avatar className="h-12 w-12 border-2 border-[#D4AF37]/20">
-            <AvatarImage src={displayCast.author.pfp_url} alt={displayCast.author.display_name} />
-            <AvatarFallback className="bg-[#D4AF37]/10 text-[#D4AF37]">
-              {displayCast.author.display_name.charAt(0).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-foreground">
-                    {displayCast.author.display_name}
-                  </span>
-                  {displayCast.channel && (
-                    <Badge variant="outline" className="text-xs border-[#D4AF37]/30 text-muted-foreground">
-                      /{displayCast.channel.id}
-                    </Badge>
-                  )}
-                </div>
-                <span className="text-sm text-muted-foreground">
-                  @{displayCast.author.username} · {formatDistanceToNow(new Date(displayCast.timestamp), { addSuffix: true })}
-                </span>
-              </div>
-              <a
-                href={`https://warpcast.com/${displayCast.author.username}/${displayCast.hash.slice(0, 10)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-[#D4AF37] transition-colors"
-              >
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
-
-            <p className="text-foreground whitespace-pre-wrap mb-3 leading-relaxed">
-              {formatCastText(displayCast.text)}
-            </p>
-
-            {displayCast.embeds.length > 0 && (() => {
-              const imageEmbed = displayCast.embeds.find(e => e?.url?.match(/\.(jpg|jpeg|png|gif|webp)$/i));
-              const videoEmbed = displayCast.embeds.find(e => e?.url?.match(/\.(mp4|webm|mov)$/i));
-              
-              if (imageEmbed) {
-                return (
-                  <div className="mb-3 rounded-xl overflow-hidden border-2 border-[#D4AF37]/20 shadow-lg">
-                    <img
-                      src={imageEmbed.url}
-                      alt="Cast media"
-                      className="w-full max-h-[400px] object-contain bg-black/20"
-                      loading="lazy"
-                    />
-                  </div>
-                );
-              }
-              
-              if (videoEmbed) {
-                return (
-                  <div className="mb-3 rounded-xl overflow-hidden border-2 border-[#D4AF37]/20 shadow-lg">
-                    <video
-                      src={videoEmbed.url}
-                      controls
-                      className="w-full max-h-[400px] bg-black/20"
-                      playsInline
-                    />
-                  </div>
-                );
-              }
-              
-              return null;
-            })()}
-
-            <div className="flex items-center gap-6 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1.5">
-                <MessageCircle className="w-4 h-4" />
-                <span>{displayCast.replies.count}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Repeat2 className="w-4 h-4" />
-                <span>{displayCast.reactions.recasts_count}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Heart className="w-4 h-4" />
-                <span>{displayCast.reactions.likes_count}</span>
-              </div>
-            </div>
-          </div>
+    <section aria-label="Farcaster feed" className="space-y-2">
+      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground text-center">
+        Farcaster feed
+      </h3>
+      {casts.map((cast) => (
+        <CastCard key={cast.hash} cast={cast} />
+      ))}
+      {cursor ? (
+        <div ref={sentinelRef} className="flex items-center justify-center py-4">
+          <Loader2 className="w-5 h-5 animate-spin text-[#D4AF37]" />
         </div>
-      </Card>
-    </div>
+      ) : (
+        <p className="py-3 text-center text-xs text-muted-foreground">End of feed</p>
+      )}
+    </section>
   );
 };

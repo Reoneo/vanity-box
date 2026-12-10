@@ -60,3 +60,10 @@
 # www links without https://
 - [x] Visitors who open a www.vanity.box page are moved to vanity.box by the page itself (checked in a browser), so www can serve pages directly.
 - [ ] Previews for links typed as www.vanity.box/… in every app: needs the owner to choose "Unset as primary" on vanity.box in Project Settings → Domains, so www answers with the page instead of forwarding; then publish and re-test.
+
+# Avatar fallback, Snapshot, phone Farcaster feed
+- [x] Profile avatar falls back to the name's own picture when the linked profile's picture no longer loads (softmod.eth checked at phone size).
+- [x] Snapshot votes, proposals and spaces in Reputation on phone and desktop (checked with brantly.eth's wallet).
+- [x] Phone profiles show the Farcaster feed under the profile details, loading more on scroll (vitalik.eth: 25 → 50 posts).
+- [x] Dock shows Back to top once the section buttons scroll away, and returns to the top (checked at phone size).
+- [ ] Publish to make these live on vanity.box; waits on the owner.

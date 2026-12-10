@@ -29,6 +29,9 @@
 - Use the shared PillNav with design-system buttons for desktop section switching, preserving panel actions without navigating away from the profile.
 
 # Dock and wallet linking
+- The dock and the open ProfileCard talk through window events (`vanity-profile-scrolled` shows the dock's Back to top item, `vanity-scroll-top` performs it), so the dock never needs the profile's scroll container.
+- Profile avatars render through `useFirstLoadableImage` (linked profile's picture, then the name's own), because a stored picture address can stop answering; never pass a single unverified avatar URL to the avatar or page icon.
+- Snapshot governance data is read in the browser from Snapshot's public hub (`src/lib/snapshot.ts`): it needs no key and its limit is per visitor.
 - The dock's Share item dispatches `vanity-share-profile` and the open ProfileCard performs the share, so share logic stays in one place.
 - Wagmi/RainbowKit hooks for the Passkey window live in `EthWalletPasskeyLink.tsx`, mounted only when the wallet config is ready; the Passkey dialog closes while the RainbowKit chooser is open because it would otherwise cover it.
 

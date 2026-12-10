@@ -1,5 +1,7 @@
 import { Award, ChevronDown, ExternalLink, Loader2, Users, X } from "lucide-react";
 import { useState } from "react";
+import { SnapshotPanel, snapshotSummaryLine } from "./SnapshotPanel";
+import type { SnapshotSummary } from "@/lib/snapshot";
 
 export interface UdBadgeItem {
   code: string;
@@ -34,6 +36,7 @@ interface ReputationModalProps {
   polymarketProfit: number | null;
   udBadges: UdBadgeItem[];
   udBadgesLoading: boolean;
+  snapshot?: SnapshotSummary | null | undefined;
   onOpenTalent: () => void;
   onOpenPolymarket: () => void;
 }
@@ -51,11 +54,12 @@ export const ReputationModal = ({
   polymarketProfit,
   udBadges,
   udBadgesLoading,
+  snapshot,
   onOpenTalent,
   onOpenPolymarket,
 }: ReputationModalProps) => {
   const [selectedBadge, setSelectedBadge] = useState<UdBadgeItem | null>(null);
-  const [category, setCategory] = useState<"main" | "badges">("main");
+  const [category, setCategory] = useState<"main" | "badges" | "snapshot">("main");
 
   if (!open) return null;
 
@@ -67,7 +71,7 @@ export const ReputationModal = ({
     return `${sign}$${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
   };
 
-  const headerTitle = category === "main" ? "Reputation" : "Unstoppable Badges";
+  const headerTitle = category === "main" ? "Reputation" : category === "snapshot" ? "Snapshot" : "Unstoppable Badges";
 
   return (
     <div
@@ -154,6 +158,21 @@ export const ReputationModal = ({
               </button>
             )}
 
+            {snapshot && (
+              <button
+                onClick={() => setCategory("snapshot")}
+                className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
+              >
+                <div className="flex items-center justify-between h-full">
+                  <div className="text-left flex-1 min-w-0 mr-3">
+                    <h4 className="font-medium text-black text-base">Snapshot</h4>
+                    <p className="text-sm text-black/70 truncate">{snapshotSummaryLine(snapshot)}</p>
+                  </div>
+                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
+                </div>
+              </button>
+            )}
+
             {udBadgesLoading && udBadges.length === 0 && (
               <div className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black flex items-center justify-between">
                 <span className="text-sm font-medium">Unstoppable Badges — Loading…</span>
@@ -199,13 +218,15 @@ export const ReputationModal = ({
               </button>
             )}
 
-            {!hasTalent && !hasPolymarket && udBadges.length === 0 && !udBadgesLoading && (
+            {!hasTalent && !hasPolymarket && !snapshot && udBadges.length === 0 && !udBadgesLoading && (
               <div className="text-center py-12 text-muted-foreground">
                 <p className="text-lg">No reputation data found</p>
                 <p className="text-sm mt-2">This profile has no reputation items yet.</p>
               </div>
             )}
           </div>
+        ) : category === "snapshot" && snapshot ? (
+          <SnapshotPanel data={snapshot} />
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-3xl mx-auto">
             {udBadges.map((badge) => (
