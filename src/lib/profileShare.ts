@@ -1,12 +1,13 @@
 /**
- * Public profile link used when sharing.
+ * Public profile link used when sharing: the profile's own vanity.box address.
  *
- * Shared links go through id.vanity.box (cloudflare-worker/share-preview.js):
- * the main site serves the homepage details to chat apps for every profile and
- * 404s dotted paths without a trailing slash, so only that host can give each
- * profile its own avatar preview. People who open the link land on the profile.
+ * index.html rewrites the preview tags from the path before the app loads, so
+ * preview services that render the page see the profile's avatar card there.
  */
-export const PROFILE_SHARE_ORIGIN = "https://id.vanity.box";
+export const PROFILE_SHARE_ORIGIN = "https://vanity.box";
+
+/** Host of the avatar card image only; never handed out as a link. */
+const PREVIEW_IMAGE_ORIGIN = "https://id.vanity.box";
 
 export function profileShareUrl(identifier: string): string {
   const name = identifier.trim().replace(/^\/+|\/+$/g, "").toLowerCase();
@@ -16,7 +17,8 @@ export function profileShareUrl(identifier: string): string {
 /**
  * Wide (1200x630) link-preview image showing only the profile avatar, centred
  * on black, so profile previews use the same large card as the homepage.
+ * Keep in sync with the inline preview script in index.html.
  */
 export function profilePreviewImageUrl(username: string): string {
-  return `${PROFILE_SHARE_ORIGIN}/og/${encodeURIComponent(username.trim().toLowerCase())}.jpg`;
+  return `${PREVIEW_IMAGE_ORIGIN}/og/${encodeURIComponent(username.trim().toLowerCase())}.jpg`;
 }

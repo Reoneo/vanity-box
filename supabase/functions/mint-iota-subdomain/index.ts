@@ -64,7 +64,7 @@ async function createCloudflareRedirect(subdomain: string): Promise<{ success: b
               action_parameters: {
                 from_value: {
                   target_url: {
-                    value: `https://id.vanity.box/${subdomain}.vanity.iota`,
+                    value: `https://vanity.box/${subdomain}.vanity.iota`,
                   },
                   status_code: 301,
                   preserve_query_string: true,
@@ -211,7 +211,7 @@ serve(async (req) => {
         subdomain: subdomain,
         fullName: fullName,
         vanityBoxUrl: `https://${subdomain}.vanity.box`,
-        profileUrl: `https://id.vanity.box/${fullName}`,
+        profileUrl: `https://vanity.box/${fullName}`,
         expiryDate: expiryDate.toISOString(),
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }

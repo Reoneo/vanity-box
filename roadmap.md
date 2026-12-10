@@ -30,6 +30,6 @@
 - [x] Verify all six desktop sections switch, real profile social links render, and mobile actions remain unchanged.
 
 # Profile link previews
-- [x] Share profile links in the form that opens (`/name.eth/`) with an avatar-only preview and no bio.
-- [ ] Put the wide avatar preview image live: the preview image service failed to update (platform error); retry the deploy.
-- [ ] Publish so vanity.box serves the new preview details.
+- [x] Share the profile's own vanity.box address (no id.vanity.box link) with an avatar-only preview and no bio.
+- [ ] Publish so vanity.box serves the profile preview details.
+- [ ] Avatar previews in apps that never run the page (WhatsApp, iMessage, Signal): needs the owner to reconnect vanity.box in Project Settings → Domains with "Uses Cloudflare or similar proxy", then switch the Cloudflare records to proxied so the preview worker runs on vanity.box itself.

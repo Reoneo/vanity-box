@@ -88,6 +88,40 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Vanity.box" />
 
+    <!-- Profile pages: give preview services the profile's own tags before the app loads.
+         Keep wording and image in sync with DynamicMetaTags and src/lib/profileShare.ts. -->
+    <script>
+      (function () {
+        try {
+          var seg = location.pathname.replace(/^\/+|\/+$/g, "");
+          if (!seg || seg.indexOf("/") > -1) return;
+          if (/^(messages|privacy-policy|terms-of-use|ud|index\.html)$/i.test(seg)) return;
+          var name = decodeURIComponent(seg);
+          var key = name.toLowerCase();
+          if (!/^[a-z0-9@_-]+(\.[a-z0-9@_-]+)*$/.test(key)) return;
+          var title = name + " \u2014 Vanity ID | Web3 Profile";
+          var desc = "Explore " + name + "'s Vanity ID: linked blockchain wallets, social links, NFTs and Web3 activity on Vanity.box.";
+          var image = "https://id.vanity.box/og/" + encodeURIComponent(key) + ".jpg";
+          var set = function (selector, value) {
+            var el = document.head.querySelector(selector);
+            if (el) el.setAttribute("content", value);
+          };
+          document.title = title;
+          set('meta[name="description"]', desc);
+          set('meta[property="og:type"]', "profile");
+          set('meta[property="og:url"]', "https://vanity.box/" + seg);
+          set('meta[property="og:title"]', title);
+          set('meta[property="og:description"]', desc);
+          set('meta[property="og:image"]', image);
+          set('meta[property="og:image:alt"]', name + " profile picture");
+          set('meta[name="twitter:title"]', title);
+          set('meta[name="twitter:description"]', desc);
+          set('meta[name="twitter:image"]', image);
+          set('meta[name="twitter:image:alt"]', name + " profile picture");
+        } catch (e) {}
+      })();
+    </script>
+
   </head>
 
   <body>

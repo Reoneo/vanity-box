@@ -2,11 +2,11 @@ import { describe, expect, it } from "bun:test";
 import { profilePreviewImageUrl, profileShareUrl } from "./profileShare";
 
 describe("profileShareUrl", () => {
-  it("shares profiles through the preview address", () => {
-    expect(profileShareUrl("vitalik.eth")).toBe("https://id.vanity.box/vitalik.eth");
+  it("shares the profile's own vanity.box address", () => {
+    expect(profileShareUrl("vitalik.eth")).toBe("https://vanity.box/vitalik.eth");
   });
   it("normalises slashes and casing", () => {
-    expect(profileShareUrl("/Mrs.Vanity/")).toBe("https://id.vanity.box/mrs.vanity");
+    expect(profileShareUrl("/Mrs.Vanity/")).toBe("https://vanity.box/mrs.vanity");
   });
 });
 
