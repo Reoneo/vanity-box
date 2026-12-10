@@ -67,3 +67,4 @@
 - [x] Phone profiles show the Farcaster feed under the profile details, loading more on scroll (vitalik.eth: 25 → 50 posts).
 - [x] Dock shows Back to top once the section buttons scroll away, and returns to the top (checked at phone size).
 - [ ] Publish to make these live on vanity.box; waits on the owner.
+- [x] Link-preview picture uses the name's own avatar when the linked profile's picture no longer loads (softmod.eth picture checked live); the avatar viewer leaves the dead picture out.

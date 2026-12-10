@@ -1376,11 +1376,12 @@ export const ProfileCard = ({
         key: 'iota-avatar',
         label: 'IOTA',
         title: iotaOnchainProfile ? 'IOTA Profile Avatar' : null,
-        image: normalizeMediaUrl(iotaOnchainProfile?.avatarUrl),
+        // Left out of the viewer when the linked picture no longer loads.
+        image: avatarImage.src && avatarImage.src === normalizeMediaUrl(iotaOnchainProfile?.avatarUrl) ? avatarImage.src : null,
         icon: CHAIN_MEDIA.iota.icon,
       },
     ].filter((item) => Boolean(item.image && item.title));
-  }, [iotaOnchainProfile, searchedAvatarTitle, searchedChainLabel, searchedMediaIcon, web3BioProfile?.avatar]);
+  }, [iotaOnchainProfile, searchedAvatarTitle, searchedChainLabel, searchedMediaIcon, web3BioProfile?.avatar, avatarImage.src]);
 
   const headerSlides = useMemo(() => {
     return [

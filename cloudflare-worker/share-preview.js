@@ -317,9 +317,12 @@ async function walletProfileMedia(wallet) {
  * What the profile page shows, for every kind of address it opens:
  *   avatar: the linked Vanity profile's picture first, then the name's own;
  *   header: the name's own first, then the linked Vanity profile's.
+ * avatarFallback is the name's own picture, drawn when the linked one no longer loads.
  */
 export function pageMedia(own, linked) {
-  return { avatar: linked.avatar || own.avatar || null, banner: own.banner || linked.banner || null };
+  const avatar = linked.avatar || own.avatar || null;
+  const avatarFallback = own.avatar && own.avatar !== avatar ? own.avatar : null;
+  return { avatar, avatarFallback, banner: own.banner || linked.banner || null };
 }
 
 async function resolveProfileMedia(name) {
@@ -370,11 +373,13 @@ async function bannerDataUri(url) {
 
 /** The card drawing for a profile, or null when not even the default pictures load. */
 export async function buildCard(name) {
-  const { avatar: avatarUrl, banner: bannerUrl } = await resolveProfileMedia(name);
-  const [ownAvatar, ownBanner] = await Promise.all([
+  const { avatar: avatarUrl, avatarFallback, banner: bannerUrl } = await resolveProfileMedia(name);
+  const [firstAvatar, ownBanner] = await Promise.all([
     avatarUrl ? imageDataUri(avatarUrl) : null,
     bannerUrl ? bannerDataUri(bannerUrl) : null,
   ]);
+  // The linked profile's picture can be a dead link: the name's own picture is drawn instead, as on the page.
+  const ownAvatar = firstAvatar || (avatarFallback ? await imageDataUri(avatarFallback) : null);
   // Same rules as the profile page: its own picture and banner, else the site's default ones.
   const [avatar, banner] = await Promise.all([
     ownAvatar || (name.endsWith(".vanity") ? null : imageDataUri(DEFAULT_AVATAR)),

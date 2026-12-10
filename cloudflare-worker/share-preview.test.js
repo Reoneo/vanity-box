@@ -119,8 +119,8 @@ describe(".vanity preview images", () => {
   it("puts the linked profile's avatar first and the name's own header first, like the profile page", () => {
     const own = { avatar: "https://own/avatar", banner: "https://own/header" };
     const linked = { avatar: "https://linked/avatar", banner: "https://linked/header" };
-    expect(pageMedia(own, linked)).toEqual({ avatar: "https://linked/avatar", banner: "https://own/header" });
-    expect(pageMedia({ avatar: null, banner: null }, linked)).toEqual(linked);
-    expect(pageMedia(own, { avatar: null, banner: null })).toEqual(own);
+    expect(pageMedia(own, linked)).toEqual({ avatar: "https://linked/avatar", avatarFallback: own.avatar, banner: "https://own/header" });
+    expect(pageMedia({ avatar: null, banner: null }, linked)).toEqual({ ...linked, avatarFallback: null });
+    expect(pageMedia(own, { avatar: null, banner: null })).toEqual({ ...own, avatarFallback: null });
   });
 });
