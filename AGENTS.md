@@ -12,6 +12,8 @@
 
 - Shared profile links are the profile's own vanity.box address with a trailing slash (`profileShareUrl`; the router uses `trailingSlash: "preserve"` so they never redirect), and the owner rejected a separate share host. `src/routes/$username.tsx` server-renders the preview tags from the path alone via `profileHead`, so apps that never run scripts still get them; previews never include the bio. The preview picture is a plain JPG on vanity.box (`/api/public/og/<name>.jpg`, `src/routes/api/public/og/$file.ts`), passed on from the `id.vanity.box` worker, which draws the card (header banner, avatar embedded) and turns it into a JPG itself (`cloudflare-worker/share-preview-entry.js`, deployed with `bun run deploy` there); wsrv.nl answers 403 to Cloudflare workers and WhatsApp did not show its picture, so do not point preview tags at it. Bump `CARD_VERSION` in `profileShare.ts`, `share-preview.js` and `og-injector.js` (which must name the same picture, never the square `og-image` function: apps letterbox it with black bars) when the card design changes; default picture and banners are card-sized JPGs in `public/share/`.
 
+- `www.vanity.box` must be able to serve pages itself (no primary-domain redirect) so scheme-less www links preview; the head script in `__root.tsx` moves browsers to vanity.box, and canonical/og:url always name vanity.box.
+
 # DNS maintenance
 - Validate completed Dune results before Cloudflare writes; missing executions defer sync without starting billable queries, and shared browser sync deduplicates attempts so maintenance never blocks navigation.
 

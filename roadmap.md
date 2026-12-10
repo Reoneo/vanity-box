@@ -56,3 +56,7 @@
 - [x] Use owner-set IPFS header and avatar images in .vanity previews.
 - [x] Verify missing-image profiles show only the default header and deploy the preview change (Mrs.Vanity: 1200×630 JPG, no avatar).
 - [ ] Publish the updated picture version in profile-page metadata so saved previews can request the new image.
+
+# www links without https://
+- [x] Visitors who open a www.vanity.box page are moved to vanity.box by the page itself (checked in a browser), so www can serve pages directly.
+- [ ] Previews for links typed as www.vanity.box/… in every app: needs the owner to choose "Unset as primary" on vanity.box in Project Settings → Domains, so www answers with the page instead of forwarding; then publish and re-test.

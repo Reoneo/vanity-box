@@ -68,9 +68,10 @@ const STRUCTURED_DATA = [
   },
 ];
 
+// www.vanity.box may serve pages directly (so link previews need no redirect); visitors are moved to vanity.box here.
 // ported from main.tsx: any <name>.vanity.box address opens vanity.box/<name>.vanity.
 // The .well-known endpoint on those hosts is served by the Cloudflare Worker, so it is skipped.
-const SUBDOMAIN_REDIRECT = `(function(){try{var h=location.hostname;var S=["www","app","api","get","id-preview","preview","staging"];if(h.slice(-11)===".vanity.box"){var s=h.slice(0,-11);if(s&&s.indexOf(".")<0&&S.indexOf(s)<0&&s.indexOf("id-preview")!==0){if(location.pathname.indexOf("/.well-known/")===0)return;var p=location.pathname==="/"?"":location.pathname;location.replace("https://vanity.box/"+s+".vanity"+p+location.search+location.hash);}}}catch(e){}})();`;
+const SUBDOMAIN_REDIRECT = `(function(){try{var h=location.hostname;if(h==="www.vanity.box"){location.replace("https://vanity.box"+location.pathname+location.search+location.hash);return;}var S=["www","app","api","get","id-preview","preview","staging"];if(h.slice(-11)===".vanity.box"){var s=h.slice(0,-11);if(s&&s.indexOf(".")<0&&S.indexOf(s)<0&&s.indexOf("id-preview")!==0){if(location.pathname.indexOf("/.well-known/")===0)return;var p=location.pathname==="/"?"":location.pathname;location.replace("https://vanity.box/"+s+".vanity"+p+location.search+location.hash);}}}catch(e){}})();`;
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => {
