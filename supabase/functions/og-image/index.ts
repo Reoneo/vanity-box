@@ -1,3 +1,4 @@
+import { namehash } from 'npm:viem@2/ens';
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -52,6 +53,9 @@ async function imageToDataUri(url: string): Promise<string | null> {
     return null;
   }
 }
+
+// HL Names' published public key (same one the app uses in src/lib/hlNames.ts).
+const HLN_PUBLIC_API_KEY = 'NILB2EY-R4LUDOA-WN5G5JQ-KHAQOLA';
 
 async function resolveAvatarForUsername(username: string): Promise<{
   avatar: string | null;
@@ -109,6 +113,25 @@ async function resolveAvatarForUsername(username: string): Promise<{
     } catch (e) {
       console.log('iota failed', (e as Error).message);
     }
+  }
+
+  // 2b) Hyperliquid Names (.hl) — one full-record request keyed by the namehash
+  if (u.endsWith('.hl')) {
+    try {
+      const r = await fetchWithTimeout(`https://api.hlnames.xyz/records/full_record/${namehash(u)}`, {
+        headers: { 'X-API-Key': HLN_PUBLIC_API_KEY },
+      }, 7000);
+      if (r.ok) {
+        const j = await r.json();
+        const records = j?.data?.records || {};
+        const key = Object.keys(records).find((k) => k.trim().toLowerCase() === 'avatar');
+        const av = key && typeof records[key] === 'string' ? records[key].trim() : '';
+        if (av) return { avatar: normalizeMediaUrl(av), displayName: u };
+      }
+    } catch (e) {
+      console.log('hl failed', (e as Error).message);
+    }
+    return { avatar: null, displayName: null };
   }
 
   // 3) Unstoppable Domains Profile API (covers .vanity and all UD TLDs)

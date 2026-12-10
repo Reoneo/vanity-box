@@ -1,3 +1,4 @@
+import { profileShareUrl } from '@/lib/profileShare';
 import React, { useState, useEffect, useRef } from "react";
 import {
   Search,
@@ -2784,7 +2785,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                             </span>
                           </div>
                           <a
-                            href={`https://vanity.box/${user.ens?.name || user.address}`}
+                            href={profileShareUrl(user.ens?.name || user.address)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 px-3 py-1.5 bg-[#D4AF37] hover:bg-[#D4AF37]/90 text-black rounded-lg text-sm font-medium transition-colors"
@@ -2887,7 +2888,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                             </span>
                           </div>
                           <a
-                            href={`https://vanity.box/${user.ens?.name || user.address}`}
+                            href={profileShareUrl(user.ens?.name || user.address)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 px-3 py-1.5 bg-[#D4AF37] hover:bg-[#D4AF37]/90 text-black rounded-lg text-sm font-medium transition-colors"

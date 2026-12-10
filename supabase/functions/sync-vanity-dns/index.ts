@@ -50,6 +50,11 @@ function buildWorkerScript(): string {
     const match = host.match(/^([^.]+)\\.vanity\\.box$/);
     if (!match) return new Response("Not found", { status: 404 });
     const name = match[1];
+    // The bare name address goes through the share host so chat apps get the
+    // profile's own preview; people are sent on to the profile from there.
+    if (url.pathname === "/" || url.pathname === "") {
+      return Response.redirect("https://id.vanity.box/" + name + ".vanity", 302);
+    }
     // Redirect to the Vanity profile (vanity.box/{name}.vanity), not ud.me
     return Response.redirect("https://vanity.box/" + name + ".vanity" + url.pathname + url.search, 301);
   }

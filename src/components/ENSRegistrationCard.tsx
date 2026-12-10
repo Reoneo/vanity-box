@@ -50,7 +50,8 @@ function getUsdTierPrice(label: string | undefined) {
 
 function buildProfileUrl(displayName: string) {
   const safe = encodeURIComponent(displayName);
-  return `${window.location.origin}/${safe}`;
+  // Trailing slash: the host treats a dotted last segment as a file request.
+  return `${window.location.origin}/${safe}/`;
 }
 
 export const ENSRegistrationCard = ({ searchQuery }: ENSRegistrationCardProps) => {

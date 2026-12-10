@@ -1,3 +1,4 @@
+import { profileShareUrl } from '@/lib/profileShare';
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -286,7 +287,7 @@ export const DomainManagementModal: React.FC<DomainManagementModalProps> = ({
   };
 
   const fullDomainName = `${domain.name}.${domain.domain}`;
-  const vanityProfileUrl = `https://vanity.box/${fullDomainName}`;
+  const vanityProfileUrl = profileShareUrl(fullDomainName);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
