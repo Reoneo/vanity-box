@@ -1,0 +1,12 @@
+{
+  "name": "vanity-box-share-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "bun deploy-share.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
+    "jpeg-js": "0.4.4"
+  }
+}

@@ -190,8 +190,11 @@ interface SearchInterfaceProps {
 export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfaceProps) => {
   const { t, language } = useLanguage();
   const { theme } = useTheme();
-  const { username } = useParams();
+  const { username: routeUsername } = useParams();
   const location = useLocation();
+  // The path updates before the route params do when leaving a profile, so a
+  // stale name must not count as "the URL names a profile" on the home page.
+  const username = location.pathname === '/' ? undefined : routeUsername;
   const navigate = useNavigate();
   const initialUrlProfile = username?.toLowerCase() || null;
   const searchIdRef = useRef(0); // Prevent stale searches

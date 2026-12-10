@@ -52,7 +52,7 @@ describe("share link worker", () => {
   });
 
   it("names a JPG rendering of the card and only embeds images it recognises", () => {
-    expect(new URL(cardImageUrl("vitalik.eth")).searchParams.get("url")).toBe("id.vanity.box/card/vitalik.eth.svg?v=4");
+    expect(cardImageUrl("vitalik.eth")).toBe("https://vanity.box/api/public/og/vitalik.eth.jpg?v=5");
     expect(sniffImageType(new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe("image/jpeg");
     expect(sniffImageType(new Uint8Array([0x3c, 0x73, 0x76, 0x67, 0, 0, 0, 0, 0, 0, 0, 0]))).toBeNull();
   });

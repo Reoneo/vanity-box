@@ -40,3 +40,8 @@
 - [ ] Make the upgrade live: requires publishing, then a WhatsApp test with a profile not shared before.
 - [ ] Move the remaining behind-the-scenes services over (30 can move; the rest need a key that is not stored).
 
+# Home button, Reputation label and WhatsApp picture
+- [x] Home button on a profile returns to the home page (checked at phone size).
+- [x] Phone profiles show "Reputation" instead of "Rep"; desktop unchanged.
+- [x] Preview picture is a plain JPG on vanity.box, like the homepage picture.
+- [ ] Publish, then test WhatsApp with a profile not shared there before.

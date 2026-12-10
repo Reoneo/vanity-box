@@ -3318,7 +3318,7 @@ export const ProfileCard = ({
                       const buttons: { title: string; enabled: boolean; onClick: () => void }[] = [
                         { title: 'Activity', enabled: hasTransactions, onClick: () => setShowActivityOverlay(true) },
                         { title: 'NFTs', enabled: hasNfts, onClick: () => { setShowNftsOverlay(true); onEnsureOpenSeaNfts?.(); } },
-                        { title: 'Rep', enabled: hasReputation, onClick: () => setShowReputationModal(true) },
+                        { title: 'Reputation', enabled: hasReputation, onClick: () => setShowReputationModal(true) },
                         { title: 'Social', enabled: hasSocials, onClick: () => setShowAllSocials(true) },
                         { title: 'Tokens', enabled: hasTokens, onClick: () => setShowTokensOverlay(true) },
                         { title: 'Wallets', enabled: hasWallets, onClick: () => setShowWalletsOverlay(true) },

@@ -7,9 +7,11 @@
  * the one place we control the response:
  *   - link-preview fetchers get a small HTML page with the profile's tags;
  *   - people are redirected to https://vanity.box/<name>/;
- *   - /card/<name>.svg draws the 1200x630 card (profile header banner, rounded avatar)
- *     with the avatar embedded; pages name the wsrv.nl JPG rendering of it
- *     directly, because preview fetchers need a raster image without redirects.
+ *   - /card/<name>.jpg is the 1200x630 preview picture (profile header banner,
+ *     rounded avatar). It is drawn as an SVG (/card/<name>.svg) and turned into
+ *     a JPG here by share-preview-entry.js, because the wsrv.nl image service
+ *     answers 403 to workers. vanity.box passes the JPG on from its own address
+ *     (src/routes/api/public/og/$file.ts), like the homepage picture.
  */
 
 const SITE = "https://vanity.box";
@@ -84,7 +86,7 @@ const CARD_H = 630;
 // 75% of the card height, then a further 10% smaller.
 const AVATAR_SIZE = Math.round(Math.round(CARD_H * 0.75) * 0.9);
 const AVATAR_RADIUS = 58;
-const CARD_VERSION = "4";
+const CARD_VERSION = "5";
 // The banners the profile page shows when a profile has none of its own (or its own no longer loads).
 // Card-sized JPG copies in public/share/, because the card can only embed raster images.
 const DEFAULT_ENS_BANNER = `${SITE}/share/default-ens-header.jpg`;
@@ -96,10 +98,9 @@ export function defaultBannerUrl(name) {
 }
 const MAX_AVATAR_BYTES = 3_000_000;
 
-/** Image URL chat apps load: the image service turns the card drawing into a JPG. */
+/** Image URL chat apps load: a plain JPG file on vanity.box itself, like the homepage picture. */
 export function cardImageUrl(name) {
-  const card = `id.vanity.box/card/${encodeURIComponent(name)}.svg?v=${CARD_VERSION}`;
-  return `https://wsrv.nl/?url=${encodeURIComponent(card)}&w=${CARD_W}&h=${CARD_H}&output=jpg&q=85&default=${encodeURIComponent(FALLBACK_IMAGE)}`;
+  return `${SITE}/api/public/og/${encodeURIComponent(name)}.jpg?v=${CARD_VERSION}`;
 }
 
 /** Raster type from the file's first bytes; null for anything the card cannot embed. */
@@ -223,7 +224,8 @@ async function bannerDataUri(url) {
   return imageDataUri(url);
 }
 
-async function cardResponse(name) {
+/** The card drawing for a profile, or null when not even the default pictures load. */
+async function buildCard(name) {
   const [avatarUrl, bannerUrl] = await Promise.all([resolveAvatarUrl(name), resolveBannerUrl(name)]);
   const [ownAvatar, ownBanner] = await Promise.all([
     avatarUrl ? imageDataUri(avatarUrl) : null,
@@ -239,22 +241,54 @@ async function cardResponse(name) {
     svg = cardSvg(avatar, banner);
   } else {
     const artwork = await imageDataUri(FALLBACK_IMAGE);
-    if (!artwork) return Response.redirect(FALLBACK_IMAGE, 302);
+    if (!artwork) return null;
     svg = fallbackSvg(artwork);
   }
-  return new Response(svg, {
-    status: 200,
-    headers: {
-      "content-type": "image/svg+xml",
-      // Short for cards without an avatar, so a newly set avatar shows up soon.
-      "cache-control": ownAvatar ? "public, max-age=3600" : "public, max-age=300",
-      "access-control-allow-origin": "*",
-    },
+  // Short for cards without an avatar, so a newly set avatar shows up soon.
+  return { svg, cacheControl: ownAvatar ? "public, max-age=3600" : "public, max-age=300" };
+}
+
+/** The homepage picture itself, sent as a file: preview apps do not all follow redirects. */
+async function fallbackJpg() {
+  const r = await fetch(FALLBACK_IMAGE);
+  return new Response(r.body, {
+    status: r.ok ? 200 : 502,
+    headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=300", "access-control-allow-origin": "*" },
   });
 }
 
-export default {
-  async fetch(request) {
+/**
+ * The preview picture as a JPG file. Drawing costs time, so each finished
+ * picture is kept in the edge cache under its own address (name + version).
+ */
+async function cardJpgResponse(request, name, rasterize, ctx) {
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const key = new Request(new URL(request.url).toString(), { method: "GET" });
+  const hit = cache ? await cache.match(key) : null;
+  if (hit) return hit;
+  try {
+    const card = await buildCard(name);
+    if (!card || !rasterize) return fallbackJpg();
+    const jpg = await rasterize(card.svg);
+    const response = new Response(jpg, {
+      status: 200,
+      headers: {
+        "content-type": "image/jpeg",
+        "content-length": String(jpg.byteLength),
+        "cache-control": card.cacheControl,
+        "access-control-allow-origin": "*",
+      },
+    });
+    if (cache && ctx) ctx.waitUntil(cache.put(key, response.clone()));
+    return response;
+  } catch {
+    return fallbackJpg();
+  }
+}
+
+/** `rasterize(svg)` returns JPG bytes; share-preview-entry.js supplies it. */
+export async function handle(request, ctx, rasterize) {
+  {
     const url = new URL(request.url);
     const segs = url.pathname.split("/").filter(Boolean);
 
@@ -262,21 +296,25 @@ export default {
       return new Response("User-agent: *\nAllow: /\n", { headers: { "content-type": "text/plain" } });
     }
 
-    // Card drawing the image service turns into the preview JPG.
+    // The preview picture (.jpg), or the drawing it is made from (.svg).
     if (segs.length === 2 && segs[0] === "card") {
-      const name = parseProfileName(segs[1].replace(/\.svg$/i, ""));
+      const wantsJpg = /\.jpe?g$/i.test(segs[1]);
+      const name = parseProfileName(segs[1].replace(/\.(svg|jpe?g)$/i, ""));
       if (!name) return new Response("Not found", { status: 404 });
-      return cardResponse(name);
+      if (wantsJpg) return cardJpgResponse(request, name, rasterize, ctx);
+      const card = await buildCard(name);
+      if (!card) return Response.redirect(FALLBACK_IMAGE, 302);
+      return new Response(card.svg, {
+        status: 200,
+        headers: { "content-type": "image/svg+xml", "cache-control": card.cacheControl, "access-control-allow-origin": "*" },
+      });
     }
 
-    // Older image address: send it on to the same card.
+    // Older image address: the same picture.
     if (segs.length === 2 && segs[0] === "og") {
       const name = parseProfileName(segs[1].replace(/\.jpe?g$/i, ""));
       if (!name) return new Response("Not found", { status: 404 });
-      return new Response(null, {
-        status: 302,
-        headers: { location: cardImageUrl(name), "cache-control": "public, max-age=600" },
-      });
+      return cardJpgResponse(request, name, rasterize, ctx);
     }
 
     const name = segs.length === 1 ? parseProfileName(segs[0]) : null;
@@ -289,5 +327,9 @@ export default {
       status: 200,
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" },
     });
-  },
+  }
+}
+
+export default {
+  fetch: (request, _env, ctx) => handle(request, ctx, null),
 };

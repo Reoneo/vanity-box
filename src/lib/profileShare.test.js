@@ -12,10 +12,8 @@ describe("profileShareUrl", () => {
 
 describe("profilePreviewImageUrl", () => {
   it("names a JPG rendering of the profile's current card", () => {
-    const url = new URL(profilePreviewImageUrl("Vitalik.eth"));
-    expect(url.origin).toBe("https://wsrv.nl");
-    expect(url.searchParams.get("url")).toBe("id.vanity.box/card/vitalik.eth.svg?v=4");
-    expect(url.searchParams.get("output")).toBe("jpg");
+    // A plain .jpg file on vanity.box itself, like the homepage picture.
+    expect(profilePreviewImageUrl("Vitalik.eth")).toMatch(/^https:\/\/vanity\.box\/api\/public\/og\/vitalik\.eth\.jpg\?v=\d+$/);
   });
 });
 

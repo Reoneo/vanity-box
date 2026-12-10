@@ -6,8 +6,6 @@
  */
 export const PROFILE_SHARE_ORIGIN = "https://vanity.box";
 
-/** Host that draws the avatar card; never handed out as a link. */
-const CARD_HOST = "id.vanity.box";
 export const HOME_SHARE_IMAGE =
   "https://vanity.box/__l5e/assets-v1/01db8d78-2e8c-469d-8ef1-29b8840e7e8f/vanity-sharing-full.jpg";
 
@@ -20,19 +18,22 @@ export function profileShareUrl(identifier: string): string {
   return `${PROFILE_SHARE_ORIGIN}/${encodeURIComponent(name).replace(/%40/g, "@")}/`;
 }
 
-/** Bump when the card design changes, so image caches draw it again. */
-const CARD_VERSION = "4";
+/** Bump when the card design changes, so apps that remember a picture load the new one. */
+export const CARD_VERSION = "5";
+
+/** The worker that draws the picture (cloudflare-worker/share-preview.js); never handed out as a link. */
+export function profileCardSourceUrl(username: string): string {
+  return `https://id.vanity.box/card/${encodeURIComponent(username.trim().toLowerCase())}.jpg?v=${CARD_VERSION}`;
+}
 
 /**
  * Wide (1200x630) link-preview image: the profile's header banner with the
- * avatar centred on it, rounded corners. The image service turns the card
- * drawing (cloudflare-worker/share-preview.js) into a JPG, served without
- * redirects. It refuses requests from this host's servers (403), so the
- * address is named directly rather than passed through a vanity.box route.
+ * avatar centred on it, rounded corners. A plain JPG file on vanity.box itself
+ * (src/routes/api/public/og/$file.ts), the same kind of address as the
+ * homepage picture, which every chat app is known to show.
  */
 export function profilePreviewImageUrl(username: string): string {
-  const card = `${CARD_HOST}/card/${encodeURIComponent(username.trim().toLowerCase())}.svg?v=${CARD_VERSION}`;
-  return `https://wsrv.nl/?url=${encodeURIComponent(card)}&w=1200&h=630&output=jpg&q=85&default=${encodeURIComponent(HOME_SHARE_IMAGE)}`;
+  return `${PROFILE_SHARE_ORIGIN}/api/public/og/${encodeURIComponent(username.trim().toLowerCase())}.jpg?v=${CARD_VERSION}`;
 }
 
 const NON_PROFILE_PATHS = /^(messages|privacy-policy|terms-of-use|ud|index\.html)$/i;
