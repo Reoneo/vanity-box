@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import sharingImage from "@/assets/vanity-sharing.jpg.asset.json";
-import { profilePreviewImageUrl } from "@/lib/profileShare";
+import { profileNameFromPath, profilePreviewImageUrl, profileShareUrl } from "@/lib/profileShare";
 
 interface DynamicMetaTagsProps {
   username?: string;
@@ -11,13 +11,16 @@ interface DynamicMetaTagsProps {
 }
 
 export const DynamicMetaTags: React.FC<DynamicMetaTagsProps> = ({
-  username,
+  username: resolvedUsername,
   displayName,
   description,
   avatar,
   banner,
 }) => {
   const origin = "https://vanity.box";
+  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  // While a profile is still loading, keep the tags index.html set from the address.
+  const username = resolvedUsername || profileNameFromPath(pathname) || undefined;
 
   const title = username ? `${displayName || username} — Vanity ID | Web3 Profile` : "Wallet iD's & Blockchain Profiles";
 
@@ -25,7 +28,7 @@ export const DynamicMetaTags: React.FC<DynamicMetaTagsProps> = ({
   const desc = username
     ? `Explore ${displayName || username}'s Vanity ID: linked blockchain wallets, social links, NFTs and Web3 activity on Vanity.box.`
     : "Vanity connects blockchain wallets, readable names and digital ID profiles. Explore decentralised Web3 identity, tokens, NFTs and wallet activity.";
-  const currentUrl = `${origin}${typeof window !== "undefined" ? window.location.pathname : "/"}`;
+  const currentUrl = username ? profileShareUrl(username) : `${origin}${pathname}`;
 
   // Wide avatar card from og-image, keyed only on the name so it stays stable.
   const ogImageUrl = username

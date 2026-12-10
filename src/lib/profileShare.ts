@@ -30,3 +30,18 @@ export function profilePreviewImageUrl(username: string): string {
   const card = `${CARD_HOST}/card/${encodeURIComponent(username.trim().toLowerCase())}.svg`;
   return `https://wsrv.nl/?url=${encodeURIComponent(card)}&w=1200&h=630&output=jpg&q=88&default=${encodeURIComponent(FALLBACK_IMAGE)}`;
 }
+
+const NON_PROFILE_PATHS = /^(messages|privacy-policy|terms-of-use|ud|index\.html)$/i;
+
+/**
+ * Profile name a path points at, or null for the homepage and other pages.
+ * Same rules as the inline preview script in index.html, so the preview tags
+ * never fall back to the homepage's while a profile is still loading.
+ */
+export function profileNameFromPath(pathname: string): string | null {
+  const seg = pathname.replace(/^\/+|\/+$/g, "");
+  if (!seg || seg.includes("/") || NON_PROFILE_PATHS.test(seg)) return null;
+  let name: string;
+  try { name = decodeURIComponent(seg); } catch { return null; }
+  return /^[a-z0-9@_-]+(\.[a-z0-9@_-]+)*$/i.test(name) ? name : null;
+}

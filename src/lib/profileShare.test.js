@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { profilePreviewImageUrl, profileShareUrl } from "./profileShare";
+import { profileNameFromPath, profilePreviewImageUrl, profileShareUrl } from "./profileShare";
 
 describe("profileShareUrl", () => {
   it("shares the profile's own vanity.box address, ending with a slash so previews load", () => {
@@ -16,5 +16,17 @@ describe("profilePreviewImageUrl", () => {
     expect(url.origin).toBe("https://wsrv.nl");
     expect(url.searchParams.get("url")).toBe("id.vanity.box/card/vitalik.eth.svg");
     expect(url.searchParams.get("output")).toBe("jpg");
+  });
+});
+
+describe("profileNameFromPath", () => {
+  it("reads the profile name from a profile address, with or without the slash", () => {
+    expect(profileNameFromPath("/vitalik.eth/")).toBe("vitalik.eth");
+    expect(profileNameFromPath("/Mrs.Vanity")).toBe("Mrs.Vanity");
+  });
+  it("treats the homepage and other pages as not a profile", () => {
+    expect(profileNameFromPath("/")).toBeNull();
+    expect(profileNameFromPath("/messages")).toBeNull();
+    expect(profileNameFromPath("/a/b")).toBeNull();
   });
 });
