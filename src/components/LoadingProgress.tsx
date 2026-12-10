@@ -4,9 +4,9 @@ import { Badge } from '@/components/ui/badge';
 
 interface LoadingProgressProps {
   isLoading: boolean;
-  title?: string;
-  primaryLabel?: string | null;
-  secondaryLabel?: string | null;
+  title?: string | undefined;
+  primaryLabel?: string | null | undefined;
+  secondaryLabel?: string | null | undefined;
 }
 
 export const LoadingProgress = ({ isLoading, title, primaryLabel, secondaryLabel }: LoadingProgressProps) => {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "@/lib/router-compat";
 import { ArrowLeft, Home, MessageSquare, MessageSquarePlus, Search, Shield, Lock, User } from "lucide-react";
 import { ConversationList } from "@/components/chat/ConversationList";
 import { ChatThread } from "@/components/chat/ChatThread";
@@ -153,7 +153,7 @@ export default function Messages() {
       <div className="h-dvh bg-black dark:bg-black flex flex-col relative overflow-hidden">
         <div className="fixed inset-0 border-l-2 border-r-2 border-[#D4AF37] pointer-events-none z-50" />
         <div className="h-dvh flex flex-col relative z-40">
-          <div className="flex-shrink-0"><Header /></div>
+          <div className="shrink-0"><Header /></div>
 
           <main className="flex-1 flex flex-col items-center justify-center px-6 text-center bg-background overflow-y-auto">
             <div className="w-20 h-20 rounded-2xl bg-[#D4AF37]/10 flex items-center justify-center mb-5 ring-1 ring-[#D4AF37]/30">
@@ -194,7 +194,7 @@ export default function Messages() {
             </button>
           </main>
 
-          <footer className="flex-shrink-0 py-1 bg-gradient-to-r from-[#D4AF37] via-[#F4E4BC] to-[#D4AF37] border-t-2 border-[#D4AF37] z-[9999]">
+          <footer className="shrink-0 py-1 bg-gradient-to-r from-[#D4AF37] via-[#F4E4BC] to-[#D4AF37] border-t-2 border-[#D4AF37] z-[9999]">
             <div className="container mx-auto px-4 flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5"><LanguageSelector /></div>
               <div className="text-black absolute left-1/2 transform -translate-x-1/2 font-normal whitespace-nowrap">
@@ -226,12 +226,12 @@ export default function Messages() {
       {/* Content wrapper — full viewport, no scroll */}
       <div className="h-dvh flex flex-col relative z-40">
         {/* App Header — fixed at top */}
-        <div className="flex-shrink-0">
+        <div className="shrink-0">
           <Header />
         </div>
 
         {/* Messages Header — no sticky, just fixed in flex flow */}
-        <header className="flex-shrink-0 flex items-center gap-3 px-4 py-3 border-y-2 border-[#D4AF37] bg-background/80 backdrop-blur-md">
+        <header className="shrink-0 flex items-center gap-3 px-4 py-3 border-y-2 border-[#D4AF37] bg-background/80 backdrop-blur-md">
           <button
             onClick={() => {
               if (activeConversation) {
@@ -257,7 +257,7 @@ export default function Messages() {
                       <img src={other.avatar_url} alt="" className="w-full h-full object-cover rounded-full" />
                     ) : (
                       <span className="text-[hsl(43,76%,52%)] font-bold text-xs">
-                        {(other?.domain_name || "?")[0].toUpperCase()}
+                        {(other?.domain_name || "?").charAt(0).toUpperCase()}
                       </span>
                     )}
                   </div>
@@ -313,7 +313,7 @@ export default function Messages() {
         </main>
 
         {/* Footer */}
-        <footer className="flex-shrink-0 py-1 bg-gradient-to-r from-[#D4AF37] via-[#F4E4BC] to-[#D4AF37] border-t-2 border-[#D4AF37] z-[9999]">
+        <footer className="shrink-0 py-1 bg-gradient-to-r from-[#D4AF37] via-[#F4E4BC] to-[#D4AF37] border-t-2 border-[#D4AF37] z-[9999]">
           <div className="container mx-auto px-4 flex items-center justify-between text-xs">
             <div className="flex items-center gap-1.5">
               <LanguageSelector />

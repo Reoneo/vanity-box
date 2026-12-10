@@ -69,7 +69,7 @@ export function useDisplayName(address?: HexAddress) {
             }
           `,
           variables: {
-            address: address.toLowerCase(),
+            address: (address ?? '').toLowerCase(),
           },
         };
 

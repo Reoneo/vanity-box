@@ -14,11 +14,11 @@ interface VanityDomainResult {
 
 interface MintResult {
   ok: boolean;
-  subdomain?: string;
-  fullName?: string;
-  vanityBoxUrl?: string;
-  profileUrl?: string;
-  error?: string;
+  subdomain?: string | undefined;
+  fullName?: string | undefined;
+  vanityBoxUrl?: string | undefined;
+  profileUrl?: string | undefined;
+  error?: string | undefined;
 }
 
 type VerifyStep = 'idle' | 'verifying' | 'verified' | 'minting' | 'minted' | 'error';

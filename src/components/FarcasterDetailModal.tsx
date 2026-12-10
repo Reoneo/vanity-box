@@ -14,7 +14,7 @@ interface FarcasterDetailModalProps {
   casts: FarcasterCast[];
   isOpen: boolean;
   onClose: () => void;
-  initialIndex?: number;
+  initialIndex?: number | undefined;
 }
 
 export const FarcasterDetailModal = ({
@@ -51,6 +51,7 @@ export const FarcasterDetailModal = ({
   };
 
   const handleLike = async () => {
+    if (!currentCast) return;
     if (!isAuthenticated || !signerUuid) {
       toast({ title: "Login required", description: "Please login to like casts", variant: "destructive" });
       return;
@@ -92,6 +93,7 @@ export const FarcasterDetailModal = ({
       return;
     }
 
+    if (!currentCast) return;
     const isRecasted = recastedCasts.has(currentCast.hash);
     const action = isRecasted ? 'remove' : 'add';
 
@@ -131,6 +133,7 @@ export const FarcasterDetailModal = ({
   };
 
   const handleSubmitReply = async () => {
+    if (!currentCast) return;
     if (!signerUuid || !replyText.trim()) return;
 
     setIsSubmitting(true);
@@ -224,7 +227,7 @@ export const FarcasterDetailModal = ({
             <div className="flex items-start gap-3 mb-3">
               <Avatar>
                 <AvatarImage src={currentCast.author.pfp_url} alt={currentCast.author.username} />
-                <AvatarFallback>{currentCast.author.username[0].toUpperCase()}</AvatarFallback>
+                <AvatarFallback>{(currentCast.author.username[0] ?? '').toUpperCase()}</AvatarFallback>
               </Avatar>
               <div className="flex-1">
                 <div className="flex items-center gap-2">

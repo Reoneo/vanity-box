@@ -159,21 +159,21 @@ export async function buildMerkleTree(
   // Pad to power of 2
   const n = Math.pow(2, Math.ceil(Math.log2(leafHashes.length)));
   const padded = [...leafHashes];
-  while (padded.length < n) padded.push(padded[padded.length - 1]);
+  while (padded.length < n) padded.push(padded[padded.length - 1]!);
 
   // Build tree bottom-up
   const layers: string[][] = [padded];
-  while (layers[layers.length - 1].length > 1) {
-    const prev = layers[layers.length - 1];
+  while (layers[layers.length - 1]!.length > 1) {
+    const prev = layers[layers.length - 1]!;
     const next: string[] = [];
     for (let i = 0; i < prev.length; i += 2) {
-      const combined = new TextEncoder().encode(prev[i] + prev[i + 1]);
+      const combined = new TextEncoder().encode(prev[i]! + prev[i + 1]!);
       next.push(await sha256Hex(combined));
     }
     layers.push(next);
   }
 
-  const root = layers[layers.length - 1][0];
+  const root = layers[layers.length - 1]![0]!;
 
   // Build proofs
   const proofs = leafHashes.map((leafHash, leafIndex) => {
@@ -182,7 +182,7 @@ export async function buildMerkleTree(
     for (let layer = 0; layer < layers.length - 1; layer++) {
       const sibIdx = idx % 2 === 0 ? idx + 1 : idx - 1;
       proof.push({
-        hash: layers[layer][sibIdx],
+        hash: layers[layer]![sibIdx]!,
         side: idx % 2 === 0 ? "right" : "left",
       });
       idx = Math.floor(idx / 2);

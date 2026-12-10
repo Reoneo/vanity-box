@@ -32,7 +32,7 @@ interface NFTDetailModalProps {
   nft: any;
   isOpen: boolean;
   onClose: () => void;
-  headerImage?: string;
+  headerImage?: string | undefined;
 }
 
 // Helper to detect media type from URL
@@ -304,11 +304,11 @@ export const NFTDetailModal = ({ nft, isOpen, onClose, headerImage }: NFTDetailM
             size="icon"
             onClick={onClose}
             aria-label="Back to collection"
-            className="h-9 w-9 shrink-0 rounded-full bg-background/80 text-foreground backdrop-blur-sm hover:bg-background"
+            className="h-9 w-9 shrink-0 rounded-full bg-background/80 text-foreground backdrop-blur-xs hover:bg-background"
           >
             <ChevronDown className="h-[18px] w-[18px] rotate-90" />
           </Button>
-          <h3 className="min-w-0 max-w-[70%] truncate rounded-full bg-background/80 px-4 py-1.5 text-base font-bold text-foreground backdrop-blur-sm">
+          <h3 className="min-w-0 max-w-[70%] truncate rounded-full bg-background/80 px-4 py-1.5 text-base font-bold text-foreground backdrop-blur-xs">
             {isEnsNft ? 'ENS Domains' : isBasenameNft ? 'Basenames' : isUnstoppableNft ? 'Unstoppable Domains' : nft.collection || nft.name || 'NFT'}
           </h3>
           <Button
@@ -316,7 +316,7 @@ export const NFTDetailModal = ({ nft, isOpen, onClose, headerImage }: NFTDetailM
             size="icon"
             onClick={onClose}
             aria-label="Close item"
-            className="h-9 w-9 shrink-0 rounded-full bg-background/80 text-foreground backdrop-blur-sm hover:bg-background"
+            className="h-9 w-9 shrink-0 rounded-full bg-background/80 text-foreground backdrop-blur-xs hover:bg-background"
           >
             <X className="h-[18px] w-[18px]" />
           </Button>
@@ -365,7 +365,7 @@ export const NFTDetailModal = ({ nft, isOpen, onClose, headerImage }: NFTDetailM
 
           {(mediaType === 'video' || mediaType === 'audio') && (
             <div className="absolute top-3 right-3">
-              <Badge className="bg-black/70 backdrop-blur-sm text-white border-0 gap-1">
+              <Badge className="bg-black/70 backdrop-blur-xs text-white border-0 gap-1">
                 {mediaType === 'video' ? <Play className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
                 {mediaType === 'video' ? 'Video' : 'Audio'}
               </Badge>

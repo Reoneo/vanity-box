@@ -220,7 +220,7 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
           <WalletLinkSection
             label="Link Ethereum Wallet"
             subtitle="Bind an EVM address via VC"
-            icon={<img src={ethLogoDark} alt="ETH" className="w-4 h-4 flex-shrink-0" />}
+            icon={<img src={ethLogoDark} alt="ETH" className="w-4 h-4 shrink-0" />}
             expanded={expandedWallet === 'eth'}
             onToggle={() => setExpandedWallet(expandedWallet === 'eth' ? null : 'eth')}
             linkedVcs={ethVcs}
@@ -262,7 +262,7 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
           <ComingSoonWalletSection
             label="Link Vechain Wallet"
             subtitle="Coming soon — VeWorld integration"
-            icon={<img src={vechainLogo} alt="VET" className="w-4 h-4 flex-shrink-0 rounded-full" />}
+            icon={<img src={vechainLogo} alt="VET" className="w-4 h-4 shrink-0 rounded-full" />}
             badgeLabel="VET"
           />
 
@@ -280,7 +280,7 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
           <WalletLinkSection
             label="Passkey Wallet"
             subtitle="Passwordless sign-in via biometrics"
-            icon={<Fingerprint className="w-4 h-4 flex-shrink-0 text-primary" />}
+            icon={<Fingerprint className="w-4 h-4 shrink-0 text-primary" />}
             expanded={false}
             onToggle={() => setShowPasskeyModal(true)}
             linkedVcs={[]}
@@ -379,9 +379,9 @@ function WalletLinkSection({
   onToggle: () => void;
   linkedVcs: VerifiableCredential[];
   badgeLabel: string;
-  unverifiedAddresses?: string[];
-  onAddUnverified?: () => void;
-  onRemoveUnverified?: (address: string) => void;
+  unverifiedAddresses?: string[] | undefined;
+  onAddUnverified?: (() => void) | undefined;
+  onRemoveUnverified?: ((address: string) => void) | undefined;
   children: React.ReactNode;
 }) {
   const totalCount = linkedVcs.length + (unverifiedAddresses?.length || 0);
@@ -398,7 +398,7 @@ function WalletLinkSection({
             <p className="text-[11px] text-muted-foreground">{subtitle}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {totalCount > 0 && (
             <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
               {totalCount} linked
@@ -415,7 +415,7 @@ function WalletLinkSection({
           {/* Verified linked addresses */}
           {linkedVcs.map((vc, i) => (
             <div key={`v-${i}`} className="flex items-center gap-2 px-2.5 py-2 rounded-md bg-muted/30 border border-border">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
               <span className="text-xs font-mono truncate flex-1">{vc.claims.address}</span>
               <Badge variant="outline" className="text-[10px]">{badgeLabel}</Badge>
             </div>
@@ -446,9 +446,9 @@ function TonWalletLinkSection({
   expanded: boolean;
   onToggle: () => void;
   addExternalCredential: (vc: VerifiableCredential) => Promise<void>;
-  unverifiedAddresses?: string[];
-  onAddUnverified?: () => void;
-  onRemoveUnverified?: (address: string) => void;
+  unverifiedAddresses?: string[] | undefined;
+  onAddUnverified?: (() => void) | undefined;
+  onRemoveUnverified?: ((address: string) => void) | undefined;
 }) {
   const [isLinking, setIsLinking] = useState(false);
   const [step, setStep] = useState<'idle' | 'connecting' | 'signing' | 'issuing' | 'done' | 'error'>('idle');
@@ -571,7 +571,7 @@ function TonWalletLinkSection({
     <WalletLinkSection
       label="Link TON Wallet"
       subtitle="Connect via Telegram wallet"
-      icon={<img src={tonIconBlue} alt="TON" className="w-4 h-4 flex-shrink-0 rounded-full" />}
+      icon={<img src={tonIconBlue} alt="TON" className="w-4 h-4 shrink-0 rounded-full" />}
       expanded={expanded}
       onToggle={onToggle}
       linkedVcs={linkedVcs}
@@ -582,13 +582,13 @@ function TonWalletLinkSection({
     >
       {step === 'done' ? (
         <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
           <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">TON wallet linked & disconnected</p>
         </div>
       ) : step === 'error' ? (
         <div className="space-y-2">
           <div className="flex items-center gap-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30">
-            <AlertTriangle className="w-4 h-4 text-destructive flex-shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-destructive shrink-0" />
             <p className="text-xs text-destructive">{errorMsg}</p>
           </div>
           <Button size="sm" variant="outline" onClick={() => setStep('idle')} className="w-full">
@@ -632,9 +632,9 @@ function AptosWalletLinkSection({
   expanded: boolean;
   onToggle: () => void;
   addExternalCredential: (vc: VerifiableCredential) => Promise<void>;
-  unverifiedAddresses?: string[];
-  onAddUnverified?: () => void;
-  onRemoveUnverified?: (address: string) => void;
+  unverifiedAddresses?: string[] | undefined;
+  onAddUnverified?: (() => void) | undefined;
+  onRemoveUnverified?: ((address: string) => void) | undefined;
 }) {
   const [isLinking, setIsLinking] = useState(false);
   const [step, setStep] = useState<'idle' | 'connecting' | 'signing' | 'issuing' | 'done' | 'error'>('idle');
@@ -861,7 +861,7 @@ function AptosWalletLinkSection({
     <WalletLinkSection
       label="Link Aptos Wallet"
       subtitle="Choose any Aptos wallet"
-      icon={<img src={aptosLogo} alt="APT" className="w-4 h-4 flex-shrink-0 rounded-sm" />}
+      icon={<img src={aptosLogo} alt="APT" className="w-4 h-4 shrink-0 rounded-sm" />}
       expanded={expanded}
       onToggle={onToggle}
       linkedVcs={linkedVcs}
@@ -872,13 +872,13 @@ function AptosWalletLinkSection({
     >
       {step === 'done' ? (
         <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
           <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Aptos wallet linked & disconnected</p>
         </div>
       ) : step === 'error' ? (
         <div className="space-y-2">
           <div className="flex items-center gap-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30">
-            <AlertTriangle className="w-4 h-4 text-destructive flex-shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-destructive shrink-0" />
             <p className="text-xs text-destructive">{errorMsg}</p>
           </div>
           <Button size="sm" variant="outline" onClick={() => { setStep('idle'); setSelectedWallet(null); }} className="w-full">
@@ -896,7 +896,7 @@ function AptosWalletLinkSection({
         </div>
       ) : !aptosConnectConfigured || walletOptions.length === 0 ? (
         <div className="flex items-start gap-2 p-2.5 rounded-lg bg-muted/40 border border-border">
-          <AlertTriangle className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
           <p className="text-xs text-muted-foreground">
             Aptos Connect (Google / Apple sign-in) is not configured. Add <code className="font-mono">VITE_APTOS_CONNECT_DAPP_ID</code> to enable it.
           </p>
@@ -911,9 +911,9 @@ function AptosWalletLinkSection({
               className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg border border-border bg-background hover:bg-accent transition-colors text-left"
             >
               {w.icon ? (
-                <img src={w.icon} alt={w.name} className="w-5 h-5 rounded-sm flex-shrink-0" />
+                <img src={w.icon} alt={w.name} className="w-5 h-5 rounded-sm shrink-0" />
               ) : (
-                <div className="w-5 h-5 rounded-sm bg-muted flex items-center justify-center flex-shrink-0">
+                <div className="w-5 h-5 rounded-sm bg-muted flex items-center justify-center shrink-0">
                   <Wallet className="w-3 h-3 text-muted-foreground" />
                 </div>
               )}
@@ -921,7 +921,7 @@ function AptosWalletLinkSection({
               {!w.isInstalled && (
                 <span className="text-[10px] text-muted-foreground px-1.5 py-0.5 rounded bg-muted">Install</span>
               )}
-              <Link2 className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+              <Link2 className="w-3 h-3 text-muted-foreground shrink-0" />
             </button>
           ))}
         </div>
@@ -961,7 +961,7 @@ function StepRow({
       >
         <div className="flex items-center gap-2.5">
           <div className={cn(
-            'w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0',
+            'w-5 h-5 rounded-full flex items-center justify-center shrink-0',
             complete ? 'bg-emerald-500/20' : active ? 'bg-primary/20' : 'bg-muted/30'
           )}>
             {complete ? (
@@ -1032,9 +1032,9 @@ function SuiWalletLinkSection({
   expanded: boolean;
   onToggle: () => void;
   addExternalCredential: (vc: VerifiableCredential) => Promise<void>;
-  unverifiedAddresses?: string[];
-  onAddUnverified?: () => void;
-  onRemoveUnverified?: (address: string) => void;
+  unverifiedAddresses?: string[] | undefined;
+  onAddUnverified?: (() => void) | undefined;
+  onRemoveUnverified?: ((address: string) => void) | undefined;
 }) {
   const [isLinking, setIsLinking] = useState(false);
   const [step, setStep] = useState<'idle' | 'connecting' | 'signing' | 'issuing' | 'done' | 'error'>('idle');
@@ -1127,7 +1127,7 @@ function SuiWalletLinkSection({
     <WalletLinkSection
       label="Link Sui Wallet"
       subtitle="Connect Sui Wallet or Suiet"
-      icon={<img src={suiLogo} alt="SUI" className="w-4 h-4 flex-shrink-0 rounded-full" />}
+      icon={<img src={suiLogo} alt="SUI" className="w-4 h-4 shrink-0 rounded-full" />}
       expanded={expanded}
       onToggle={onToggle}
       linkedVcs={linkedVcs}
@@ -1138,13 +1138,13 @@ function SuiWalletLinkSection({
     >
       {step === 'done' ? (
         <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
           <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Sui wallet linked</p>
         </div>
       ) : step === 'error' ? (
         <div className="space-y-2">
           <div className="flex items-center gap-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30">
-            <AlertTriangle className="w-4 h-4 text-destructive flex-shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-destructive shrink-0" />
             <p className="text-xs text-destructive">{errorMsg}</p>
           </div>
           <Button size="sm" variant="outline" onClick={() => setStep('idle')} className="w-full">Try Again</Button>

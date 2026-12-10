@@ -10,15 +10,15 @@ export interface VerifiableCredential {
   issuerDid: string;
   type: string;
   issuedAt: string;
-  expiresAt?: string;
+  expiresAt?: string | undefined;
   claims: VanityNameClaims;
 }
 
 export interface VanityNameClaims {
   name: string;
   chain: 'IOTA' | 'Ethereum' | 'TON' | 'Aptos' | 'Sui' | 'Vechain';
-  issuedBy?: string;
-  address?: string;
+  issuedBy?: string | undefined;
+  address?: string | undefined;
 }
 
 export interface VerifiablePresentation {
@@ -31,9 +31,9 @@ export interface VerifiablePresentation {
 export interface VerificationResult {
   valid: boolean;
   output: string;
-  subjectDid?: string;
-  claims?: VanityNameClaims;
-  verifiedAt?: string;
+  subjectDid?: string | undefined;
+  claims?: VanityNameClaims | undefined;
+  verifiedAt?: string | undefined;
 }
 
 export interface IdentityVault {
@@ -108,6 +108,6 @@ export interface VerifyVpRequest {
 export interface VerifyVpResponse {
   valid: boolean;
   output: string;
-  subjectDid?: string;
-  claims?: VanityNameClaims;
+  subjectDid?: string | undefined;
+  claims?: VanityNameClaims | undefined;
 }

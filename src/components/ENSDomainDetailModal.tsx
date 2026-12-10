@@ -8,14 +8,14 @@ import { format, formatDistanceToNow, isPast, addDays } from 'date-fns';
 interface ENSDomainDetailProps {
   domain: {
     name: string;
-    type?: string;
-    expiryDate?: string | number;
-    createdAt?: string | number;
-    image_url?: string;
-    owner?: string;
-    manager?: string;
-    registrant?: string;
-    resolvedAddress?: string;
+    type?: string | undefined;
+    expiryDate?: string | number | undefined;
+    createdAt?: string | number | undefined;
+    image_url?: string | undefined;
+    owner?: string | undefined;
+    manager?: string | undefined;
+    registrant?: string | undefined;
+    resolvedAddress?: string | undefined;
   } | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -43,7 +43,7 @@ export const ENSDomainDetailModal = ({ domain, open, onOpenChange }: ENSDomainDe
   const effectiveOwner = isWrapperAddr(domain?.owner) ? (domain?.registrant || domain?.owner) : domain?.owner;
   const effectiveManager = isWrapperAddr(domain?.manager) ? (domain?.registrant || domain?.manager) : domain?.manager;
 
-  const roles: { label: string; address?: string }[] = [
+  const roles: { label: string; address?: string | undefined }[] = [
     { label: 'Owner', address: effectiveOwner },
     { label: 'Manager', address: effectiveManager },
     { label: 'Registrant', address: domain?.registrant },

@@ -13,11 +13,11 @@ export interface FarcasterUser {
 export interface FarcasterEmbed {
   url: string;
   metadata?: {
-    content_type?: string;
-    content_length?: number;
+    content_type?: string | undefined;
+    content_length?: number | undefined;
     image?: {
-      width_px?: number;
-      height_px?: number;
+      width_px?: number | undefined;
+      height_px?: number | undefined;
     };
   };
 }
@@ -41,7 +41,7 @@ export interface FarcasterCast {
   channel: {
     id: string;
     name: string;
-    image_url?: string;
+    image_url?: string | undefined;
   } | null;
   mentioned_profiles: FarcasterUser[];
 }

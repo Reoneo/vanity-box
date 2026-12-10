@@ -16,7 +16,7 @@ const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Overlay
     className={cn(
-      "fixed inset-0 z-50 bg-black/80 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-black/80 backdrop-blur-xs data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className,
     )}
     {...props}
@@ -59,7 +59,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
             "inline-flex h-10 w-10 items-center justify-center rounded-full",
             "bg-black/80 text-white shadow",
             "hover:bg-black active:scale-95 transition",
-            "focus:outline-none focus:ring-2 focus:ring-white/60",
+            "focus:outline-hidden focus:ring-2 focus:ring-white/60",
           )}
         >
           <X className="h-5 w-5" strokeWidth={2.5} />

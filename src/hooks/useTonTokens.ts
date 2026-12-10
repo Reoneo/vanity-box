@@ -12,7 +12,7 @@ export interface TonToken {
   quantity: number;
   value: number;
   decimals: number;
-  verified?: boolean;
+  verified?: boolean | undefined;
 }
 
 interface CacheEntry {

@@ -9,9 +9,9 @@ import type { FarcasterCast, FarcasterFeedResponse } from "@/types/farcaster";
 import { formatDistanceToNow } from "date-fns";
 
 interface FarcasterFeedProps {
-  username?: string;
-  fid?: number;
-  walletAddress?: string;
+  username?: string | undefined;
+  fid?: number | undefined;
+  walletAddress?: string | undefined;
 }
 
 export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedProps) => {
@@ -88,7 +88,7 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
             Feed
           </h3>
         </div>
-        <Card className="p-4 bg-card/50 backdrop-blur-sm border-border/50">
+        <Card className="p-4 bg-card/50 backdrop-blur-xs border-border/50">
           <div className="flex gap-3">
             <Skeleton className="h-12 w-12 rounded-full" />
             <div className="flex-1 space-y-2">
@@ -111,7 +111,7 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
             Feed
           </h3>
         </div>
-        <Card className="p-6 bg-card/50 backdrop-blur-sm border-border/50 text-center">
+        <Card className="p-6 bg-card/50 backdrop-blur-xs border-border/50 text-center">
           <p className="text-muted-foreground">{error}</p>
         </Card>
       </div>
@@ -127,7 +127,7 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
             Feed
           </h3>
         </div>
-        <Card className="p-6 bg-card/50 backdrop-blur-sm border-border/50 text-center">
+        <Card className="p-6 bg-card/50 backdrop-blur-xs border-border/50 text-center">
           <p className="text-muted-foreground">No Farcaster activity found</p>
         </Card>
       </div>
@@ -144,7 +144,7 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
       </div>
 
       <Card
-        className="p-4 bg-card/50 backdrop-blur-sm border-border/50 hover:border-[#D4AF37]/30 transition-all duration-300"
+        className="p-4 bg-card/50 backdrop-blur-xs border-border/50 hover:border-[#D4AF37]/30 transition-all duration-300"
       >
         <div className="flex gap-3">
           <Avatar className="h-12 w-12 border-2 border-[#D4AF37]/20">

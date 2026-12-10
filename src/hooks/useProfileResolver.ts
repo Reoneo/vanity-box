@@ -19,23 +19,23 @@ export interface ResolvedProfile {
   website: string | null;
   url: string | null;
   links: Record<string, any>;
-  followerCount?: number | null;
-  followingCount?: number | null;
-  ensRecords?: Record<string, string>;
-  hlDomain?: string;
-  vetDomain?: string;
-  iotaDomain?: string;
-  farcaster?: any;
-  location?: string | null;
-  email?: string | null;
+  followerCount?: number | null | undefined;
+  followingCount?: number | null | undefined;
+  ensRecords?: Record<string, string> | undefined;
+  hlDomain?: string | undefined;
+  vetDomain?: string | undefined;
+  iotaDomain?: string | undefined;
+  farcaster?: any | undefined;
+  location?: string | null | undefined;
+  email?: string | null | undefined;
 }
 
 export interface ResolverResult {
   ok: boolean;
   source: 'web3bio' | 'iota' | 'vet' | 'fallback';
   profile: ResolvedProfile | null;
-  notFound?: boolean;
-  error?: string;
+  notFound?: boolean | undefined;
+  error?: string | undefined;
   debug?: { tried: string[]; timingsMs?: Record<string, number> };
 }
 
@@ -181,11 +181,11 @@ async function fetchEnsDirectProfile(name: string): Promise<any | null> {
 
     // Build links object from text records
     const links: Record<string, any> = {};
-    if (twitter) links.twitter = { link: `https://twitter.com/${twitter}`, handle: twitter };
-    if (github) links.github = { link: `https://github.com/${github}`, handle: github };
-    if (discord) links.discord = { link: discord, handle: discord };
-    if (telegram) links.telegram = { link: `https://t.me/${telegram.replace(/^@/, '')}`, handle: telegram };
-    if (url) links.website = { link: url };
+    if (twitter) links["twitter"] = { link: `https://twitter.com/${twitter}`, handle: twitter };
+    if (github) links["github"] = { link: `https://github.com/${github}`, handle: github };
+    if (discord) links["discord"] = { link: discord, handle: discord };
+    if (telegram) links["telegram"] = { link: `https://t.me/${telegram.replace(/^@/, '')}`, handle: telegram };
+    if (url) links["website"] = { link: url };
 
     const ipfsToHttp = (v?: string | null) =>
       v
@@ -862,7 +862,7 @@ export function useProfileResolver() {
         debug.tried.push('unstoppable');
         const udStart = Date.now();
         const udProfile = await resolveUdProfile(normalized);
-        debug.timingsMs.unstoppable = Date.now() - udStart;
+        debug.timingsMs["unstoppable"] = Date.now() - udStart;
         if (udProfile && !udProfile.notFound) {
           resolverResult = { ok: true, source: 'web3bio', profile: udProfile };
         } else if (isUdLegacyResolutionTld(normalized)) {
@@ -875,7 +875,7 @@ export function useProfileResolver() {
             const { data: udResolved } = await supabase.functions.invoke('resolve-profile', {
               body: { action: 'ud-resolve', domain: normalized },
             });
-            debug.timingsMs.udResolve = Date.now() - udResolveStart;
+            debug.timingsMs["udResolve"] = Date.now() - udResolveStart;
             if (udResolved?.ok && udResolved.profile?.address) {
               resolverResult = { ok: true, source: 'web3bio', profile: udResolved.profile };
             } else {
@@ -895,7 +895,7 @@ export function useProfileResolver() {
         debug.tried.push('iota');
         const iotaStart = Date.now();
         const iotaProfile = await fetchIotaProfile(normalized);
-        debug.timingsMs.iota = Date.now() - iotaStart;
+        debug.timingsMs["iota"] = Date.now() - iotaStart;
 
         if (iotaProfile) {
           resolverResult = { ok: true, source: 'iota', profile: iotaProfile };
@@ -908,7 +908,7 @@ export function useProfileResolver() {
         debug.tried.push('sui');
         const suiStart = Date.now();
         const suiProfile = await fetchSuiProfile(normalized);
-        debug.timingsMs.sui = Date.now() - suiStart;
+        debug.timingsMs["sui"] = Date.now() - suiStart;
         if (suiProfile) {
           resolverResult = { ok: true, source: 'fallback', profile: suiProfile };
         } else {
@@ -920,7 +920,7 @@ export function useProfileResolver() {
         debug.tried.push('hl');
         const hlStart = Date.now();
         const hlProfile = await fetchHlProfile(normalized);
-        debug.timingsMs.hl = Date.now() - hlStart;
+        debug.timingsMs["hl"] = Date.now() - hlStart;
         if (hlProfile) {
           resolverResult = { ok: true, source: 'fallback', profile: hlProfile };
         } else {
@@ -932,7 +932,7 @@ export function useProfileResolver() {
         debug.tried.push('vet');
         const vetStart = Date.now();
         const vetProfile = await fetchVetProfile(normalized);
-        debug.timingsMs.vet = Date.now() - vetStart;
+        debug.timingsMs["vet"] = Date.now() - vetStart;
 
         if (vetProfile) {
           // Enrich with Web3.bio
@@ -940,7 +940,7 @@ export function useProfileResolver() {
             debug.tried.push('web3bio');
             const w3Start = Date.now();
             const web3Profile = await fetchWeb3BioProfile(vetProfile.address);
-            debug.timingsMs.web3bio = Date.now() - w3Start;
+            debug.timingsMs["web3bio"] = Date.now() - w3Start;
 
             if (web3Profile && !web3Profile.notFound) {
               resolverResult = {
@@ -987,7 +987,7 @@ export function useProfileResolver() {
           w3Promise.then(tryResolve);
         });
 
-        debug.timingsMs.ethRace = Date.now() - raceStart;
+        debug.timingsMs["ethRace"] = Date.now() - raceStart;
 
         if (firstSuccess) {
           resolverResult = { ok: true, source: 'web3bio', profile: firstSuccess };
@@ -1003,7 +1003,7 @@ export function useProfileResolver() {
           debug.tried.push('web3bio');
           const w3Start = Date.now();
           web3Profile = await fetchWeb3BioProfile(normalized);
-          debug.timingsMs.web3bio = Date.now() - w3Start;
+          debug.timingsMs["web3bio"] = Date.now() - w3Start;
         }
 
         if (web3Profile && !web3Profile.notFound) {
@@ -1012,7 +1012,7 @@ export function useProfileResolver() {
             debug.tried.push('vet-reverse');
             const vetStart = Date.now();
             const vetReverse = await fetchVetReverseProfile(normalized);
-            debug.timingsMs.vetReverse = Date.now() - vetStart;
+            debug.timingsMs["vetReverse"] = Date.now() - vetStart;
 
             if (vetReverse?.vetDomain) {
               resolverResult = {
@@ -1036,14 +1036,14 @@ export function useProfileResolver() {
           debug.tried.push('iota-reverse');
           const iotaStart = Date.now();
           const iotaReverse = await fetchIotaReverseProfile(normalized);
-          debug.timingsMs.iotaReverse = Date.now() - iotaStart;
+          debug.timingsMs["iotaReverse"] = Date.now() - iotaStart;
 
           if (iotaReverse?.iotaDomain) {
             // Fetch full IOTA profile for the resolved domain
             debug.tried.push('iota');
             const iotaProfileStart = Date.now();
             const iotaProfile = await fetchIotaProfile(iotaReverse.iotaDomain);
-            debug.timingsMs.iota = Date.now() - iotaProfileStart;
+            debug.timingsMs["iota"] = Date.now() - iotaProfileStart;
 
             if (iotaProfile) {
               resolverResult = {
@@ -1099,7 +1099,7 @@ export function useProfileResolver() {
           debug.tried.push('vet-reverse');
           const vetStart = Date.now();
           const vetReverse = await fetchVetReverseProfile(normalized);
-          debug.timingsMs.vetReverse = Date.now() - vetStart;
+          debug.timingsMs["vetReverse"] = Date.now() - vetStart;
 
           if (vetReverse?.vetDomain) {
             resolverResult = {
@@ -1147,7 +1147,7 @@ export function useProfileResolver() {
         debug.tried.push('web3bio');
         const w3Start = Date.now();
         const web3Profile = await fetchWeb3BioProfile(normalized);
-        debug.timingsMs.web3bio = Date.now() - w3Start;
+        debug.timingsMs["web3bio"] = Date.now() - w3Start;
 
         if (web3Profile && !web3Profile.notFound) {
           resolverResult = { ok: true, source: 'web3bio', profile: web3Profile };
@@ -1156,11 +1156,11 @@ export function useProfileResolver() {
         }
       }
 
-      debug.timingsMs.total = Date.now() - startTime;
+      debug.timingsMs["total"] = Date.now() - startTime;
       resolverResult.debug = debug;
 
       console.log(
-        `✅ [Client] Profile resolved in ${debug.timingsMs.total}ms. Source: ${resolverResult.source}, OK: ${resolverResult.ok}`
+        `✅ [Client] Profile resolved in ${debug.timingsMs["total"]}ms. Source: ${resolverResult.source}, OK: ${resolverResult.ok}`
       );
 
       setResult(resolverResult);
@@ -1235,7 +1235,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
       debug.tried.push('unstoppable');
       const udStart = Date.now();
       const udProfile = await resolveUdProfile(normalized);
-      debug.timingsMs.unstoppable = Date.now() - udStart;
+      debug.timingsMs["unstoppable"] = Date.now() - udStart;
       if (udProfile && !udProfile.notFound) {
         resolverResult = { ok: true, source: 'web3bio', profile: udProfile };
       } else {
@@ -1247,7 +1247,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
       debug.tried.push('iota');
       const iotaStart = Date.now();
       const iotaProfile = await fetchIotaProfile(normalized);
-      debug.timingsMs.iota = Date.now() - iotaStart;
+      debug.timingsMs["iota"] = Date.now() - iotaStart;
 
       if (iotaProfile) {
         // Return immediately — onchain IPFS profile data will be loaded in parallel by the UI
@@ -1261,7 +1261,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
       debug.tried.push('sui');
       const suiStart = Date.now();
       const suiProfile = await fetchSuiProfile(normalized);
-      debug.timingsMs.sui = Date.now() - suiStart;
+      debug.timingsMs["sui"] = Date.now() - suiStart;
       if (suiProfile) {
         resolverResult = { ok: true, source: 'fallback', profile: suiProfile };
       } else {
@@ -1273,7 +1273,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
       debug.tried.push('hl');
       const hlStart = Date.now();
       const hlProfile = await fetchHlProfile(normalized);
-      debug.timingsMs.hl = Date.now() - hlStart;
+      debug.timingsMs["hl"] = Date.now() - hlStart;
       if (hlProfile) {
         resolverResult = { ok: true, source: 'fallback', profile: hlProfile };
       } else {
@@ -1285,7 +1285,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
       debug.tried.push('vet');
       const vetStart = Date.now();
       const vetProfile = await fetchVetProfile(normalized);
-      debug.timingsMs.vet = Date.now() - vetStart;
+      debug.timingsMs["vet"] = Date.now() - vetStart;
 
       if (vetProfile) {
         // Enrich with Web3.bio
@@ -1293,7 +1293,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
           debug.tried.push('web3bio');
           const w3Start = Date.now();
           const web3Profile = await fetchWeb3BioProfile(vetProfile.address);
-          debug.timingsMs.web3bio = Date.now() - w3Start;
+          debug.timingsMs["web3bio"] = Date.now() - w3Start;
 
           if (web3Profile && !web3Profile.notFound) {
             resolverResult = {
@@ -1337,7 +1337,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
         w3Promise.then(tryResolve);
       });
 
-      debug.timingsMs.ethRace = Date.now() - raceStart;
+      debug.timingsMs["ethRace"] = Date.now() - raceStart;
 
       if (firstSuccess) {
         resolverResult = { ok: true, source: 'web3bio', profile: firstSuccess };
@@ -1353,7 +1353,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
         debug.tried.push('web3bio');
         const w3Start = Date.now();
         web3Profile = await fetchWeb3BioProfile(normalized);
-        debug.timingsMs.web3bio = Date.now() - w3Start;
+        debug.timingsMs["web3bio"] = Date.now() - w3Start;
       }
 
       if (web3Profile && !web3Profile.notFound) {
@@ -1362,7 +1362,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
           debug.tried.push('vet-reverse');
           const vetStart = Date.now();
           const vetReverse = await fetchVetReverseProfile(normalized);
-          debug.timingsMs.vetReverse = Date.now() - vetStart;
+          debug.timingsMs["vetReverse"] = Date.now() - vetStart;
 
           if (vetReverse?.vetDomain) {
             resolverResult = {
@@ -1386,14 +1386,14 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
         debug.tried.push('iota-reverse');
         const iotaStart = Date.now();
         const iotaReverse = await fetchIotaReverseProfile(normalized);
-        debug.timingsMs.iotaReverse = Date.now() - iotaStart;
+        debug.timingsMs["iotaReverse"] = Date.now() - iotaStart;
 
         if (iotaReverse?.iotaDomain) {
           // Fetch full IOTA profile for the resolved domain
           debug.tried.push('iota');
           const iotaProfileStart = Date.now();
           const iotaProfile = await fetchIotaProfile(iotaReverse.iotaDomain);
-          debug.timingsMs.iota = Date.now() - iotaProfileStart;
+          debug.timingsMs["iota"] = Date.now() - iotaProfileStart;
 
           if (iotaProfile) {
             resolverResult = {
@@ -1449,7 +1449,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
         debug.tried.push('vet-reverse');
         const vetStart = Date.now();
         const vetReverse = await fetchVetReverseProfile(normalized);
-        debug.timingsMs.vetReverse = Date.now() - vetStart;
+        debug.timingsMs["vetReverse"] = Date.now() - vetStart;
 
         if (vetReverse?.vetDomain) {
           resolverResult = {
@@ -1497,7 +1497,7 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
       debug.tried.push('web3bio');
       const w3Start = Date.now();
       const web3Profile = await fetchWeb3BioProfile(normalized);
-      debug.timingsMs.web3bio = Date.now() - w3Start;
+      debug.timingsMs["web3bio"] = Date.now() - w3Start;
 
       if (web3Profile && !web3Profile.notFound) {
         resolverResult = { ok: true, source: 'web3bio', profile: web3Profile };
@@ -1506,11 +1506,11 @@ export async function resolveProfileDirect(identity: string): Promise<ResolverRe
       }
     }
 
-    debug.timingsMs.total = Date.now() - startTime;
+    debug.timingsMs["total"] = Date.now() - startTime;
     resolverResult.debug = debug;
 
     console.log(
-      `✅ [Client] Profile resolved in ${debug.timingsMs.total}ms. Source: ${resolverResult.source}, OK: ${resolverResult.ok}`
+      `✅ [Client] Profile resolved in ${debug.timingsMs["total"]}ms. Source: ${resolverResult.source}, OK: ${resolverResult.ok}`
     );
 
     return resolverResult;

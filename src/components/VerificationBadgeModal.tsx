@@ -7,8 +7,8 @@ import { callEdge } from '@/lib/supaInvoke';
 interface VerificationBadgeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  wallet?: string;
-  ens?: string;
+  wallet?: string | undefined;
+  ens?: string | undefined;
 }
 
 interface VerificationProvider {

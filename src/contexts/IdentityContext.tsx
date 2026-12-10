@@ -51,7 +51,7 @@ export function useIdentity() {
 interface IdentityProviderProps {
   children: ReactNode;
   walletAddress: string;
-  walletSignature?: string;
+  walletSignature?: string | undefined;
 }
 
 export function IdentityProvider({ children, walletAddress, walletSignature }: IdentityProviderProps) {
@@ -206,7 +206,7 @@ export function IdentityProvider({ children, walletAddress, walletSignature }: I
   // Create a Verifiable Presentation from a VC
   const createPresentationFromCredential = useCallback(async (
     vcJwt: string, 
-    customNonce?: string
+    customNonce?: string | undefined
   ): Promise<string | null> => {
     if (!state.holderDid) {
       toast.error('Please create a DID first');

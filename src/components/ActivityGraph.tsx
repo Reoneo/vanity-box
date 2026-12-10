@@ -23,7 +23,7 @@ export const ActivityGraph = ({ chains }: ActivityGraphProps) => {
   const sortedChains = [...chains].sort((a, b) => b.totalTransactions - a.totalTransactions);
 
   return (
-    <Card className="p-6 bg-card/80 backdrop-blur-sm border-border/50 shadow-xl">
+    <Card className="p-6 bg-card/80 backdrop-blur-xs border-border/50 shadow-xl">
       <div className="flex items-center gap-3 mb-6">
         <div className="p-2 rounded-lg bg-primary/10">
           <Activity className="w-5 h-5 text-primary" />

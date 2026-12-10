@@ -24,8 +24,8 @@ import { toast } from "sonner";
 interface SocialIconProps {
   platform: string;
   url: string;
-  size?: 'sm' | 'md' | 'lg';
-  onClick?: () => void;
+  size?: 'sm' | 'md' | 'lg' | undefined;
+  onClick?: (() => void) | undefined;
 }
 
 export const SocialIcon = ({ 

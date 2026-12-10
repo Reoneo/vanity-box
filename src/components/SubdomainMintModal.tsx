@@ -33,8 +33,8 @@ interface SubdomainMintModalProps {
   onClose: () => void;
   subdomain: string;
   price: number; // kept for compatibility; actual price computed from length
-  resultAvatar?: string;
-  domain?: string; // e.g., "30315.eth", "teamxrp.eth", "termux.eth", "smith.cash"
+  resultAvatar?: string | undefined;
+  domain?: string | undefined; // e.g., "30315.eth", "teamxrp.eth", "termux.eth", "smith.cash"
 }
 
 type PaymentMethod = "USDC" | "WLD" | "ETH" | "APT";
@@ -160,7 +160,7 @@ export const SubdomainMintModal: React.FC<SubdomainMintModalProps> = ({
   };
 
   const getSubdomainPrice = (fullSubdomain: string) => {
-    const subdomainLabel = fullSubdomain.split(".")[0];
+    const subdomainLabel = fullSubdomain.split(".")[0] ?? "";
     // test321 is free for all domains
     if (subdomainLabel.toLowerCase() === "test321") return 0;
 
@@ -283,7 +283,7 @@ export const SubdomainMintModal: React.FC<SubdomainMintModalProps> = ({
 
   const selectedMethod = paymentMethods.find((m) => m.id === paymentMethod)!;
   
-  const subdomainLabel = subdomain.split(".")[0];
+  const subdomainLabel = subdomain.split(".")[0] ?? "";
   
   // Make test321 completely free for testing
   const isTestSubdomain = subdomainLabel.toLowerCase() === "test321";
@@ -1290,7 +1290,7 @@ export const SubdomainMintModal: React.FC<SubdomainMintModalProps> = ({
           <div className="absolute bottom-24 left-4 right-4 z-20">
             <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 shadow-lg">
               <div className="flex items-center gap-3">
-                <div className="w-5 h-5 border-2 border-[#D4AF37] border-t-transparent rounded-full animate-spin flex-shrink-0" />
+                <div className="w-5 h-5 border-2 border-[#D4AF37] border-t-transparent rounded-full animate-spin shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
                     {paymentFlowStep === "checking_minikit" && t('checking_world_app_step')}

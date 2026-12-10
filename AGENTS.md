@@ -2,13 +2,13 @@
 - Raw IOTA wallet searches select their display domain only from UD NFTs fetched for the linked EVM wallet, then hydrate that domain using the shared resolver; preserve the original search URL and native IOTA asset address to unify both entry points without treating IOTA addresses as EVM addresses.
 
 # Search metadata
-- Keep the homepage sharing image in sync between static HTML and client metadata using the uploaded asset pointer; favicons stay real files in public so crawlers can fetch them.
-- AppRoutes owns the single client-rendered canonical tag using the primary domain and actual pathname; profile metadata must not add a second canonical, so identity enrichment cannot rewrite the searched page's identity.
-- Keep static homepage metadata accurate and align profile descriptions in DynamicMetaTags and the Cloudflare worker; never add invisible keyword-targeted content as an SEO substitute for visitor-visible content.
+- `src/lib/seo.ts` builds every page's head (`pageHead`, `profileHead`) and reuses the uploaded sharing-image pointer; favicons stay real files in public so crawlers can fetch them.
+- Each route's `head()` emits the single canonical for its own path on the primary domain; identity enrichment must never rewrite the searched page's identity.
+- Keep homepage metadata accurate and profile descriptions aligned between `profileHead` and the Cloudflare worker; never add invisible keyword-targeted content as an SEO substitute for visitor-visible content.
 - Fetch activity independently in progressive chain batches and merge by chain plus hash; show current-price USD estimates explicitly and leave unknown prices unavailable.
 - OpenSea NFT requests return bounded cursor pages; merge by chain, contract, and token ID, preserving continuation without waiting for whole portfolios.
 
-- Shared profile links are the profile's own vanity.box address with a trailing slash (`profileShareUrl`); the host answers preview services with 404 for dotted paths without it, and the owner rejected a separate share host. An inline script in `index.html` rewrites the preview tags from the path before the app loads (kept in sync with `DynamicMetaTags`), and previews never include the bio. `id.vanity.box` (`cloudflare-worker/share-preview.js`) only draws the avatar card (`/card/<name>.svg`, avatar embedded) that pages reference as a wsrv.nl JPG, because the edge function cannot be redeployed and previews need a raster image without redirects.
+- Shared profile links are the profile's own vanity.box address with a trailing slash (`profileShareUrl`; the router uses `trailingSlash: "preserve"` so they never redirect), and the owner rejected a separate share host. `src/routes/$username.tsx` server-renders the preview tags from the path alone via `profileHead`, so apps that never run scripts still get them; previews never include the bio. `id.vanity.box` (`cloudflare-worker/share-preview.js`) only draws the avatar card (`/card/<name>.svg`, avatar embedded) that pages reference as a wsrv.nl JPG, because previews need a raster image without redirects.
 
 # DNS maintenance
 - Validate completed Dune results before Cloudflare writes; missing executions defer sync without starting billable queries, and shared browser sync deduplicates attempts so maintenance never blocks navigation.
@@ -27,3 +27,9 @@
 # Dock and wallet linking
 - The dock's Share item dispatches `vanity-share-profile` and the open ProfileCard performs the share, so share logic stays in one place.
 - Wagmi/RainbowKit hooks for the Passkey window live in `EthWalletPasskeyLink.tsx`, mounted only when the wallet config is ready; the Passkey dialog closes while the RainbowKit chooser is open because it would otherwise cover it.
+
+# App structure (TanStack Start)
+- Routes in `src/routes/` are thin: they own `head()` and render a page from `src/app/clientPages.tsx`, which lazy-loads pages in the browser only (empty stand-in when `import.meta.env.SSR`), because the wallet kits cannot run on the server.
+- `clientPages.tsx` loads `src/app/bufferPolyfill.ts` before any page; do not reintroduce a build-time Node polyfill plugin, the dev bundler cannot resolve it.
+- Component CSS files sit inside `@layer components`, and `.container` spacing lives in that layer too, so Tailwind utilities on the same element keep winning as they did on v3.
+- New backend logic that needs no service-role key goes in `src/lib/*.functions.ts` server functions; `.lovable/migrate-to-tanstack/edge-function-classification.json` records which old edge functions moved and which remain.

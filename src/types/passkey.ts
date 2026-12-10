@@ -84,7 +84,7 @@ export interface PublicKeyCredentialCreationOptionsJSON {
   excludeCredentials?: Array<{
     id: string; // base64url
     type: 'public-key';
-    transports?: string[];
+    transports?: string[] | undefined;
   }>;
 }
 
@@ -94,7 +94,7 @@ export interface PublicKeyCredentialRequestOptionsJSON {
   allowCredentials?: Array<{
     id: string; // base64url
     type: 'public-key';
-    transports?: string[];
+    transports?: string[] | undefined;
   }>;
   userVerification: string;
   timeout: number;

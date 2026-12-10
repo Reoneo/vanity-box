@@ -48,8 +48,9 @@ function getRpConfig() {
 function deserializeCreationOptions(
   json: PublicKeyCredentialCreationOptionsJSON
 ): PublicKeyCredentialCreationOptions {
+  const { excludeCredentials, ...rest } = json;
   return {
-    ...json,
+    ...rest,
     challenge: b64urlDecode(json.challenge).buffer as ArrayBuffer,
     user: {
       ...json.user,
@@ -65,11 +66,15 @@ function deserializeCreationOptions(
       userVerification: json.authenticatorSelection.userVerification as UserVerificationRequirement,
     },
     attestation: json.attestation as AttestationConveyancePreference,
-    excludeCredentials: json.excludeCredentials?.map((c) => ({
-      id: b64urlDecode(c.id).buffer as ArrayBuffer,
-      type: c.type as PublicKeyCredentialType,
-      transports: c.transports as AuthenticatorTransport[],
-    })),
+    ...(excludeCredentials
+      ? {
+          excludeCredentials: excludeCredentials.map((c) => ({
+            id: b64urlDecode(c.id).buffer as ArrayBuffer,
+            type: c.type as PublicKeyCredentialType,
+            transports: c.transports as AuthenticatorTransport[],
+          })),
+        }
+      : {}),
   };
 }
 
@@ -79,11 +84,15 @@ function deserializeRequestOptions(
   return {
     challenge: b64urlDecode(json.challenge).buffer as ArrayBuffer,
     rpId: json.rpId,
-    allowCredentials: json.allowCredentials?.map((c) => ({
-      id: b64urlDecode(c.id).buffer as ArrayBuffer,
-      type: c.type as PublicKeyCredentialType,
-      transports: c.transports as AuthenticatorTransport[],
-    })),
+    ...(json.allowCredentials
+      ? {
+          allowCredentials: json.allowCredentials.map((c) => ({
+            id: b64urlDecode(c.id).buffer as ArrayBuffer,
+            type: c.type as PublicKeyCredentialType,
+            transports: c.transports as AuthenticatorTransport[],
+          })),
+        }
+      : {}),
     userVerification: json.userVerification as UserVerificationRequirement,
     timeout: json.timeout,
   };
@@ -212,8 +221,8 @@ export function usePasskeyWallet(walletAddress?: string | null) {
       const verifyResponse = await callEdge<{
         ok: boolean;
         bindingId: string;
-        walletAddress?: string;
-        derivedAddress?: string;
+        walletAddress?: string | undefined;
+        derivedAddress?: string | undefined;
       }>(
         'passkey-register-verify',
         {

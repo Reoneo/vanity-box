@@ -18,9 +18,9 @@ interface CarouselItem {
   id: string;
   title: string;
   icon: string;
-  scores?: CredentialScores;
-  onClick?: () => void;
-  hidden?: boolean;
+  scores?: CredentialScores | undefined;
+  onClick?: (() => void) | undefined;
+  hidden?: boolean | undefined;
 }
 
 interface CarouselItemProps {
@@ -108,21 +108,21 @@ function CarouselItemCard({ item, index, itemWidth, trackItemOffset, x, transiti
 }
 
 interface CredentialsCarouselProps {
-  wallet?: string;
-  ens?: string;
-  talentScore?: number | null;
-  talentCreatorScore?: number | null;
-  polymarketWinRate?: number | null;
-  polymarketProfit?: number | null;
-  hasTalentData?: boolean;
-  hasPolymarketData?: boolean;
-  onTalentClick?: () => void;
-  onPolymarketClick?: () => void;
-  baseWidth?: number;
-  autoplay?: boolean;
-  autoplayDelay?: number;
-  pauseOnHover?: boolean;
-  loop?: boolean;
+  wallet?: string | undefined;
+  ens?: string | undefined;
+  talentScore?: number | null | undefined;
+  talentCreatorScore?: number | null | undefined;
+  polymarketWinRate?: number | null | undefined;
+  polymarketProfit?: number | null | undefined;
+  hasTalentData?: boolean | undefined;
+  hasPolymarketData?: boolean | undefined;
+  onTalentClick?: (() => void) | undefined;
+  onPolymarketClick?: (() => void) | undefined;
+  baseWidth?: number | undefined;
+  autoplay?: boolean | undefined;
+  autoplayDelay?: number | undefined;
+  pauseOnHover?: boolean | undefined;
+  loop?: boolean | undefined;
 }
 
 export default function CredentialsCarousel({
@@ -155,9 +155,9 @@ export default function CredentialsCarousel({
         icon: talentProtocolIcon,
         scores: {
           primary: { 
-            value: talentScore, 
+            value: talentScore ?? null, 
             label: 'Builder Score',
-            levelLabel: getLevelLabel(talentScore)
+            levelLabel: getLevelLabel(talentScore ?? null)
           },
           secondary: { 
             value: talentCreatorScore ?? 14, 
@@ -178,7 +178,7 @@ export default function CredentialsCarousel({
             label: 'Win Rate',
           },
           secondary: { 
-            value: polymarketProfit !== null ? `$${polymarketProfit.toFixed(2)}` : null, 
+            value: polymarketProfit != null ? `$${polymarketProfit.toFixed(2)}` : null, 
             label: 'Profit',
           },
         },
@@ -217,6 +217,7 @@ export default function CredentialsCarousel({
         container.removeEventListener('mouseleave', handleMouseLeave);
       };
     }
+    return undefined;
   }, [pauseOnHover]);
 
   useEffect(() => {
@@ -322,8 +323,9 @@ export default function CredentialsCarousel({
   if (items.length === 0) return null;
 
   // If only one item, render without carousel mechanics
-  if (items.length === 1) {
-    const item = items[0];
+  const onlyItem = items.length === 1 ? items[0] : undefined;
+  if (onlyItem) {
+    const item = onlyItem;
     return (
       <div
         ref={containerRef}
@@ -398,7 +400,7 @@ export default function CredentialsCarousel({
         onAnimationStart={handleAnimationStart}
         onAnimationComplete={handleAnimationComplete}
       >
-        {itemsForRender.map((item, index) => (
+        {itemsForRender.map((item, index) => item && (
           <CarouselItemCard
             key={`${item?.id ?? index}-${index}`}
             item={item}

@@ -26,11 +26,11 @@ export const PoweredByLogos: React.FC = () => {
       {/* Heading - More subtle */}
       <div className="text-center mb-4">
         <div className="flex items-center justify-center gap-2 w-full">
-          <div className="w-8 h-[1px] bg-gradient-to-r from-transparent via-muted-foreground/30 to-transparent flex-shrink-0" />
-          <h3 className="text-sm font-medium text-muted-foreground flex-shrink-0 whitespace-nowrap">
+          <div className="w-8 h-[1px] bg-gradient-to-r from-transparent via-muted-foreground/30 to-transparent shrink-0" />
+          <h3 className="text-sm font-medium text-muted-foreground shrink-0 whitespace-nowrap">
             Powered By
           </h3>
-          <div className="w-8 h-[1px] bg-gradient-to-r from-transparent via-muted-foreground/30 to-transparent flex-shrink-0" />
+          <div className="w-8 h-[1px] bg-gradient-to-r from-transparent via-muted-foreground/30 to-transparent shrink-0" />
         </div>
       </div>
 
@@ -40,7 +40,7 @@ export const PoweredByLogos: React.FC = () => {
           {duplicatedLogos.map((logo, index) => (
             <div
               key={index}
-              className="flex-shrink-0 flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity duration-200"
+              className="shrink-0 flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity duration-200"
             >
               {/* Light mode logo */}
               <img

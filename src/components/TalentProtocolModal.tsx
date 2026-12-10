@@ -14,9 +14,9 @@ const SUPA_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIs
 interface TalentProtocolModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  wallet?: string;
-  ens?: string;
-  talentId?: string;
+  wallet?: string | undefined;
+  ens?: string | undefined;
+  talentId?: string | undefined;
 }
 
 interface TalentSection {

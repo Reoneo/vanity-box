@@ -1,3 +1,6 @@
+/* layered: kept in the components layer so utility classes on the same element still win,
+   as they did before the Tailwind v4 move (unlayered CSS now beats every utility). */
+@layer components {
 #infinite-grid-menu-canvas {
   cursor: grab;
   width: 100%;
@@ -183,4 +186,5 @@
   .face-title {
     top: 50%;
   }
+}
 }

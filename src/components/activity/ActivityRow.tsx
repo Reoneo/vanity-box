@@ -8,7 +8,7 @@ type Props = {
   chainIcon: ReactNode;
   iotaIcon: string;
   ethIcon: string;
-  tokens?: any[];
+  tokens?: any[] | undefined;
 };
 
 const short = (a?: string | null) => (a && a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a || "");
@@ -54,7 +54,7 @@ export function ActivityRow({ tx, chainIcon, iotaIcon, ethIcon, tokens = [] }: P
   return (
     <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[#D4AF37]/20 hover:border-[#D4AF37]/40 transition-all">
       <div className="flex items-center gap-3">
-        <div className="relative w-10 h-10 flex-shrink-0">
+        <div className="relative w-10 h-10 shrink-0">
           {mainIcon ? (
             <img src={mainIcon} alt={main?.symbol || "Token"} className="w-10 h-10 rounded-full object-cover bg-background" onError={(e) => { (e.currentTarget as HTMLImageElement).style.visibility = "hidden"; }} />
           ) : (
@@ -85,7 +85,7 @@ export function ActivityRow({ tx, chainIcon, iotaIcon, ethIcon, tokens = [] }: P
               )) : <span className="text-muted-foreground">Contract interaction</span>}
               {transfers.length > 2 && <span className="text-muted-foreground"> +{transfers.length - 2}</span>}
             </div>
-            <span className="flex items-center gap-1 text-[11px] uppercase font-medium text-muted-foreground flex-shrink-0">
+            <span className="flex items-center gap-1 text-[11px] uppercase font-medium text-muted-foreground shrink-0">
               {chainIcon}
               {chainLabel(tx.chain)}
             </span>

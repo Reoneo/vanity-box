@@ -11,9 +11,9 @@ import { formatDistanceToNow } from 'date-fns';
 
 interface CredentialListProps {
   credentials: VerifiableCredential[];
-  onPresentCredential?: (vcJwt: string) => void;
-  isLoading?: boolean;
-  selectedVcJwt?: string | null;
+  onPresentCredential?: ((vcJwt: string) => void) | undefined;
+  isLoading?: boolean | undefined;
+  selectedVcJwt?: string | null | undefined;
 }
 
 export function CredentialList({
@@ -45,7 +45,7 @@ export function CredentialList({
             <CardContent className="p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 flex-1 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-[#D4AF37]/20 flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-[#D4AF37]/20 flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-5 h-5 text-[#D4AF37]" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -75,7 +75,7 @@ export function CredentialList({
                     variant="outline"
                     onClick={() => onPresentCredential(vc.vcJwt)}
                     disabled={isLoading}
-                    className="flex-shrink-0 border-[#D4AF37]/50 text-[#D4AF37] hover:bg-[#D4AF37]/10"
+                    className="shrink-0 border-[#D4AF37]/50 text-[#D4AF37] hover:bg-[#D4AF37]/10"
                   >
                     Present
                     <ChevronRight className="w-3 h-3 ml-1" />

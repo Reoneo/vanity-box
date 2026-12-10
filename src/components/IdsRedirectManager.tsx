@@ -11,7 +11,7 @@ import { toast } from "@/hooks/use-toast";
 type Props = {
   parentDomain: string;
   subname: string;
-  currentRedirectUrl?: string | null;
+  currentRedirectUrl?: string | null | undefined;
 };
 
 export default function IdsRedirectManager({ 

@@ -23,16 +23,16 @@ interface Domain {
   name: string;
   domain: string;
   address: string;
-  created_at?: string;
-  updated_at?: string;
-  isWrapped?: boolean;
-  txHash?: string;
-  registration_years?: number; // Years registered for
-  expiry_date?: string; // Calculated expiry date
+  created_at?: string | undefined;
+  updated_at?: string | undefined;
+  isWrapped?: boolean | undefined;
+  txHash?: string | undefined;
+  registration_years?: number | undefined; // Years registered for
+  expiry_date?: string | undefined; // Calculated expiry date
 }
 
 interface UserDomainsDisplayProps {
-  walletAddress?: string;
+  walletAddress?: string | undefined;
 }
 
 export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAddress }) => {
@@ -93,7 +93,7 @@ export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAd
               expiry_date: md.expiry_date,
               registration_months: md.registration_months,
               registration_date: md.registration_date,
-              grace_period_end: md.grace_period_end
+              grace_period_end: md.grace_period_end ?? ''
             });
           });
         }
@@ -247,7 +247,7 @@ export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAd
           {vanityVerification.step === 'verified' && vanityVerification.vanityDomains.length === 0 && (
             <div className="space-y-3">
               <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                <XCircle className="h-4 w-4 text-amber-500 flex-shrink-0" />
+                <XCircle className="h-4 w-4 text-amber-500 shrink-0" />
                 <span className="text-xs text-muted-foreground">No .vanity domains found for {evmAddress?.slice(0, 6)}...{evmAddress?.slice(-4)}</span>
               </div>
               <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => vanityVerification.reset()}>
@@ -259,7 +259,7 @@ export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAd
           {vanityVerification.step === 'verified' && vanityVerification.vanityDomains.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
                 <span className="text-xs text-muted-foreground">
                   Found {vanityVerification.vanityDomains.length} .vanity domain{vanityVerification.vanityDomains.length > 1 ? 's' : ''}
                 </span>
@@ -290,7 +290,7 @@ export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAd
           {vanityVerification.step === 'minted' && vanityVerification.mintedDomain && (
             <div className="space-y-3">
               <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
                 <span className="text-xs text-foreground font-medium">
                   {vanityVerification.mintedDomain.fullName} claimed!
                 </span>
@@ -307,7 +307,7 @@ export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAd
           {vanityVerification.step === 'error' && (
             <div className="space-y-2">
               <div className="flex items-center gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30">
-                <XCircle className="h-4 w-4 text-red-500 flex-shrink-0" />
+                <XCircle className="h-4 w-4 text-red-500 shrink-0" />
                 <span className="text-xs text-muted-foreground">{vanityVerification.error}</span>
               </div>
               <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => vanityVerification.reset()}>
@@ -368,7 +368,7 @@ export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAd
         {domains.map((domain, index) => (
           <div 
             key={`${domain.name}-${index}`}
-            className="relative bg-gradient-to-br from-background/95 via-background/90 to-background/95 backdrop-blur-sm border-2 border-border/50 rounded-3xl p-6 transition-all duration-300 hover:border-[#D4AF37]/50 hover:shadow-lg hover:shadow-[#D4AF37]/10"
+            className="relative bg-gradient-to-br from-background/95 via-background/90 to-background/95 backdrop-blur-xs border-2 border-border/50 rounded-3xl p-6 transition-all duration-300 hover:border-[#D4AF37]/50 hover:shadow-lg hover:shadow-[#D4AF37]/10"
           >
             {/* Transaction Badge - Top Right */}
             {domain.txHash && !domain.txHash.startsWith('free-mint-') && (
@@ -516,7 +516,7 @@ export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAd
         {vanityVerification.step === 'verified' && vanityVerification.vanityDomains.length === 0 && (
           <div className="space-y-3">
             <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
-              <XCircle className="h-4 w-4 text-amber-500 flex-shrink-0" />
+              <XCircle className="h-4 w-4 text-amber-500 shrink-0" />
               <span className="text-xs text-muted-foreground">No .vanity domains found for {evmAddress?.slice(0, 6)}...{evmAddress?.slice(-4)}</span>
             </div>
             <div className="flex gap-2">
@@ -533,7 +533,7 @@ export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAd
         {vanityVerification.step === 'verified' && vanityVerification.vanityDomains.length > 0 && (
           <div className="space-y-3">
             <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
               <span className="text-xs text-muted-foreground">
                 Found {vanityVerification.vanityDomains.length} .vanity domain{vanityVerification.vanityDomains.length > 1 ? 's' : ''}
               </span>
@@ -564,7 +564,7 @@ export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAd
         {vanityVerification.step === 'minted' && vanityVerification.mintedDomain && (
           <div className="space-y-3">
             <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
               <span className="text-xs text-foreground font-medium">
                 {vanityVerification.mintedDomain.fullName} claimed!
               </span>
@@ -581,7 +581,7 @@ export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAd
         {vanityVerification.step === 'error' && (
           <div className="space-y-2">
             <div className="flex items-center gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30">
-              <XCircle className="h-4 w-4 text-red-500 flex-shrink-0" />
+              <XCircle className="h-4 w-4 text-red-500 shrink-0" />
               <span className="text-xs text-muted-foreground">{vanityVerification.error}</span>
             </div>
             <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => vanityVerification.reset()}>

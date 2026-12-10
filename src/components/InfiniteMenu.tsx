@@ -133,20 +133,20 @@ class Geometry {
 
   addVertex(...args: number[]) {
     for (let i = 0; i < args.length; i += 3) {
-      this.vertices.push(new Vertex(args[i], args[i + 1], args[i + 2]));
+      this.vertices.push(new Vertex(args[i] ?? 0, args[i + 1] ?? 0, args[i + 2] ?? 0));
     }
     return this;
   }
 
   addFace(...args: number[]) {
     for (let i = 0; i < args.length; i += 3) {
-      this.faces.push(new Face(args[i], args[i + 1], args[i + 2]));
+      this.faces.push(new Face(args[i] ?? 0, args[i + 1] ?? 0, args[i + 2] ?? 0));
     }
     return this;
   }
 
   get lastVertex() {
-    return this.vertices[this.vertices.length - 1];
+    return this.vertices[this.vertices.length - 1]!;
   }
 
   subdivide(divisions = 1) {
@@ -211,10 +211,10 @@ class Geometry {
   getMidPoint(ndxA: number, ndxB: number, cache: Record<string, number>) {
     const cacheKey = ndxA < ndxB ? `k_${ndxB}_${ndxA}` : `k_${ndxA}_${ndxB}`;
     if (Object.prototype.hasOwnProperty.call(cache, cacheKey)) {
-      return cache[cacheKey];
+      return cache[cacheKey]!;
     }
-    const a = this.vertices[ndxA].position;
-    const b = this.vertices[ndxB].position;
+    const a = this.vertices[ndxA]!.position;
+    const b = this.vertices[ndxB]!.position;
     const ndx = this.vertices.length;
     cache[cacheKey] = ndx;
     this.addVertex((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, (a[2] + b[2]) * 0.5);
@@ -285,14 +285,14 @@ function createShader(gl: WebGL2RenderingContext, type: number, source: string) 
 function createProgram(
   gl: WebGL2RenderingContext,
   shaderSources: string[],
-  transformFeedbackVaryings?: string[] | null,
-  attribLocations?: Record<string, number>
+  transformFeedbackVaryings?: string[] | null | undefined,
+  attribLocations?: Record<string, number> | undefined
 ) {
   const program = gl.createProgram();
   if (!program) return null;
 
   [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].forEach((type, ndx) => {
-    const shader = createShader(gl, type, shaderSources[ndx]);
+    const shader = createShader(gl, type, shaderSources[ndx]!);
     if (shader) gl.attachShader(program, shader);
   });
 
@@ -302,7 +302,7 @@ function createProgram(
 
   if (attribLocations) {
     for (const attrib in attribLocations) {
-      gl.bindAttribLocation(program, attribLocations[attrib], attrib);
+      gl.bindAttribLocation(program, attribLocations[attrib]!, attrib);
     }
   }
 
@@ -321,7 +321,7 @@ function createProgram(
 function makeVertexArray(
   gl: WebGL2RenderingContext,
   bufLocNumElmPairs: [WebGLBuffer | null, number, number][],
-  indices?: Uint16Array
+  indices?: Uint16Array | undefined
 ) {
   const va = gl.createVertexArray();
   gl.bindVertexArray(va);
@@ -386,7 +386,7 @@ class ArcballControl {
   rotationVelocity = 0;
   rotationAxis = vec3.fromValues(1, 0, 0);
   snapDirection = vec3.fromValues(0, 0, -1);
-  snapTargetDirection?: vec3;
+  snapTargetDirection?: vec3 | undefined;
   EPSILON = 0.1;
   IDENTITY_QUAT = quat.create();
   canvas: HTMLCanvasElement;
@@ -792,7 +792,7 @@ class InfiniteGridMenu {
     const matricesData = new Float32Array(this.DISC_INSTANCE_COUNT * 16);
     
     visibleIndices.forEach(ndx => {
-      const p = positions[ndx];
+      const p = positions[ndx]!;
       const s = (Math.abs(p[2]) / this.SPHERE_RADIUS) * SCALE_INTENSITY + (1 - SCALE_INTENSITY);
       const finalScale = s * scale * this.currentLOD;
       const matrix = mat4.create();
@@ -919,7 +919,7 @@ class InfiniteGridMenu {
     let maxD = -1;
     let nearestVertexIndex = 0;
     for (let i = 0; i < this.instancePositions.length; ++i) {
-      const d = vec3.dot(nt, this.instancePositions[i]);
+      const d = vec3.dot(nt, this.instancePositions[i]!);
       if (d > maxD) {
         maxD = d;
         nearestVertexIndex = i;
@@ -929,7 +929,7 @@ class InfiniteGridMenu {
   }
 
   #getVertexWorldPosition(index: number) {
-    const nearestVertexPos = this.instancePositions[index];
+    const nearestVertexPos = this.instancePositions[index]!;
     return vec3.transformQuat(vec3.create(), nearestVertexPos, this.control.orientation);
   }
 }
@@ -949,10 +949,10 @@ interface InfiniteMenuProps {
     link: string;
     title: string;
     description: string;
-    enabled?: boolean;
-    badge?: string;
+    enabled?: boolean | undefined;
+    badge?: string | undefined;
   }>;
-  onItemClick?: (item: any, index: number) => void;
+  onItemClick?: ((item: any, index: number) => void) | undefined;
 }
 
 export default function InfiniteMenu({ items = [], onItemClick }: InfiniteMenuProps) {

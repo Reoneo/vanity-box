@@ -54,7 +54,7 @@ export const DomainAvatar: React.FC<DomainAvatarProps> = ({ domain }) => {
   }, [domain.name, domain.domain]);
 
   return (
-    <div className="w-20 h-20 flex items-center justify-center rounded-full border-2 border-[#D4AF37] overflow-hidden bg-black/30 backdrop-blur-sm">
+    <div className="w-20 h-20 flex items-center justify-center rounded-full border-2 border-[#D4AF37] overflow-hidden bg-black/30 backdrop-blur-xs">
       {isLoading ? (
         <div className="w-full h-full bg-gray-700 animate-pulse" />
       ) : (

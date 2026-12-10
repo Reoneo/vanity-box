@@ -4,13 +4,13 @@ import { vanityProfileUrl } from "./profile";
 
 export type SetRedirectResponse = {
   success: boolean;
-  cid?: string;
-  provider?: string;
-  contenthash?: string;
-  url?: string;
-  verificationUrls?: string[];
-  ethLimoUrl?: string;
-  error?: string;
+  cid?: string | undefined;
+  provider?: string | undefined;
+  contenthash?: string | undefined;
+  url?: string | undefined;
+  verificationUrls?: string[] | undefined;
+  ethLimoUrl?: string | undefined;
+  error?: string | undefined;
 };
 
 const disabled = (): SetRedirectResponse => ({

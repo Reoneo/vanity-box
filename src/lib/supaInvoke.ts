@@ -22,7 +22,7 @@ export async function callEdge<T = any>(name: string, body?: unknown): Promise<T
   // 1) Try the official client
   try {
     const { data, error } = await supabase.functions.invoke(name, {
-      body,
+      body: body as Record<string, unknown>,
       headers: { "Content-Type": "application/json" },
     });
     if (error) throw new Error(parseContext(error));

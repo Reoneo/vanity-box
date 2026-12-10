@@ -1,0 +1,562 @@
+{
+ "functions": [
+  {
+   "name": "create-farcaster-signer",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "create-vanity-box-redirect",
+   "classification": "unknown",
+   "signal": "no call sites in src/, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "delete-iota-linked-evm",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "delete-messaging-conversation",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-siwe-nonce",
+   "classification": "unknown",
+   "signal": "no call sites in src/, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "get-aptos-balance",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-basenames",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-bluesky-did",
+   "classification": "unknown",
+   "signal": "called from outside src/: cloudflare-worker/og-injector.js",
+   "outcome": "left"
+  },
+  {
+   "name": "get-conversation-devices",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-crypto-prices",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "migrated"
+  },
+  {
+   "name": "get-domain-api-key",
+   "classification": "unknown",
+   "signal": "no call sites in src/, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "get-efp-stats",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "migrated"
+  },
+  {
+   "name": "get-encrypted-messages",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-ens-domains",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-ens-subdomain-profile",
+   "classification": "unknown",
+   "signal": "called from outside src/: supabase/functions",
+   "outcome": "left"
+  },
+  {
+   "name": "get-farcaster-casts",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-farcaster-signer",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-first-transaction",
+   "classification": "unknown",
+   "signal": "no call sites in src/, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "get-hl-tokens",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-iota-linked-evm",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-iota-linked-sui",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-iota-linked-ton",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-iota-name-by-evm",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-iota-nfts",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-iota-onchain-profile",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-iota-portfolio",
+   "classification": "unknown",
+   "signal": "no call sites in src/, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "get-iota-tokens",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-iota-transactions",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-magiceden-nfts",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-messaging-conversations",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-opensea-nfts",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-poap-data",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-poap-holders",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-polymarket-data",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-sui-nfts",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "migrated"
+  },
+  {
+   "name": "get-sui-tokens",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "migrated"
+  },
+  {
+   "name": "get-sui-transactions",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "migrated"
+  },
+  {
+   "name": "get-suins-names",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-talent-protocol",
+   "classification": "internal-only",
+   "signal": "called from 4 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-ton-nfts",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-ton-tokens",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-ud-badges",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-user-domains",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "get-wallet-portfolio",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-wallet-transactions",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-walletconnect-config",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); reads VITE_WALLETCONNECT_PROJECT_ID, WALLETCONNECT_PROJECT_ID not in Lovable Secrets",
+   "outcome": "left"
+  },
+  {
+   "name": "get-web3bio-profile",
+   "classification": "unknown",
+   "signal": "called from outside src/: supabase/functions",
+   "outcome": "left"
+  },
+  {
+   "name": "get-worldchain-nfts",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "identity-holder-create-did",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "identity-holder-create-vp",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "identity-issuer-issue-vc",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "identity-verifier-validate",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "initiate-iota-payment",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "initiate-payment",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "issue-ethereum-vc",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "issue-wallet-vc",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "mint-apt-subdomain",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "mint-iota-subdomain",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "mint-subdomain",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "mint-vanity-subdomain-sponsored",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "notarize-message-batch",
+   "classification": "unknown",
+   "signal": "no call sites in src/, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "notarize-profile-iota",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "og-image",
+   "classification": "custom response",
+   "signal": "returns redirects and images; referenced by the Cloudflare workers",
+   "outcome": "left"
+  },
+  {
+   "name": "passkey-bind-challenge",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "passkey-login-challenge",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "passkey-login-verify",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "passkey-register-challenge",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "passkey-register-verify",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "passkey-unbind",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "passkey-verify-wallet",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "publish-farcaster-cast",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "react-to-farcaster-cast",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "register-messaging-identity",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "repair-domain-redirects",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "resolve-ens-profile",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "resolve-hl-domain",
+   "classification": "unknown",
+   "signal": "called from outside src/: supabase/functions",
+   "outcome": "left"
+  },
+  {
+   "name": "resolve-iota-address",
+   "classification": "unknown",
+   "signal": "called from outside src/: supabase/functions",
+   "outcome": "left"
+  },
+  {
+   "name": "resolve-iota-domain",
+   "classification": "unknown",
+   "signal": "called from outside src/: supabase/functions",
+   "outcome": "left"
+  },
+  {
+   "name": "resolve-profile",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "resolve-ud-opensea",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "save-bluesky-did",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "send-encrypted-message",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "send-world-notification",
+   "classification": "unknown",
+   "signal": "no call sites in src/, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "start-messaging-conversation",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "sync-vanity-dns",
+   "classification": "custom response",
+   "signal": "returns redirects; writes Cloudflare DNS",
+   "outcome": "left"
+  },
+  {
+   "name": "upload-profile-ipfs",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s)",
+   "outcome": "left"
+  },
+  {
+   "name": "verify-iota-payment",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "verify-message-notarization",
+   "classification": "unknown",
+   "signal": "no call sites in src/, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "verify-payment",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "verify-profile-integrity",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); needs the Supabase service-role key, which this app does not hold",
+   "outcome": "left"
+  },
+  {
+   "name": "verify-siwe-message",
+   "classification": "unknown",
+   "signal": "no call sites in src/, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "verify-vanity-ownership",
+   "classification": "unknown",
+   "signal": "called from outside src/: supabase/functions",
+   "outcome": "left"
+  },
+  {
+   "name": "web3bio-profile",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s)",
+   "outcome": "left"
+  }
+ ]
+}

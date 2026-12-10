@@ -8,13 +8,13 @@ interface PoapToken {
   tokenId: string;
   eventId: number;
   eventName: string;
-  eventDescription?: string;
+  eventDescription?: string | undefined;
   eventImageUrl: string;
-  eventYear?: number;
-  eventStartDate?: string;
-  eventEndDate?: string;
-  eventCity?: string;
-  eventCountry?: string;
+  eventYear?: number | undefined;
+  eventStartDate?: string | undefined;
+  eventEndDate?: string | undefined;
+  eventCity?: string | undefined;
+  eventCountry?: string | undefined;
 }
 
 interface PoapCarouselProps {
@@ -137,11 +137,11 @@ export const PoapCarousel: React.FC<PoapCarouselProps> = ({ walletAddress }) => 
 
   const onTouchStart = (e: React.TouchEvent) => {
     setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
+    setTouchStart((e.targetTouches[0]?.clientX ?? 0));
   };
 
   const onTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
+    setTouchEnd((e.targetTouches[0]?.clientX ?? 0));
   };
 
   const onTouchEnd = () => {
@@ -171,7 +171,7 @@ export const PoapCarousel: React.FC<PoapCarouselProps> = ({ walletAddress }) => 
     return null;
   }
 
-  const currentPoap = poaps[currentIndex];
+  const currentPoap = poaps[currentIndex] ?? poaps[0]!;
 
   const handlePoapClick = () => {
     setSelectedPoap(currentPoap);
@@ -181,19 +181,19 @@ export const PoapCarousel: React.FC<PoapCarouselProps> = ({ walletAddress }) => 
   const handleNextPoap = () => {
     const nextIndex = (currentIndex + 1) % poaps.length;
     setCurrentIndex(nextIndex);
-    setSelectedPoap(poaps[nextIndex]);
+    setSelectedPoap(poaps[nextIndex] ?? null);
   };
 
   const handlePreviousPoap = () => {
     const prevIndex = (currentIndex - 1 + poaps.length) % poaps.length;
     setCurrentIndex(prevIndex);
-    setSelectedPoap(poaps[prevIndex]);
+    setSelectedPoap(poaps[prevIndex] ?? null);
   };
 
   return (
     <>
       <div 
-        className="w-full py-3 flex-shrink-0"
+        className="w-full py-3 shrink-0"
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}

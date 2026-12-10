@@ -17,7 +17,7 @@ interface DomainEditPanelProps {
     name: string;
     domain: string;
     address: string;
-    isWrapped?: boolean;
+    isWrapped?: boolean | undefined;
   };
 }
 

@@ -214,7 +214,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
       <DialogContent className="w-[calc(100vw-2rem)] max-w-[26rem] mx-auto p-4 sm:p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader className="space-y-1.5">
           <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
-            <img src={ethLogoDark} alt="ETH" className="w-5 h-5 flex-shrink-0" />
+            <img src={ethLogoDark} alt="ETH" className="w-5 h-5 shrink-0" />
             Link Ethereum Wallet
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm leading-relaxed">
@@ -226,7 +226,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
           {/* Already linked */}
           {existingEvmVc && (
             <div className="flex items-start gap-2.5 p-2.5 sm:p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-              <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-500 flex-shrink-0 mt-0.5" />
+              <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-500 shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">
                 <p className="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">
                   Wallet already linked
@@ -269,7 +269,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
 
           {/* Connection status */}
           <div className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-lg bg-muted/50 border border-border">
-            <Wallet className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground flex-shrink-0" />
+            <Wallet className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="text-xs sm:text-sm font-medium">Ethereum Wallet</p>
               {isConnected && address ? (
@@ -278,7 +278,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
                 <p className="text-[10px] sm:text-xs text-muted-foreground">Not connected — will prompt on sign</p>
               )}
             </div>
-            <div className="flex items-center gap-1.5 flex-shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               {isConnected && (
                 <>
                   <Badge variant="outline" className="text-[10px] sm:text-xs whitespace-nowrap bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
@@ -300,7 +300,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
 
           {/* DID status */}
           <div className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-lg bg-muted/50 border border-border">
-            <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground flex-shrink-0" />
+            <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="text-xs sm:text-sm font-medium">IOTA DID</p>
               {holderDid ? (
@@ -328,21 +328,21 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
 
           {step === 'sign' && (
             <div className="flex items-center gap-2.5 p-3 sm:p-4 rounded-lg bg-amber-500/10 border border-amber-500/30">
-              <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-amber-500 flex-shrink-0" />
+              <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-amber-500 shrink-0" />
               <p className="text-xs sm:text-sm">Waiting for wallet signature…</p>
             </div>
           )}
 
           {step === 'issuing' && (
             <div className="flex items-center gap-2.5 p-3 sm:p-4 rounded-lg bg-[#D4AF37]/10 border border-[#D4AF37]/30">
-              <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-[#D4AF37] flex-shrink-0" />
+              <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-[#D4AF37] shrink-0" />
               <p className="text-xs sm:text-sm">Verifying signature & issuing credential…</p>
             </div>
           )}
 
           {step === 'done' && (
             <div className="flex items-start gap-2.5 p-3 sm:p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-              <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-500 flex-shrink-0 mt-0.5" />
+              <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-500 shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <p className="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">
                   Credential issued & EVM wallet disconnected
@@ -356,7 +356,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
 
           {step === 'error' && (
             <div className="flex items-start gap-2.5 p-3 sm:p-4 rounded-lg bg-destructive/10 border border-destructive/30">
-              <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-destructive flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-destructive shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <p className="text-xs sm:text-sm font-medium text-destructive">Failed</p>
                 <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">{errorMsg}</p>

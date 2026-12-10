@@ -6,9 +6,9 @@ interface ConversationListItemProps {
   conversation: {
     id: string;
     peerAddress: string;
-    lastMessage?: string;
-    timestamp?: string;
-    unreadCount?: number;
+    lastMessage?: string | undefined;
+    timestamp?: string | undefined;
+    unreadCount?: number | undefined;
   };
   isSelected: boolean;
   onClick: () => void;
@@ -36,16 +36,16 @@ export const ConversationListItem = ({
   }, [conversation.id]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchStartY.current = e.touches[0].clientY;
+    touchStartX.current = (e.touches[0]?.clientX ?? 0);
+    touchStartY.current = (e.touches[0]?.clientY ?? 0);
     setIsDragging(true);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!isDragging) return;
 
-    const touchX = e.touches[0].clientX;
-    const touchY = e.touches[0].clientY;
+    const touchX = (e.touches[0]?.clientX ?? 0);
+    const touchY = (e.touches[0]?.clientY ?? 0);
     const deltaX = touchStartX.current - touchX;
     const deltaY = Math.abs(touchStartY.current - touchY);
 
@@ -136,7 +136,7 @@ export const ConversationListItem = ({
                 {conversation.peerAddress.slice(0, 6)}...{conversation.peerAddress.slice(-4)}
               </p>
               {conversation.unreadCount && conversation.unreadCount > 0 && (
-                <span className="flex-shrink-0 h-5 min-w-[20px] px-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-full flex items-center justify-center">
+                <span className="shrink-0 h-5 min-w-[20px] px-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-full flex items-center justify-center">
                   {conversation.unreadCount > 9 ? '9+' : conversation.unreadCount}
                 </span>
               )}
@@ -148,7 +148,7 @@ export const ConversationListItem = ({
             )}
           </div>
           {conversation.timestamp && (
-            <span className="text-xs text-muted-foreground flex-shrink-0">
+            <span className="text-xs text-muted-foreground shrink-0">
               {new Date(conversation.timestamp).toLocaleDateString()}
             </span>
           )}

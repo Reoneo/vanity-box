@@ -25,7 +25,8 @@ export const connectTonWallet = async (tonConnectUI: TonConnectUI): Promise<{ ad
     const walletConnectionSource = await tonConnectUI.connectWallet();
     
     // Get the connected wallet
-    const wallet = tonConnectUI.wallet;
+    // Set by connectWallet(); re-read so the earlier check does not narrow it away.
+    const wallet = tonConnectUI.wallet as { account: { address: string } } | null;
     
     if (!wallet) {
       throw new Error('No wallet connected');

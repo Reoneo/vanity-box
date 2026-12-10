@@ -5,38 +5,38 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 // Alchemy v3 API response types for World Chain
 interface NFTImage {
-  cachedUrl?: string | null;
-  thumbnailUrl?: string | null;
-  pngUrl?: string | null;
-  contentType?: string | null;
-  size?: number | null;
-  originalUrl?: string | null;
+  cachedUrl?: string | null | undefined;
+  thumbnailUrl?: string | null | undefined;
+  pngUrl?: string | null | undefined;
+  contentType?: string | null | undefined;
+  size?: number | null | undefined;
+  originalUrl?: string | null | undefined;
 }
 
 interface NFTContract {
   address: string;
-  name?: string | null;
-  symbol?: string | null;
-  totalSupply?: string | null;
-  tokenType?: string;
-  isSpam?: boolean;
+  name?: string | null | undefined;
+  symbol?: string | null | undefined;
+  totalSupply?: string | null | undefined;
+  tokenType?: string | undefined;
+  isSpam?: boolean | undefined;
   openSeaMetadata?: {
-    collectionName?: string | null;
-    imageUrl?: string | null;
+    collectionName?: string | null | undefined;
+    imageUrl?: string | null | undefined;
   };
 }
 
 interface NFTCollection {
-  name?: string | null;
-  slug?: string | null;
+  name?: string | null | undefined;
+  slug?: string | null | undefined;
 }
 
 interface NFTRaw {
-  tokenUri?: string | null;
+  tokenUri?: string | null | undefined;
   metadata?: {
-    image?: string;
-    name?: string;
-    description?: string;
+    image?: string | undefined;
+    name?: string | undefined;
+    description?: string | undefined;
     [key: string]: unknown;
   };
 }
@@ -44,13 +44,13 @@ interface NFTRaw {
 export interface WorldchainNFT {
   contract: NFTContract;
   tokenId: string;
-  name?: string | null;
-  description?: string | null;
+  name?: string | null | undefined;
+  description?: string | null | undefined;
   image: NFTImage;
-  raw?: NFTRaw;
-  collection?: NFTCollection | null;
-  tokenType?: string;
-  balance?: string;
+  raw?: NFTRaw | undefined;
+  collection?: NFTCollection | null | undefined;
+  tokenType?: string | undefined;
+  balance?: string | undefined;
 }
 
 export interface NFTCollectionGroup {
@@ -141,7 +141,7 @@ export const groupNFTsByCollection = (nfts: WorldchainNFT[]): NFTCollectionGroup
     return {
       contractAddress,
       name: collectionName,
-      coverImage: getNFTThumbnail(nfts[0]),
+      coverImage: nfts[0] ? getNFTThumbnail(nfts[0]) : '',
       nftCount: nfts.length,
       nfts,
     };

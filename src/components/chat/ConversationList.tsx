@@ -8,7 +8,7 @@ interface ConversationListProps {
   conversations: Conversation[];
   onSelect: (id: string) => void;
   onDelete: (id: string) => Promise<void>;
-  onNewMessage?: () => void;
+  onNewMessage?: (() => void) | undefined;
   domain: string;
 }
 
@@ -81,15 +81,15 @@ function SwipeableConversationItem({ conversation: conv, domain, onSelect, onDel
     : formatTimeAgo(new Date(conv.updated_at || conv.created_at));
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    startXRef.current = e.touches[0].clientX;
-    startYRef.current = e.touches[0].clientY;
+    startXRef.current = (e.touches[0]?.clientX ?? 0);
+    startYRef.current = (e.touches[0]?.clientY ?? 0);
     isDraggingRef.current = false;
     isVerticalRef.current = false;
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    const dx = e.touches[0].clientX - startXRef.current;
-    const dy = e.touches[0].clientY - startYRef.current;
+    const dx = (e.touches[0]?.clientX ?? 0) - startXRef.current;
+    const dy = (e.touches[0]?.clientY ?? 0) - startYRef.current;
 
     // Determine scroll direction on first significant move
     if (!isDraggingRef.current && !isVerticalRef.current) {
@@ -159,7 +159,7 @@ function SwipeableConversationItem({ conversation: conv, domain, onSelect, onDel
           onClick={() => { if (offsetX === 0) onSelect(conv.conversation_id); else setOffsetX(0); }}
           className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-muted/40 active:bg-muted/60 transition-colors text-left"
         >
-          <Avatar className="w-11 h-11 flex-shrink-0 ring-2 ring-[hsl(43,76%,52%)]/20">
+          <Avatar className="w-11 h-11 shrink-0 ring-2 ring-[hsl(43,76%,52%)]/20">
             {avatarUrl ? (
               <AvatarImage src={avatarUrl} alt={displayName} />
             ) : null}
@@ -172,7 +172,7 @@ function SwipeableConversationItem({ conversation: conv, domain, onSelect, onDel
               <p className="text-sm font-semibold text-foreground truncate">
                 {displayName}
               </p>
-              <span className="text-[10px] text-muted-foreground/60 flex-shrink-0">
+              <span className="text-[10px] text-muted-foreground/60 shrink-0">
                 {timeLabel}
               </span>
             </div>

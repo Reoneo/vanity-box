@@ -4,9 +4,9 @@ import { iotaJsonRpc, isValidIotaAddress, IOTA_NETWORK, type IotaNetwork } from 
 export interface IotaNameRecord {
   name: string;
   address: string;
-  avatar?: string;
-  contentHash?: string;
-  targetAddress?: string;
+  avatar?: string | undefined;
+  contentHash?: string | undefined;
+  targetAddress?: string | undefined;
 }
 
 /**

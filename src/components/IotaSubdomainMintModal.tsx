@@ -17,7 +17,7 @@ import { Transaction } from '@iota/iota-sdk/transactions';
 import { useIotaAccountSafe, useSignAndExecuteTransactionSafe, isIotaAvailable } from '@/hooks/use-iota-wallet-safe';
 import { useCryptoPrices } from '@/contexts/CryptoPriceContext';
 import { getSubdomainPricing } from '@/hooks/useIotaSubdomainAvailability';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { toast } from 'sonner';
 import { callEdge } from '@/lib/supaInvoke';
 import { cn } from '@/lib/utils';
@@ -101,8 +101,8 @@ export function IotaSubdomainMintModal({ open, onOpenChange, label }: IotaSubdom
       // Step 1: Initiate payment on backend to get a reference
       const initResult = await callEdge<{
         success: boolean;
-        reference?: string;
-        error?: string;
+        reference?: string | undefined;
+        error?: string | undefined;
       }>('initiate-iota-payment', {
         subdomain: label,
         walletAddress: currentAccount.address,
@@ -123,6 +123,7 @@ export function IotaSubdomainMintModal({ open, onOpenChange, label }: IotaSubdom
       const amountInNanos = Math.ceil(parseFloat(tokenAmount) * Math.pow(10, IOTA_DECIMALS));
       const tx = new Transaction();
       const [coin] = tx.splitCoins(tx.gas, [amountInNanos]);
+      if (!coin) throw new Error('Could not prepare the payment');
       tx.transferObjects([coin], PAYMENT_RECEIVER_ADDRESS);
 
       console.log(`[IOTA Mint] Requesting wallet signature for ${tokenAmount} IOTA (${amountInNanos} nanos)`);
@@ -131,7 +132,7 @@ export function IotaSubdomainMintModal({ open, onOpenChange, label }: IotaSubdom
       signAndExecuteTransaction(
         { transaction: tx },
         {
-          onSuccess: async (result) => {
+          onSuccess: async (result: any) => {
             const digest = result.digest;
             console.log(`[IOTA Mint] Transaction signed & submitted: ${digest}`);
             setVerifiedTxHash(digest);
@@ -142,8 +143,8 @@ export function IotaSubdomainMintModal({ open, onOpenChange, label }: IotaSubdom
             try {
               const verifyResult = await callEdge<{
                 success: boolean;
-                verified?: boolean;
-                error?: string;
+                verified?: boolean | undefined;
+                error?: string | undefined;
               }>('verify-iota-payment', {
                 reference,
                 walletAddress: currentAccount.address,
@@ -162,7 +163,7 @@ export function IotaSubdomainMintModal({ open, onOpenChange, label }: IotaSubdom
               setStep('error');
             }
           },
-          onError: (err) => {
+          onError: (err: any) => {
             console.error('[IOTA Mint] Wallet signing failed:', err);
             setError(err?.message || 'Transaction was rejected or failed');
             setStep('error');
@@ -187,9 +188,9 @@ export function IotaSubdomainMintModal({ open, onOpenChange, label }: IotaSubdom
     try {
       const result = await callEdge<{
         success: boolean;
-        vanityBoxUrl?: string;
-        profileUrl?: string;
-        error?: string;
+        vanityBoxUrl?: string | undefined;
+        profileUrl?: string | undefined;
+        error?: string | undefined;
       }>('mint-iota-subdomain', {
         reference: reference,
         walletAddress: currentAccount.address,

@@ -1,73 +1,33 @@
-import { defineConfig, type Plugin } from "vite";
-import react from "@vitejs/plugin-react-swc";
+// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
+// or the app will break with duplicate plugins:
+//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
+//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
+//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
+// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
+// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
+// hosting already compresses at the edge.
+// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import path from "path";
-import fs from "fs";
-import { componentTagger } from "lovable-tagger";
-import viteCompression from "vite-plugin-compression";
-import { nodePolyfills } from "vite-plugin-node-polyfills";
+import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-const ATPROTO_DID = "did:plc:bqycbmr2vb3cx5r7i5nr46fl";
-
-// Serve /.well-known/atproto-did in dev and emit it into the build output.
-// Vite's `public/` folder ignores dotfile directories, so we handle it here.
-function atprotoDidPlugin(): Plugin {
-  return {
-    name: "atproto-did",
-    configureServer(server) {
-      server.middlewares.use("/.well-known/atproto-did", (_req, res) => {
-        res.setHeader("content-type", "text/plain; charset=utf-8");
-        res.end(ATPROTO_DID + "\n");
-      });
-    },
-    closeBundle() {
-      const outDir = path.resolve(__dirname, "dist/.well-known");
-      fs.mkdirSync(outDir, { recursive: true });
-      fs.writeFileSync(path.join(outDir, "atproto-did"), ATPROTO_DID + "\n");
-    },
-  };
-}
-
-
-// https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
-  server: {
-    host: "::",
-    port: 8080,
+export default defineConfig({
+  tanstackStart: {
+    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+    // nitro/vite builds from this
+    server: { entry: "server" },
   },
-  plugins: [
-    react(),
-    atprotoDidPlugin(),
-
-    mode === "development" && componentTagger(),
-    nodePolyfills({
-      include: ['buffer'],
-      globals: {
-        Buffer: true,
+  vite: {
+    resolve: {
+      alias: {
+        // ---- Build shims ----
+        graz: path.resolve(__dirname, "./src/shims/graz.ts"),
+        aptos: path.resolve(__dirname, "./src/shims/aptos.ts"),
+        "@mizuwallet-sdk/core": path.resolve(__dirname, "./src/shims/mizuwallet-core.ts"),
+        "@telegram-apps/bridge": path.resolve(__dirname, "./src/shims/telegram-apps-bridge.ts"),
       },
-    }),
-    viteCompression({
-      algorithm: 'gzip',
-      ext: '.gz',
-    }),
-    viteCompression({
-      algorithm: 'brotliCompress',
-      ext: '.br',
-    }),
-  ].filter(Boolean),
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-
-      // ---- Build shims ----
-      "graz": path.resolve(__dirname, "./src/shims/graz.ts"),
-      "aptos": path.resolve(__dirname, "./src/shims/aptos.ts"),
-      "@mizuwallet-sdk/core": path.resolve(__dirname, "./src/shims/mizuwallet-core.ts"),
-      "@telegram-apps/bridge": path.resolve(__dirname, "./src/shims/telegram-apps-bridge.ts"),
+      // Prevent duplicate instances from @iota/dapp-kit and @tanstack/react-query
+      dedupe: ["@tanstack/react-query"],
     },
-    // Prevent duplicate React instances from @iota/dapp-kit and @tanstack/react-query
-    dedupe: ["react", "react-dom", "react/jsx-runtime", "@tanstack/react-query"],
+    optimizeDeps: { include: ["@tanstack/react-query", "@iota/dapp-kit"] },
   },
-  optimizeDeps: {
-    include: ["@tanstack/react-query", "@iota/dapp-kit"],
-  },
-}));
+});

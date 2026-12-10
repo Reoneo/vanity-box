@@ -43,14 +43,14 @@ function parseDerSignature(der: Uint8Array): { r: Uint8Array; s: Uint8Array } {
   // R
   if (der[offset] !== 0x02) throw new Error('Expected INTEGER tag for R');
   offset++;
-  const rLen = der[offset++];
+  const rLen = der[offset++] ?? 0;
   let rBytes = der.slice(offset, offset + rLen);
   offset += rLen;
 
   // S
   if (der[offset] !== 0x02) throw new Error('Expected INTEGER tag for S');
   offset++;
-  const sLen = der[offset++];
+  const sLen = der[offset++] ?? 0;
   let sBytes = der.slice(offset, offset + sLen);
 
   // Strip leading zeros and pad to 32 bytes

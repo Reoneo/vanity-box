@@ -14,12 +14,12 @@ interface StepCardProps {
   description: string;
   status: StepStatus;
   stepNumber: number;
-  isLoading?: boolean;
-  actionLabel?: string;
-  onAction?: () => void;
-  disabled?: boolean;
-  children?: React.ReactNode;
-  errorMessage?: string;
+  isLoading?: boolean | undefined;
+  actionLabel?: string | undefined;
+  onAction?: (() => void) | undefined;
+  disabled?: boolean | undefined;
+  children?: React.ReactNode | undefined;
+  errorMessage?: string | undefined;
 }
 
 export function StepCard({
@@ -88,7 +88,7 @@ export function StepCard({
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className={cn(
-              'flex items-center justify-center w-8 h-8 rounded-full border-2 flex-shrink-0 font-bold text-sm',
+              'flex items-center justify-center w-8 h-8 rounded-full border-2 shrink-0 font-bold text-sm',
               getStatusColor()
             )}>
               {status === 'completed' ? (
@@ -112,7 +112,7 @@ export function StepCard({
           
           {errorMessage && (
             <div className="flex items-start gap-2 p-3 mb-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
-              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
           )}

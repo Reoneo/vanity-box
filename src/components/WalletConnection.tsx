@@ -26,12 +26,12 @@ import { isValidIotaAddress } from '@/hooks/usePasskeyWallet';
 import { useIotaWallet } from '@/contexts/IotaWalletContext';
 
 interface User {
-  walletAddress?: string;
-  username?: string;
+  walletAddress?: string | undefined;
+  username?: string | undefined;
 }
 
 interface WalletConnectionProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 export const WalletConnection: React.FC<WalletConnectionProps> = ({ className }) => {
@@ -384,10 +384,12 @@ export const WalletConnection: React.FC<WalletConnectionProps> = ({ className })
 
         await tonConnectUI.connectWallet();
         
-        if (tonConnectUI.wallet) {
+        // The wallet is set by connectWallet(); re-read it so the earlier check does not narrow it away.
+        const connectedTon = tonConnectUI.wallet as { account: { address: string } } | null;
+        if (connectedTon) {
           const userData = {
-            walletAddress: tonConnectUI.wallet.account.address,
-            username: formatAddress(tonConnectUI.wallet.account.address)
+            walletAddress: connectedTon.account.address,
+            username: formatAddress(connectedTon.account.address)
           };
           setUser(userData);
           setWalletType('worldchain');
@@ -583,7 +585,7 @@ export const WalletConnection: React.FC<WalletConnectionProps> = ({ className })
         document.body.style.overflow = 'hidden';
         const backdrop = document.createElement('div');
         backdrop.id = 'wallet-dropdown-backdrop';
-        backdrop.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999]';
+        backdrop.className = 'fixed inset-0 bg-black/50 backdrop-blur-xs z-[9999]';
         document.body.appendChild(backdrop);
       } else {
         document.body.style.overflow = '';
@@ -597,7 +599,7 @@ export const WalletConnection: React.FC<WalletConnectionProps> = ({ className })
           size="sm"
           aria-label={`Connected wallet ${displayUsername}`}
           className={cn(
-            "h-7 max-w-[10.5rem] gap-1.5 rounded-full border border-black/20 bg-black px-2.5 text-[11px] leading-none font-semibold text-white shadow-sm hover:bg-black/85 hover:text-white transition-all duration-300",
+            "h-7 max-w-[10.5rem] gap-1.5 rounded-full border border-black/20 bg-black px-2.5 text-[11px] leading-none font-semibold text-white shadow-xs hover:bg-black/85 hover:text-white transition-all duration-300",
             className
           )}
         >

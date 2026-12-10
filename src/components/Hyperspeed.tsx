@@ -6,40 +6,40 @@ import { hyperspeedMotionDelta } from '@/lib/hyperspeedMotion';
 export type HyperspeedCurve = 'straight' | 'gentle' | 'winding' | 'hills' | 'racing' | 'deep';
 
 export type HyperspeedProps = {
-  curve?: HyperspeedCurve;
-  curvature?: number;
-  speed?: number;
-  boost?: number;
-  fov?: number;
-  boostFov?: number;
-  lanes?: number;
-  roadWidth?: number;
-  medianWidth?: number;
-  density?: number;
-  trailLength?: number;
-  lightSize?: number;
-  poles?: number;
-  poleHeight?: number;
-  dust?: number;
-  glow?: number;
-  reflections?: number;
-  steer?: number;
-  tailColors?: string[];
-  headColors?: string[];
-  poleColors?: string[];
-  roadColor?: string;
-  roadOpacity?: number;
-  lineColor?: string;
-  background?: string;
-  theme?: 'dark' | 'light';
-  interactive?: boolean;
-  boosting?: boolean;
-  paused?: boolean;
-  dustColor?: string;
-  onBoostStart?: () => void;
-  onBoostEnd?: () => void;
-  className?: string;
-  style?: React.CSSProperties;
+  curve?: HyperspeedCurve | undefined;
+  curvature?: number | undefined;
+  speed?: number | undefined;
+  boost?: number | undefined;
+  fov?: number | undefined;
+  boostFov?: number | undefined;
+  lanes?: number | undefined;
+  roadWidth?: number | undefined;
+  medianWidth?: number | undefined;
+  density?: number | undefined;
+  trailLength?: number | undefined;
+  lightSize?: number | undefined;
+  poles?: number | undefined;
+  poleHeight?: number | undefined;
+  dust?: number | undefined;
+  glow?: number | undefined;
+  reflections?: number | undefined;
+  steer?: number | undefined;
+  tailColors?: string[] | undefined;
+  headColors?: string[] | undefined;
+  poleColors?: string[] | undefined;
+  roadColor?: string | undefined;
+  roadOpacity?: number | undefined;
+  lineColor?: string | undefined;
+  background?: string | undefined;
+  theme?: 'dark' | 'light' | undefined;
+  interactive?: boolean | undefined;
+  boosting?: boolean | undefined;
+  paused?: boolean | undefined;
+  dustColor?: string | undefined;
+  onBoostStart?: (() => void) | undefined;
+  onBoostEnd?: (() => void) | undefined;
+  className?: string | undefined;
+  style?: React.CSSProperties | undefined;
 };
 
 type Vec3 = [number, number, number];
@@ -462,12 +462,12 @@ const toRgb = (color: string): Vec3 => {
     return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
   }
   const parts = value.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0];
-  return [parts[0] / 255, parts[1] / 255, parts[2] / 255];
+  return [(parts[0] ?? 0) / 255, (parts[1] ?? 0) / 255, (parts[2] ?? 0) / 255];
 };
 
 const fillPalette = (uniform: Swatches, count: { value: number }, colors: string[]) => {
   const list = colors.length ? colors : ['#ffffff'];
-  for (let i = 0; i < MAX_COLORS; i++) uniform.value[i].fromArray(toRgb(list[i % list.length]));
+  for (let i = 0; i < MAX_COLORS; i++) uniform.value[i]!.fromArray(toRgb(list[i % list.length]!));
   count.value = Math.min(list.length, MAX_COLORS);
 };
 
@@ -509,7 +509,7 @@ const curveShapes = (p: number, t: number): Vec3[] => {
 
 const lookShapes = (t: number, curvature: number): Vec3[] => {
   const p = 0.025;
-  const [gentle, , hills, racing] = curveShapes(p, t);
+  const [gentle, , hills, racing] = curveShapes(p, t) as [Vec3, Vec3, Vec3, Vec3, Vec3];
   return [
     [gentle[0] * curvature * 2, gentle[1] * curvature * 0.4, -3],
     [(windX(p, t) - windX(p + 0.007, t)) * curvature * -2, (windY(p, t) - windY(p + 0.007, t)) * curvature * -5, -10],
@@ -877,8 +877,8 @@ const Hyperspeed = ({
       target: THREE.WebGLRenderTarget | null
     ) => {
       quad.material = passMaterial;
-      passMaterial.uniforms.uTexture.value = source.texture;
-      passMaterial.uniforms.uTexel.value.set(1 / source.width, 1 / source.height);
+      passMaterial.uniforms["uTexture"]!.value = source.texture;
+      passMaterial.uniforms["uTexel"]!.value.set(1 / source.width, 1 / source.height);
       renderer.setRenderTarget(target);
       renderer.render(quadScene, quadCamera);
     };
@@ -942,7 +942,7 @@ const Hyperspeed = ({
         bloomMaterial.blendDst = s.light ? THREE.OneMinusSrcAlphaFactor : THREE.OneFactor;
         bloomMaterial.blendSrcAlpha = s.light ? THREE.OneFactor : THREE.ZeroFactor;
         bloomMaterial.blendDstAlpha = s.light ? THREE.OneMinusSrcAlphaFactor : THREE.OneFactor;
-        bloomMaterial.uniforms.uLight.value = s.light ? 1 : 0;
+        bloomMaterial.uniforms["uLight"]!.value = s.light ? 1 : 0;
       }
     };
 
@@ -992,8 +992,8 @@ const Hyperspeed = ({
       const target = CURVES.indexOf(s.curve) - 1;
       const blend = 1 - Math.exp(-dt / 0.6);
       state.weights = state.weights.map((weight, index) => weight + ((index === target ? 1 : 0) - weight) * blend);
-      shared.uCurveA.value.set(state.weights[0], state.weights[1], state.weights[2], state.weights[3]);
-      shared.uCurveB.value = state.weights[4];
+      shared.uCurveA.value.set(state.weights[0] ?? 0, state.weights[1] ?? 0, state.weights[2] ?? 0, state.weights[3] ?? 0);
+      shared.uCurveB.value = state.weights[4] ?? 0;
 
       const halfRoad = s.roadWidth / 2 + s.medianWidth / 2;
       const surface = 0.45 + 0.55 * s.roadOpacity;
@@ -1004,18 +1004,18 @@ const Hyperspeed = ({
         group.uniforms.uLanes.value = s.lanes;
         group.uniforms.uTrail.value = s.trailLength;
         group.uniforms.uSize.value = s.lightSize;
-        group.core.uniforms.uIntensity.value = s.light ? 0.95 : 1 + 0.35 * state.boost;
-        group.core.uniforms.uCore.value = s.light || s.paused ? 0 : 0.75;
-        group.reflection.uniforms.uIntensity.value = s.reflections * (s.light ? 0.22 : 0.42) * surface;
+        group.core.uniforms["uIntensity"]!.value = s.light ? 0.95 : 1 + 0.35 * state.boost;
+        group.core.uniforms["uCore"]!.value = s.light || s.paused ? 0 : 0.75;
+        group.reflection.uniforms["uIntensity"]!.value = s.reflections * (s.light ? 0.22 : 0.42) * surface;
       });
 
       poleGeometry.instanceCount = s.poles * 2;
       poleUniforms.uCount.value = Math.max(1, s.poles);
       poleUniforms.uEdge.value = s.roadWidth + s.medianWidth / 2 + 0.8;
       poleUniforms.uHeight.value = s.poleHeight;
-      polesLayers.core.uniforms.uIntensity.value = s.light ? 0.9 : 1;
-      polesLayers.core.uniforms.uCore.value = s.light || s.paused ? 0 : 0.6;
-      polesLayers.reflection.uniforms.uIntensity.value = s.reflections * (s.light ? 0.2 : 0.38) * surface;
+      polesLayers.core.uniforms["uIntensity"]!.value = s.light ? 0.9 : 1;
+      polesLayers.core.uniforms["uCore"]!.value = s.light || s.paused ? 0 : 0.6;
+      polesLayers.reflection.uniforms["uIntensity"]!.value = s.reflections * (s.light ? 0.2 : 0.38) * surface;
 
       dustGeometry.setDrawRange(0, s.dust * 2);
       dustUniforms.uIntensity.value = (s.light ? 0.35 : 0.45) * (1 + state.boost);
@@ -1044,9 +1044,9 @@ const Hyperspeed = ({
       const straight = 1 - state.weights.reduce((sum, weight) => sum + weight, 0);
       lookTarget.set(0, 0, -10 * straight);
       looks.forEach((look, index) => {
-        lookTarget.x += look[0] * state.weights[index];
-        lookTarget.y += look[1] * state.weights[index];
-        lookTarget.z += look[2] * state.weights[index];
+        lookTarget.x += look[0] * (state.weights[index] ?? 0);
+        lookTarget.y += look[1] * (state.weights[index] ?? 0);
+        lookTarget.z += look[2] * (state.weights[index] ?? 0);
       });
       lookTarget.x += state.steerX * 2.5;
       lookTarget.add(camera.position);
@@ -1060,21 +1060,21 @@ const Hyperspeed = ({
 
       if (s.glow > 0) {
         const pixel = shared.uPixel.value;
-        shared.uPixel.value = pixel * (renderer.domElement.height / levels[0].height);
+        shared.uPixel.value = pixel * (renderer.domElement.height / levels[0]!.height);
         camera.layers.set(1);
         roadMaterial.colorWrite = false;
-        renderer.setRenderTarget(levels[0]);
+        renderer.setRenderTarget(levels[0]!);
         renderer.setClearColor(0x000000, 0);
         renderer.clear();
         renderer.render(scene, camera);
         roadMaterial.colorWrite = true;
         camera.layers.set(0);
         shared.uPixel.value = pixel;
-        for (let i = 1; i < levels.length; i++) pass(downMaterial, levels[i - 1], levels[i]);
-        for (let i = levels.length - 1; i > 1; i--) pass(upMaterial, levels[i], levels[i - 1]);
-        bloomMaterial.uniforms.uStrength.value = s.glow * (s.light ? 0.5 : 1.4);
-        bloomMaterial.uniforms.uCeiling.value = s.glow * (s.light ? 0.3 : 0.5);
-        pass(bloomMaterial, levels[1], null);
+        for (let i = 1; i < levels.length; i++) pass(downMaterial, levels[i - 1]!, levels[i]!);
+        for (let i = levels.length - 1; i > 1; i--) pass(upMaterial, levels[i]!, levels[i - 1]!);
+        bloomMaterial.uniforms["uStrength"]!.value = s.glow * (s.light ? 0.5 : 1.4);
+        bloomMaterial.uniforms["uCeiling"]!.value = s.glow * (s.light ? 0.3 : 0.5);
+        pass(bloomMaterial, levels[1]!, null);
       }
 
       if (state.visible) raf = requestAnimationFrame(frame);

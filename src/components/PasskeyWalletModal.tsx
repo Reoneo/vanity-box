@@ -41,10 +41,10 @@ const PASSKEY_IOTA_SESSION_KEY = 'vanity_passkey_iota_address';
 /* ─────────── Wallet Standard types ─────────── */
 interface WalletStandardWallet {
   name: string;
-  icon?: string;
+  icon?: string | undefined;
   accounts: Array<{ address: string }>;
   features: Record<string, unknown>;
-  connect?: () => Promise<void>;
+  connect?: (() => Promise<void>) | undefined;
 }
 
 interface WalletStandardAPI {
@@ -58,10 +58,10 @@ declare global {
       connect: () => Promise<boolean>;
       disconnect: () => Promise<void>;
       request: (params: { method: string; params?: any }) => Promise<any>;
-      getAccounts?: () => Promise<string[]>;
+      getAccounts?: (() => Promise<string[]>) | undefined;
     };
-    nightly?: { iota?: Window['iota'] };
-    __iotaWalletStandard?: WalletStandardAPI;
+    nightly?: { iota?: Window['iota'] } | undefined;
+    __iotaWalletStandard?: WalletStandardAPI | undefined;
   }
 }
 
@@ -256,7 +256,7 @@ function useIotaWalletDetection(modalOpen: boolean): WalletDetectionState {
 interface PasskeyWalletModalProps {
   open: boolean;
   onClose: () => void;
-  walletAddress?: string;
+  walletAddress?: string | undefined;
   onSignPersonalMessage?: (message: Uint8Array) => Promise<{ signature: string }>;
 }
 
@@ -325,6 +325,7 @@ export function PasskeyWalletModal({
       const timer = setTimeout(() => onClose(), 600);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [createdWalletAddress, currentStep, onClose]);
 
   /* ── Create Wallet Handler ── */
@@ -470,13 +471,13 @@ export function PasskeyWalletModal({
           {/* Error banner */}
           {tabError && (
             <div className="flex items-start gap-2.5 p-3 rounded-xl bg-destructive/8 border border-destructive/20">
-              <AlertTriangle className="w-4 h-4 text-destructive mt-0.5 flex-shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-destructive leading-relaxed">{tabError}</p>
               </div>
               <button
                 onClick={() => { setTabError(null); resetHookError(); }}
-                className="text-destructive/60 hover:text-destructive text-xs font-medium flex-shrink-0"
+                className="text-destructive/60 hover:text-destructive text-xs font-medium shrink-0"
               >
                 ✕
               </button>
@@ -650,15 +651,15 @@ function ActionCard({
   icon: React.ReactNode;
   title: string;
   subtitle: string;
-  disabled?: boolean;
-  children?: React.ReactNode;
+  disabled?: boolean | undefined;
+  children?: React.ReactNode | undefined;
 }) {
   return (
     <div
       className={cn(
         'rounded-xl border transition-all duration-200',
         active
-          ? 'border-primary/30 bg-primary/5 shadow-sm'
+          ? 'border-primary/30 bg-primary/5 shadow-xs'
           : 'border-border/40 bg-muted/10 hover:border-border/60 hover:bg-muted/20 cursor-pointer',
         disabled && !active && 'opacity-50 pointer-events-none'
       )}
@@ -672,7 +673,7 @@ function ActionCard({
         )}
       >
         <div className={cn(
-          'w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors',
+          'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors',
           active ? 'bg-primary/15 text-primary' : 'bg-muted/40 text-muted-foreground'
         )}>
           {icon}
@@ -683,7 +684,7 @@ function ActionCard({
           </p>
           <p className="text-[11px] text-muted-foreground truncate">{subtitle}</p>
         </div>
-        {!active && <ChevronRight className="w-4 h-4 text-muted-foreground/50 flex-shrink-0" />}
+        {!active && <ChevronRight className="w-4 h-4 text-muted-foreground/50 shrink-0" />}
       </button>
       {children && <div className="px-3.5 pb-3.5">{children}</div>}
     </div>
@@ -707,7 +708,7 @@ function BindingCard({
 
   return (
     <div className="flex items-center gap-2.5 p-2.5 rounded-lg border border-border/30 bg-muted/5">
-      <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+      <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
         <KeyRound className="w-3.5 h-3.5 text-primary" />
       </div>
       <div className="flex-1 min-w-0">
@@ -778,7 +779,7 @@ function MobileWalletFallback() {
   return (
     <div className="rounded-xl border border-primary/30 bg-primary/5 p-3.5 space-y-3">
       <div className="flex items-start gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center flex-shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
           <Smartphone className="w-4.5 h-4.5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">

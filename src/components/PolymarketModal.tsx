@@ -13,10 +13,10 @@ import vanityBoxAvatar from '@/assets/vanity-box-default-avatar.png';
 interface PolymarketModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  wallet?: string;
-  ens?: string;
-  displayIdentity?: string;
-  displayAvatar?: string | null;
+  wallet?: string | undefined;
+  ens?: string | undefined;
+  displayIdentity?: string | undefined;
+  displayAvatar?: string | null | undefined;
 }
 
 export const PolymarketModal = ({
@@ -278,7 +278,7 @@ export const PolymarketModal = ({
                           <img 
                             src={position.icon} 
                             alt="" 
-                            className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+                            className="w-12 h-12 rounded-lg object-cover shrink-0"
                           />
                         )}
                         <div className="flex-1 min-w-0">
@@ -317,7 +317,7 @@ export const PolymarketModal = ({
                           <img 
                             src={position.icon} 
                             alt="" 
-                            className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+                            className="w-12 h-12 rounded-lg object-cover shrink-0"
                           />
                         )}
                         <div className="flex-1 min-w-0">

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useParams } from "@/lib/router-compat";
 import { Header } from "@/components/Header";
 import { SearchInterface } from "@/components/SearchInterface";
 import { PersonalizedHeader } from "@/components/PersonalizedHeader";
@@ -56,7 +56,7 @@ const Index = () => {
           <div className="absolute inset-0" id="page-blur-target"></div>
         </div>
 
-        <div className="pointer-events-auto flex-shrink-0">
+        <div className="pointer-events-auto shrink-0">
           <Header accentColor={accentColor} accentLight={accentLight} />
         </div>
 

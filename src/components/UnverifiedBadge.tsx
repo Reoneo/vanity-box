@@ -12,10 +12,10 @@ import { cn } from '@/lib/utils';
 
 interface UnverifiedBadgeProps {
   /** Optional address shown in the popover for context. */
-  address?: string;
+  address?: string | undefined;
   /** Show only the icon (compact mode for tile overlays). */
-  compact?: boolean;
-  className?: string;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /**

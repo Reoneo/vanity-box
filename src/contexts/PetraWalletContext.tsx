@@ -8,14 +8,14 @@ import { Network } from '@aptos-labs/ts-sdk';
 // Re-export the adapter's useWallet as our context value
 export interface AptosAdapterWallet {
   name: string;
-  icon?: string;
-  url?: string;
+  icon?: string | undefined;
+  url?: string | undefined;
   isInstalled: boolean;
 }
 
 interface PetraWalletContextType {
   account: { address: string; publicKey: string } | null;
-  network: { name: string; chainId?: string; url?: string } | null;
+  network: { name: string; chainId?: string; url?: string | undefined } | null;
   isConnected: boolean;
   isInstalled: boolean;
   /** All Aptos wallets known to the adapter (installed + discoverable). */
@@ -25,9 +25,9 @@ interface PetraWalletContextType {
   signAndSubmitTransaction: (transaction: any) => Promise<any>;
   signTransaction: (transaction: any) => Promise<any>;
   signMessage: (payload: {
-    address?: boolean;
-    application?: boolean;
-    chainId?: boolean;
+    address?: boolean | undefined;
+    application?: boolean | undefined;
+    chainId?: boolean | undefined;
     message: string;
     nonce: string;
   }) => Promise<any>;
@@ -46,10 +46,10 @@ function PetraWalletBridge({ children }: { children: React.ReactNode }) {
       ? { name: wallet.network.name ?? 'unknown', chainId: String(wallet.network.chainId ?? ''), url: wallet.network.url }
       : null,
     isConnected: wallet.connected,
-    isInstalled: wallet.wallets.some(
+    isInstalled: (wallet.wallets ?? []).some(
       (w) => 'readyState' in w ? (w as any).readyState === 'Installed' : true
     ),
-    wallets: wallet.wallets.map((w: any) => ({
+    wallets: (wallet.wallets ?? []).map((w: any) => ({
       name: w.name,
       icon: w.icon,
       url: w.url,

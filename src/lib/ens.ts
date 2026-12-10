@@ -241,7 +241,7 @@ interface StoredCommitment {
   duration: number; // in years
   commitment: string;
   timestamp: number;
-  txHash?: string;
+  txHash?: string | undefined;
 }
 
 /**
@@ -313,7 +313,7 @@ export function cleanupExpiredCommitments(): void {
     
     let hasChanges = false;
     for (const key of Object.keys(existing)) {
-      if (now - existing[key].timestamp > maxAge) {
+      if (now - (existing[key]?.timestamp ?? 0) > maxAge) {
         delete existing[key];
         hasChanges = true;
       }
@@ -339,9 +339,9 @@ export interface RegistrationState {
   duration: number; // years
   price: bigint;
   secret: `0x${string}`;
-  commitment?: `0x${string}`;
-  commitTxHash?: string;
-  registerTxHash?: string;
-  waitEndTime?: number; // timestamp when wait period ends
-  error?: string;
+  commitment?: `0x${string}` | undefined;
+  commitTxHash?: string | undefined;
+  registerTxHash?: string | undefined;
+  waitEndTime?: number | undefined; // timestamp when wait period ends
+  error?: string | undefined;
 }

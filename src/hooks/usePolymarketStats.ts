@@ -10,12 +10,12 @@ export interface PolymarketPosition {
   shares: number;
   value: number;
   avgPrice: number;
-  icon?: string;
+  icon?: string | undefined;
   status: 'Open' | 'Closed';
   profit: number;
   percentPnl: number;
-  conditionId?: string;
-  createdAt?: string;
+  conditionId?: string | undefined;
+  createdAt?: string | undefined;
 }
 
 export interface ClosedPosition {
@@ -25,9 +25,9 @@ export interface ClosedPosition {
   percentPnl: number;
   size: number;
   avgPrice: number;
-  icon?: string;
-  settledAt?: string;
-  conditionId?: string;
+  icon?: string | undefined;
+  settledAt?: string | undefined;
+  conditionId?: string | undefined;
 }
 
 export interface PolymarketStats {
@@ -39,9 +39,9 @@ export interface PolymarketStats {
 }
 
 export interface PolymarketProfile {
-  avatar?: string;
-  displayName?: string;
-  joinedDate?: string;
+  avatar?: string | undefined;
+  displayName?: string | undefined;
+  joinedDate?: string | undefined;
 }
 
 export interface PolymarketData {
@@ -52,14 +52,14 @@ export interface PolymarketData {
   closedPositions: ClosedPosition[];
   stats: PolymarketStats;
   topPositions: ClosedPosition[];
-  profile?: PolymarketProfile;
+  profile?: PolymarketProfile | undefined;
   // Backwards compatibility
-  totalValue?: number;
-  winRate?: number | null;
-  openPositions?: PolymarketPosition[];
-  totalTrades?: number;
-  profit?: number;
-  noData?: boolean;
+  totalValue?: number | undefined;
+  winRate?: number | null | undefined;
+  openPositions?: PolymarketPosition[] | undefined;
+  totalTrades?: number | undefined;
+  profit?: number | undefined;
+  noData?: boolean | undefined;
 }
 
 interface UsePolymarketStatsResult {

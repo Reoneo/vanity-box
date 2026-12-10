@@ -1,5 +1,5 @@
+import { getSuiNfts, getSuiTokens, getSuiTransactions } from "@/lib/sui.functions";
 import { useEffect, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 
 export interface SuiNft {
   identifier: string;
@@ -47,14 +47,14 @@ export function useSuiAssets(address?: string | null) {
     (async () => {
       try {
         const [n, t, x] = await Promise.all([
-          supabase.functions.invoke('get-sui-nfts', { body: { address } }),
-          supabase.functions.invoke('get-sui-tokens', { body: { address } }),
-          supabase.functions.invoke('get-sui-transactions', { body: { address, limit: 25 } }),
+          getSuiNfts({ data: { address } }),
+          getSuiTokens({ data: { address } }),
+          getSuiTransactions({ data: { address, limit: 25 } }),
         ]);
         if (cancelled) return;
-        setNfts((n.data as any)?.nfts || []);
-        setTokens((t.data as any)?.tokens || []);
-        setTransactions((x.data as any)?.transactions || []);
+        setNfts((n as any)?.nfts || []);
+        setTokens((t as any)?.tokens || []);
+        setTransactions((x as any)?.transactions || []);
       } catch (e) {
         console.error('useSuiAssets failed', e);
       } finally {

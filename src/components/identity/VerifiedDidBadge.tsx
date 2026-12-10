@@ -8,9 +8,9 @@ import { cn } from '@/lib/utils';
 
 interface VerifiedDidBadgeProps {
   isVerified: boolean;
-  verifiedName?: string;
-  className?: string;
-  showTooltip?: boolean;
+  verifiedName?: string | undefined;
+  className?: string | undefined;
+  showTooltip?: boolean | undefined;
 }
 
 export function VerifiedDidBadge({ 

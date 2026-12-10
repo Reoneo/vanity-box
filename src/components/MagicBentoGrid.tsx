@@ -15,15 +15,15 @@ interface BentoCardData {
 
 interface ParticleCardProps {
   children: ReactNode;
-  className?: string;
-  disableAnimations?: boolean;
-  style?: React.CSSProperties;
-  particleCount?: number;
-  glowColor?: string;
-  enableTilt?: boolean;
-  clickEffect?: boolean;
-  enableMagnetism?: boolean;
-  onClick?: () => void;
+  className?: string | undefined;
+  disableAnimations?: boolean | undefined;
+  style?: React.CSSProperties | undefined;
+  particleCount?: number | undefined;
+  glowColor?: string | undefined;
+  enableTilt?: boolean | undefined;
+  clickEffect?: boolean | undefined;
+  enableMagnetism?: boolean | undefined;
+  onClick?: (() => void) | undefined;
 }
 
 const createParticleElement = (x: number, y: number, color = DEFAULT_GLOW_COLOR) => {
@@ -297,11 +297,11 @@ const ParticleCard = ({
 };
 
 interface GlobalSpotlightProps {
-  gridRef: React.RefObject<HTMLDivElement>;
-  disableAnimations?: boolean;
-  enabled?: boolean;
-  spotlightRadius?: number;
-  glowColor?: string;
+  gridRef: React.RefObject<HTMLDivElement | null>;
+  disableAnimations?: boolean | undefined;
+  enabled?: boolean | undefined;
+  spotlightRadius?: number | undefined;
+  glowColor?: string | undefined;
 }
 
 const GlobalSpotlight = ({
@@ -452,15 +452,15 @@ const useMobileDetection = () => {
 
 interface MagicBentoGridProps {
   cards: BentoCardData[];
-  enableStars?: boolean;
-  enableSpotlight?: boolean;
-  enableBorderGlow?: boolean;
-  enableTilt?: boolean;
-  enableMagnetism?: boolean;
-  clickEffect?: boolean;
-  spotlightRadius?: number;
-  particleCount?: number;
-  glowColor?: string;
+  enableStars?: boolean | undefined;
+  enableSpotlight?: boolean | undefined;
+  enableBorderGlow?: boolean | undefined;
+  enableTilt?: boolean | undefined;
+  enableMagnetism?: boolean | undefined;
+  clickEffect?: boolean | undefined;
+  spotlightRadius?: number | undefined;
+  particleCount?: number | undefined;
+  glowColor?: string | undefined;
 }
 
 export const MagicBentoGrid = ({

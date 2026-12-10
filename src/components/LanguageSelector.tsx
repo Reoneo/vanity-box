@@ -38,7 +38,7 @@ export const LanguageSelector: React.FC = () => {
       {/* Blur overlay */}
       {open && (
         <div 
-          className="fixed inset-0 bg-black/30 backdrop-blur-sm z-[9998]"
+          className="fixed inset-0 bg-black/30 backdrop-blur-xs z-[9998]"
           onClick={() => setOpen(false)}
         />
       )}
@@ -58,7 +58,7 @@ export const LanguageSelector: React.FC = () => {
         </button>
       </PopoverTrigger>
       <PopoverContent 
-        className="w-72 p-4 bg-white dark:bg-gray-900 backdrop-blur-sm border border-[#D4AF37]/20 shadow-xl z-[10000]"
+        className="w-72 p-4 bg-white dark:bg-gray-900 backdrop-blur-xs border border-[#D4AF37]/20 shadow-xl z-[10000]"
         align="start"
         side="top"
         sideOffset={10}

@@ -33,3 +33,10 @@
 - [x] Share the profile's own vanity.box address (no id.vanity.box link) with an avatar-only preview and no bio.
 - [ ] Publish so vanity.box serves the profile preview details.
 - [ ] Avatar previews in apps that never run the page (WhatsApp, iMessage, Signal): needs the owner to reconnect vanity.box in Project Settings → Domains with "Uses Cloudflare or similar proxy", then switch the Cloudflare records to proxied so the preview worker runs on vanity.box itself.
+
+# App upgrade for profile previews
+- [x] Upgrade the app so each profile page sends its own name and avatar preview to every app, WhatsApp included.
+- [x] Verify pages, profile, section buttons and not-found screen on desktop and phone sizes.
+- [ ] Make the upgrade live: requires publishing, then a WhatsApp test with a profile not shared before.
+- [ ] Move the remaining behind-the-scenes services over (30 can move; the rest need a key that is not stored).
+

@@ -57,7 +57,7 @@ export interface DecryptedMessage {
 export function useMessaging(
   walletAddress: string | null,
   domain: string | null,
-  signMessageFn?: (message: string) => Promise<string>
+  signMessageFn?: ((message: string) => Promise<string>) | undefined
 ) {
   const [identity, setIdentity] = useState<MessagingIdentity | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);

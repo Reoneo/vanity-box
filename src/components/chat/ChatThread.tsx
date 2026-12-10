@@ -98,12 +98,12 @@ export function ChatThread({ messages, onSend, domain }: ChatThreadProps) {
                   >
                     <div className={`max-w-[80%] flex ${isOwn ? "flex-row-reverse" : "flex-row"} gap-2`}>
                       {!isOwn && (
-                        <Avatar className="w-7 h-7 flex-shrink-0 mt-auto">
+                        <Avatar className="w-7 h-7 shrink-0 mt-auto">
                           {msg.sender_avatar ? (
                             <AvatarImage src={msg.sender_avatar} alt={msg.sender_domain} />
                           ) : null}
                           <AvatarFallback className="bg-muted text-[10px] font-bold text-muted-foreground">
-                            {(msg.sender_domain || "?")[0].toUpperCase()}
+                            {(msg.sender_domain || "?").charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
                       )}
@@ -141,7 +141,7 @@ export function ChatThread({ messages, onSend, domain }: ChatThreadProps) {
       </div>
 
       {/* Composer — positioned above dock (dock is at bottom: 3rem, ~48px tall + padding) */}
-      <div className="flex-shrink-0 px-3 pb-[100px] pt-2 bg-background/90 backdrop-blur-md">
+      <div className="shrink-0 px-3 pb-[100px] pt-2 bg-background/90 backdrop-blur-md">
         <div className="flex items-center gap-2 rounded-full bg-muted border border-border/50 px-1 py-1">
           <input
             type="text"
@@ -149,7 +149,7 @@ export function ChatThread({ messages, onSend, domain }: ChatThreadProps) {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
             placeholder="Type a message…"
-            className="flex-1 px-3 py-2 bg-transparent text-foreground text-sm placeholder:text-muted-foreground/50 outline-none"
+            className="flex-1 px-3 py-2 bg-transparent text-foreground text-sm placeholder:text-muted-foreground/50 outline-hidden"
             disabled={sending}
           />
           <button

@@ -57,8 +57,8 @@ interface AvailabilityResult {
   status: AvailabilityStatus;
   name: string;
   label: string;
-  error?: string;
-  expiryDate?: Date;
+  error?: string | undefined;
+  expiryDate?: Date | undefined;
 }
 
 /**

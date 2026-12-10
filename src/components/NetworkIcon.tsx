@@ -6,8 +6,8 @@ import ethLogo from "@/assets/eth-logo.png";
 import wldLogo from "@/assets/wld-logo.png";
 
 interface NetworkIconProps {
-  size?: number;
-  chainId?: number;
+  size?: number | undefined;
+  chainId?: number | undefined;
 }
 
 // Network chain IDs

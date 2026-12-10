@@ -149,7 +149,7 @@ export const BlueskyHandleModal = ({ vanityName, isOpen, onClose }: BlueskyHandl
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs" onClick={onClose}>
       <div
         className="relative w-full max-w-md bg-background rounded-2xl border border-border shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}

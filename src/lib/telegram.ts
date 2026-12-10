@@ -3,12 +3,12 @@
 interface TelegramWebApp {
   ready: () => void;
   expand: () => void;
-  requestWalletAccess?: (callback: (result: any) => void) => void;
+  requestWalletAccess?: ((callback: (result: any) => void) => void) | undefined;
   initDataUnsafe: {
     user?: {
       id: number;
-      username?: string;
-      first_name?: string;
+      username?: string | undefined;
+      first_name?: string | undefined;
     };
   };
 }

@@ -17,6 +17,13 @@ export const SECP256R1_SPKI_HEADER = new Uint8Array([
  * Parse DER SPKI (91 bytes) → 65-byte uncompressed P-256 point.
  * Strict header match like IOTA SDK.
  */
+/** Reads one byte and fails loudly instead of silently treating missing data as zero. */
+function byteAt(data: Uint8Array, index: number): number {
+  const byte = data[index];
+  if (byte === undefined) throw new Error('Unexpected end of data');
+  return byte;
+}
+
 export function parseP256SpkiDerToUncompressed(der: Uint8Array): Uint8Array {
   const expectedLen = SECP256R1_SPKI_HEADER.length + 65; // 26 + 65 = 91
   if (der.length !== expectedLen) {
@@ -62,7 +69,7 @@ export function p256UncompressedToCompressed(uncompressed65: Uint8Array): Uint8A
   const y = uncompressed65.subarray(33, 65);
 
   // Check parity of y (last byte)
-  const prefix = (y[31] & 1) === 0 ? 0x02 : 0x03;
+  const prefix = (byteAt(y, 31) & 1) === 0 ? 0x02 : 0x03;
 
   const compressed = new Uint8Array(33);
   compressed[0] = prefix;
@@ -83,7 +90,7 @@ export function extractPublicKeyFromAuthData(authData: Uint8Array): {
   publicKeyUncompressed: Uint8Array;
   aaguid: Uint8Array;
 } {
-  const flags = authData[32];
+  const flags = byteAt(authData, 32);
   const atFlag = (flags & 0x40) !== 0;
   if (!atFlag) throw new Error('No attested credential data in authData');
 
@@ -94,7 +101,7 @@ export function extractPublicKeyFromAuthData(authData: Uint8Array): {
   offset += 16;
 
   // Credential ID length (2 bytes, big-endian)
-  const credIdLen = (authData[offset] << 8) | authData[offset + 1];
+  const credIdLen = (byteAt(authData, offset) << 8) | byteAt(authData, offset + 1);
   offset += 2;
 
   // Credential ID
@@ -131,13 +138,13 @@ function parseCoseEc2Key(data: Uint8Array): { x: Uint8Array; y: Uint8Array } {
   let y: Uint8Array | null = null;
 
   // Read the initial byte to determine map size
-  const initial = data[offset++];
+  const initial = byteAt(data, offset++);
   const majorType = (initial >> 5) & 0x07;
   if (majorType !== 5) throw new Error('Expected CBOR map');
 
   let mapLen = initial & 0x1f;
-  if (mapLen === 24) { mapLen = data[offset++]; }
-  else if (mapLen === 25) { mapLen = (data[offset] << 8) | data[offset + 1]; offset += 2; }
+  if (mapLen === 24) { mapLen = byteAt(data, offset++); }
+  else if (mapLen === 25) { mapLen = (byteAt(data, offset) << 8) | byteAt(data, offset + 1); offset += 2; }
 
   for (let i = 0; i < mapLen; i++) {
     const key = readCborInt(data, offset);
@@ -164,14 +171,14 @@ function parseCoseEc2Key(data: Uint8Array): { x: Uint8Array; y: Uint8Array } {
 }
 
 function readCborInt(data: Uint8Array, offset: number): { value: number; newOffset: number } {
-  const initial = data[offset++];
+  const initial = byteAt(data, offset++);
   const majorType = (initial >> 5) & 0x07;
   let value = initial & 0x1f;
 
-  if (value === 24) { value = data[offset++]; }
-  else if (value === 25) { value = (data[offset] << 8) | data[offset + 1]; offset += 2; }
+  if (value === 24) { value = byteAt(data, offset++); }
+  else if (value === 25) { value = (byteAt(data, offset) << 8) | byteAt(data, offset + 1); offset += 2; }
   else if (value === 26) {
-    value = (data[offset] << 24) | (data[offset + 1] << 16) | (data[offset + 2] << 8) | data[offset + 3];
+    value = (byteAt(data, offset) << 24) | (byteAt(data, offset + 1) << 16) | (byteAt(data, offset + 2) << 8) | byteAt(data, offset + 3);
     offset += 4;
   }
 
@@ -188,15 +195,15 @@ function readCborValue(data: Uint8Array, offset: number): {
   bytes: Uint8Array | null;
   newOffset: number;
 } {
-  const initial = data[offset];
+  const initial = byteAt(data, offset);
   const majorType = (initial >> 5) & 0x07;
 
   // Byte string (major type 2)
   if (majorType === 2) {
     offset++;
     let len = initial & 0x1f;
-    if (len === 24) { len = data[offset++]; }
-    else if (len === 25) { len = (data[offset] << 8) | data[offset + 1]; offset += 2; }
+    if (len === 24) { len = byteAt(data, offset++); }
+    else if (len === 25) { len = (byteAt(data, offset) << 8) | byteAt(data, offset + 1); offset += 2; }
     const bytes = data.slice(offset, offset + len);
     return { value: null, bytes, newOffset: offset + len };
   }
@@ -211,8 +218,8 @@ function readCborValue(data: Uint8Array, offset: number): {
   if (majorType === 3) {
     offset++;
     let len = initial & 0x1f;
-    if (len === 24) { len = data[offset++]; }
-    else if (len === 25) { len = (data[offset] << 8) | data[offset + 1]; offset += 2; }
+    if (len === 24) { len = byteAt(data, offset++); }
+    else if (len === 25) { len = (byteAt(data, offset) << 8) | byteAt(data, offset + 1); offset += 2; }
     return { value: null, bytes: null, newOffset: offset + len };
   }
 

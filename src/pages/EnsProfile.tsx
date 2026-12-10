@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,15 +22,15 @@ interface EnsRecord {
 
 interface EnsProfileData {
   name: string;
-  address?: string;
-  avatar?: string;
-  description?: string;
-  url?: string;
-  twitter?: string;
-  github?: string;
-  email?: string;
-  expiryDate?: string;
-  records?: EnsRecord[];
+  address?: string | undefined;
+  avatar?: string | undefined;
+  description?: string | undefined;
+  url?: string | undefined;
+  twitter?: string | undefined;
+  github?: string | undefined;
+  email?: string | undefined;
+  expiryDate?: string | undefined;
+  records?: EnsRecord[] | undefined;
 }
 
 const EnsProfile = () => {
@@ -91,7 +91,7 @@ const EnsProfile = () => {
 
       <div className="min-h-screen bg-background">
         {/* Header */}
-        <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border">
+        <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-xs border-b border-border">
           <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-4">
             <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
               <ArrowLeft className="w-5 h-5" />
@@ -132,7 +132,7 @@ const EnsProfile = () => {
             <div className="space-y-6">
               {/* Profile Header */}
               <div className="flex items-start gap-4">
-                <div className="w-24 h-24 rounded-2xl overflow-hidden bg-gradient-to-br from-[#5298FF] to-[#3370CC] flex-shrink-0">
+                <div className="w-24 h-24 rounded-2xl overflow-hidden bg-gradient-to-br from-[#5298FF] to-[#3370CC] shrink-0">
                   <img
                     src={avatarUrl}
                     alt={name}

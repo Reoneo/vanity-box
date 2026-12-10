@@ -9,10 +9,10 @@ import ethLogoBlue from "@/assets/eth-logo-blue-circle.png";
 interface ChronologicalPoapGridProps {
   poaps: any[];
   onPoapClick: (poap: any) => void;
-  totalCount?: number;
-  hasMore?: boolean;
-  onLoadMore?: () => void;
-  isLoadingMore?: boolean;
+  totalCount?: number | undefined;
+  hasMore?: boolean | undefined;
+  onLoadMore?: (() => void) | undefined;
+  isLoadingMore?: boolean | undefined;
 }
 
 interface GroupedPoaps {
@@ -74,10 +74,7 @@ export const ChronologicalPoapGrid = ({
         }
       }
       
-      if (!groups[monthYear]) {
-        groups[monthYear] = [];
-      }
-      groups[monthYear].push(poap);
+      (groups[monthYear] ??= []).push(poap);
     });
 
     return groups;
@@ -122,7 +119,7 @@ export const ChronologicalPoapGrid = ({
           
           {/* POAPs row for this month */}
           <div className="flex flex-wrap gap-3 px-1">
-            {groupedPoaps[monthYear].map((poap, index) => (
+            {(groupedPoaps[monthYear] ?? []).map((poap, index) => (
               <div
                 key={`poap-${poap.identifier || poap.tokenId}-${index}`}
                 className="group relative cursor-pointer"

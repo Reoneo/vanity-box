@@ -9,19 +9,19 @@ interface PoapToken {
   tokenId: string;
   eventId: number;
   eventName: string;
-  eventDescription?: string;
+  eventDescription?: string | undefined;
   eventImageUrl: string;
-  eventYear?: number;
-  eventStartDate?: string;
-  eventEndDate?: string;
-  eventCity?: string;
-  eventCountry?: string;
+  eventYear?: number | undefined;
+  eventStartDate?: string | undefined;
+  eventEndDate?: string | undefined;
+  eventCity?: string | undefined;
+  eventCountry?: string | undefined;
 }
 
 interface PoapHolder {
   owner: {
     id: string;
-    ens?: string;
+    ens?: string | undefined;
   };
   tokenId: string;
 }
@@ -30,10 +30,10 @@ interface PoapDetailModalProps {
   poap: PoapToken | null;
   isOpen: boolean;
   onClose: () => void;
-  onNext?: () => void;
-  onPrevious?: () => void;
-  hasNext?: boolean;
-  hasPrevious?: boolean;
+  onNext?: (() => void) | undefined;
+  onPrevious?: (() => void) | undefined;
+  hasNext?: boolean | undefined;
+  hasPrevious?: boolean | undefined;
 }
 
 export const PoapDetailModal: React.FC<PoapDetailModalProps> = ({ 
@@ -181,11 +181,11 @@ export const PoapDetailModal: React.FC<PoapDetailModalProps> = ({
 
   const onTouchStart = (e: React.TouchEvent) => {
     setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
+    setTouchStart((e.targetTouches[0]?.clientX ?? 0));
   };
 
   const onTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
+    setTouchEnd((e.targetTouches[0]?.clientX ?? 0));
   };
 
   const onTouchEnd = () => {
@@ -204,7 +204,7 @@ export const PoapDetailModal: React.FC<PoapDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[99999] flex items-start justify-center p-4 bg-black/80 backdrop-blur-sm pt-20 pb-24">
+    <div className="fixed inset-0 z-[99999] flex items-start justify-center p-4 bg-black/80 backdrop-blur-xs pt-20 pb-24">
       <div 
         className="bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0a] rounded-3xl shadow-2xl w-full max-w-lg max-h-full overflow-hidden flex flex-col border border-[#D4AF37]/20 relative"
         onTouchStart={onTouchStart}
@@ -215,7 +215,7 @@ export const PoapDetailModal: React.FC<PoapDetailModalProps> = ({
         {hasPrevious && onPrevious && (
           <button
             onClick={onPrevious}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-black/60 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-sm border border-[#D4AF37]/30 transition-all"
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-black/60 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-xs border border-[#D4AF37]/30 transition-all"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -223,7 +223,7 @@ export const PoapDetailModal: React.FC<PoapDetailModalProps> = ({
         {hasNext && onNext && (
           <button
             onClick={onNext}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-black/60 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-sm border border-[#D4AF37]/30 transition-all"
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-black/60 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-xs border border-[#D4AF37]/30 transition-all"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -263,15 +263,15 @@ export const PoapDetailModal: React.FC<PoapDetailModalProps> = ({
 
           {/* Event Metadata */}
           <div className="flex flex-wrap items-center justify-center gap-2.5 mb-4 text-sm">
-            <div className="flex items-center gap-1.5 bg-white/5 border border-[#D4AF37]/30 px-3 py-1.5 rounded-full backdrop-blur-sm">
+            <div className="flex items-center gap-1.5 bg-white/5 border border-[#D4AF37]/30 px-3 py-1.5 rounded-full backdrop-blur-xs">
               <Hash className="w-3.5 h-3.5 text-[#D4AF37]" />
               <span className="text-gray-300">{poap.eventId}</span>
             </div>
-            <div className="flex items-center gap-1.5 bg-white/5 border border-[#D4AF37]/30 px-3 py-1.5 rounded-full backdrop-blur-sm">
+            <div className="flex items-center gap-1.5 bg-white/5 border border-[#D4AF37]/30 px-3 py-1.5 rounded-full backdrop-blur-xs">
               <Users className="w-3.5 h-3.5 text-[#D4AF37]" />
               <span className="text-gray-300">{holders.length}</span>
             </div>
-            <div className="flex items-center gap-1.5 bg-white/5 border border-[#D4AF37]/30 px-3 py-1.5 rounded-full backdrop-blur-sm">
+            <div className="flex items-center gap-1.5 bg-white/5 border border-[#D4AF37]/30 px-3 py-1.5 rounded-full backdrop-blur-xs">
               <svg className="w-3.5 h-3.5 text-[#D4AF37]" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M11.944 17.97L4.58 13.62 11.943 24l7.37-10.38-7.372 4.35h.003zM12.056 0L4.69 12.223l7.365 4.354 7.365-4.35L12.056 0z"/>
               </svg>
@@ -281,12 +281,12 @@ export const PoapDetailModal: React.FC<PoapDetailModalProps> = ({
 
           {/* Date */}
           {poap.eventStartDate && (
-            <div className="flex items-center justify-center gap-2 mb-6 bg-[#D4AF37]/10 border border-[#D4AF37]/30 px-4 py-2.5 rounded-xl w-fit mx-auto backdrop-blur-sm">
+            <div className="flex items-center justify-center gap-2 mb-6 bg-[#D4AF37]/10 border border-[#D4AF37]/30 px-4 py-2.5 rounded-xl w-fit mx-auto backdrop-blur-xs">
               <Calendar className="w-4 h-4 text-[#D4AF37]" />
               <span className="text-sm font-medium text-white">
                 {formatDate(poap.eventStartDate)}
                 {poap.eventEndDate && poap.eventEndDate !== poap.eventStartDate && 
-                  `-${formatDate(poap.eventEndDate).split(',')[0].split(' ')[1]}`}
+                  `-${formatDate(poap.eventEndDate).split(',')[0]?.split(' ')[1]}`}
                 {poap.eventYear && `, ${poap.eventYear}`}
               </span>
             </div>
@@ -318,7 +318,7 @@ export const PoapDetailModal: React.FC<PoapDetailModalProps> = ({
                   {enrichedHolders.slice(0, displayedCount).map((holder, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-3.5 bg-white/5 border border-white/10 hover:border-[#D4AF37]/50 rounded-xl hover:bg-white/10 transition-all backdrop-blur-sm group"
+                      className="flex items-center justify-between p-3.5 bg-white/5 border border-white/10 hover:border-[#D4AF37]/50 rounded-xl hover:bg-white/10 transition-all backdrop-blur-xs group"
                     >
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         <Avatar className="h-11 w-11 border-2 border-[#D4AF37]/50 shadow-lg shadow-[#D4AF37]/10">

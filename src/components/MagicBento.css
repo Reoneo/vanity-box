@@ -1,3 +1,6 @@
+/* layered: kept in the components layer so utility classes on the same element still win,
+   as they did before the Tailwind v4 move (unlayered CSS now beats every utility). */
+@layer components {
 :root {
   --bento-glow-color: 212, 175, 55; /* Gold color for this app */
   --bento-border-color: rgba(212, 175, 55, 0.3);
@@ -144,4 +147,5 @@
 .bento-section {
   position: relative;
   user-select: none;
+}
 }

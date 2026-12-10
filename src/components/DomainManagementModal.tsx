@@ -20,7 +20,7 @@ interface DomainManagementModalProps {
     name: string;
     domain: string;
     address: string;
-    isWrapped?: boolean;
+    isWrapped?: boolean | undefined;
   };
 }
 
@@ -39,8 +39,8 @@ export const DomainManagementModal: React.FC<DomainManagementModalProps> = ({
   const [isSettingRedirect, setIsSettingRedirect] = useState(false);
   const [redirectStatus, setRedirectStatus] = useState<{
     hasRedirect: boolean;
-    url?: string;
-    cid?: string;
+    url?: string | undefined;
+    cid?: string | undefined;
   } | null>(null);
 
   // ENS standard text records
@@ -393,7 +393,7 @@ export const DomainManagementModal: React.FC<DomainManagementModalProps> = ({
               <Button
                 onClick={handleSaveRecords}
                 disabled={isLoading}
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold disabled:opacity-50 transition-all shadow-sm hover:shadow-md"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold disabled:opacity-50 transition-all shadow-xs hover:shadow-md"
               >
                 {isLoading ? (
                   <>
@@ -420,7 +420,7 @@ export const DomainManagementModal: React.FC<DomainManagementModalProps> = ({
               </div>
               <Button
                 onClick={handleTransfer}
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all shadow-sm hover:shadow-md"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all shadow-xs hover:shadow-md"
               >
                 <Send className="w-4 h-4 mr-2" />
                 Transfer Domain
@@ -441,7 +441,7 @@ export const DomainManagementModal: React.FC<DomainManagementModalProps> = ({
                   </p>
                   <Button
                     onClick={handleWrap}
-                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all shadow-sm hover:shadow-md"
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all shadow-xs hover:shadow-md"
                   >
                     <Gift className="w-4 h-4 mr-2" />
                     Wrap Domain
@@ -455,7 +455,7 @@ export const DomainManagementModal: React.FC<DomainManagementModalProps> = ({
                   </p>
                   <Button
                     onClick={handleUnwrap}
-                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all shadow-sm hover:shadow-md"
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-all shadow-xs hover:shadow-md"
                   >
                     Unwrap Domain
                   </Button>
@@ -475,7 +475,7 @@ export const DomainManagementModal: React.FC<DomainManagementModalProps> = ({
                     onClick={handleDelete}
                     disabled={isLoading}
                     variant="destructive"
-                    className="w-full disabled:opacity-50 transition-all shadow-sm hover:shadow-md"
+                    className="w-full disabled:opacity-50 transition-all shadow-xs hover:shadow-md"
                   >
                     <Trash2 className="w-4 h-4 mr-2" />
                     {isLoading ? (

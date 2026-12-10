@@ -152,7 +152,7 @@ export async function loadDeviceKeys(domain: string): Promise<VaultData | null> 
   const key = Object.keys(all).find(
     (k) => k.toLowerCase().trim() === normalized
   );
-  return key ? all[key] : null;
+  return key ? (all[key] ?? null) : null;
 }
 
 /** Load all device keys */

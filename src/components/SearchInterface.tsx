@@ -28,7 +28,8 @@ import { isValidIotaAddress } from '@/lib/iota/client';
 import { firstOwnedUdName } from '@/lib/linkedProfile';
 import { mainnet } from 'viem/chains';
 import { normalize } from 'viem/ens';
-import { useParams, useLocation, useNavigate } from "react-router-dom";
+import { useParams, useLocation, useNavigate } from "@/lib/router-compat";
+import { getEfpStats } from "@/lib/efpStats.functions";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -110,7 +111,6 @@ import vanityHlAvatar from "@/assets/vanity-hl-avatar.png";
 import vanityVetAvatar from "@/assets/vanity-vet-avatar.png";
 import vanityIotaAvatar from "@/assets/vanity-iota-avatar.png";
 import worldAppIcon from "@/assets/world-app-icon.png";
-import { DynamicMetaTags } from "@/components/DynamicMetaTags";
 import searchLogo from "@/assets/search-logo.png";
 import { isIotaName } from "@/lib/iota/isIotaName";
 import { makeIotaDisplayProfile } from "@/lib/iota/iotaDisplayProfile";
@@ -134,57 +134,57 @@ interface ENSResult {
   price: number;
   category: string | string[];
   club: string | string[];
-  network?: string;
-  spotifyUrl?: string;
-  selectable?: boolean;
-  enabled?: boolean;
+  network?: string | undefined;
+  spotifyUrl?: string | undefined;
+  selectable?: boolean | undefined;
+  enabled?: boolean | undefined;
 }
 
 interface Web3BioProfile {
-  avatar?: string;
-  displayName?: string;
-  description?: string;
-  address?: string;
-  platform?: string;
-  identity?: string;
-  links?: any;
-  header?: string;
-  location?: string;
-  email?: string;
-  website?: string;
+  avatar?: string | null | undefined;
+  displayName?: string | null | undefined;
+  description?: string | null | undefined;
+  address?: string | null | undefined;
+  platform?: string | null | undefined;
+  identity?: string | null | undefined;
+  links?: any | null | undefined;
+  header?: string | null | undefined;
+  location?: string | null | undefined;
+  email?: string | null | undefined;
+  website?: string | null | undefined;
   farcaster?: {
-    fid?: number;
+    fid?: number | undefined;
   };
 }
 
 interface EFPStats {
-  followers_count?: number;
-  following_count?: number;
+  followers_count?: number | undefined;
+  following_count?: number | undefined;
 }
 
 interface EFPUser {
   address: string;
-  ens?: { name?: string };
-  web3bio?: Web3BioProfile;
+  ens?: { name?: string } | undefined;
+  web3bio?: Web3BioProfile | undefined;
 }
 
 interface EFPListResponse {
-  followers?: EFPUser[];
-  following?: EFPUser[];
+  followers?: EFPUser[] | undefined;
+  following?: EFPUser[] | undefined;
 }
 
 interface ENSRecords {
-  name?: string;
-  address?: string;
-  avatar?: string;
+  name?: string | undefined;
+  address?: string | undefined;
+  avatar?: string | undefined;
   records?: {
     [key: string]: string;
   };
 }
 
 interface SearchInterfaceProps {
-  onSearchClick?: () => void;
-  onClearSearch?: () => void;
+  onSearchClick?: (() => void) | undefined;
+  onClearSearch?: (() => void) | undefined;
 }
 
 export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfaceProps) => {
@@ -515,7 +515,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     
     if (efpAddress && /^0x[a-fA-F0-9]{40}$/i.test(efpAddress) && efpStats) {
       // Preload following list if count > 0
-      if (efpStats.following_count > 0 && followingList.length === 0) {
+      if ((efpStats.following_count ?? 0) > 0 && followingList.length === 0) {
         console.log('🔄 Background: Preloading EFP following list...');
         fetch(`https://api.ethfollow.xyz/api/v1/users/${efpAddress}/following?limit=10&offset=0`)
           .then(res => res.ok ? res.json() : null)
@@ -531,7 +531,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
       }
 
       // Preload followers list if count > 0
-      if (efpStats.followers_count > 0 && followersList.length === 0) {
+      if ((efpStats.followers_count ?? 0) > 0 && followersList.length === 0) {
         console.log('🔄 Background: Preloading EFP followers list...');
         fetch(`https://api.ethfollow.xyz/api/v1/users/${efpAddress}/followers?limit=10&offset=0`)
           .then(res => res.ok ? res.json() : null)
@@ -642,7 +642,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
             );
 
           if (matchedVc && !isCancelled) {
-            const evmAddr = matchedVc.claims.address.toLowerCase();
+            const evmAddr = (matchedVc.claims.address ?? '').toLowerCase();
             console.log(`🔓 Linked EVM from vault for ${name}: ${evmAddr}`);
             setLinkedEvmAddress(evmAddr);
             try { localStorage.setItem(`iota-linked-evm:${name}`, evmAddr); } catch {}
@@ -703,9 +703,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
         setPoapOffset(0);
         // Also fetch EFP stats for newly linked address
         setEfpStats(null);
-        supabase.functions.invoke('get-efp-stats', {
-          body: { address: evmAddress }
-        }).then(({ data: efpData }) => {
+        getEfpStats({ data: { address: evmAddress } }).then((efpData) => {
           if (efpData) {
             console.log('✅ EFP stats loaded for linked EVM:', efpData);
             setEfpStats(efpData);
@@ -957,9 +955,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     if (efpStats) return; // Already have stats
 
     console.log('🔄 Fetching EFP stats for linked EVM on .iota profile:', linkedEvmAddress);
-    supabase.functions.invoke('get-efp-stats', {
-      body: { address: linkedEvmAddress }
-    }).then(({ data: efpData }) => {
+    getEfpStats({ data: { address: linkedEvmAddress } }).then((efpData) => {
       if (efpData) {
         console.log('✅ EFP stats loaded for .iota linked EVM:', efpData);
         setEfpStats(efpData);
@@ -1018,6 +1014,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
       const timer = setTimeout(loadPoaps, 500);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [web3BioProfile?.address, linkedEvmAddress, displayQuery]);
 
   // Load IOTA onchain profile when viewing ANY .iota domain or subdomain
@@ -1592,9 +1589,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
             setEnsResults([]);
             
             // Fetch EFP stats and NFTs
-            supabase.functions.invoke('get-efp-stats', {
-              body: { address: normalizedAddress }
-            }).then(({ data: efpData }) => {
+            getEfpStats({ data: { address: normalizedAddress } }).then((efpData) => {
               if (efpData) {
                 setEfpStats(efpData);
               }
@@ -1724,7 +1719,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   .in('evm_address', candidateList)
                   .limit(1);
                 if (cacheRows && cacheRows.length > 0) {
-                  const raw = String(cacheRows[0].iota_name || '').toLowerCase();
+                  const raw = String(cacheRows[0]?.iota_name || '').toLowerCase();
                   iotaName = /^0x[a-f0-9]{64}$/.test(raw)
                     ? raw
                     : (raw.endsWith('.iota') ? raw : `${raw}.iota`);
@@ -1826,9 +1821,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
         // Fetch additional data for Dock (non-blocking)
         if (isValidEvmAddress(profile.address)) {
           // Fetch EFP stats
-          supabase.functions.invoke('get-efp-stats', {
-            body: { address: profile.address }
-          }).then(({ data: efpData }) => {
+          getEfpStats({ data: { address: profile.address } }).then((efpData) => {
             if (efpData) {
               console.log('✅ EFP stats loaded:', efpData);
               setEfpStats(efpData);
@@ -2268,7 +2261,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
   return (
     <>
-      {showFilterDropdown && <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40" />}
+      {showFilterDropdown && <div className="fixed inset-0 bg-black/20 backdrop-blur-xs z-40" />}
 
       <div className="w-full h-full relative">
         {/* Show mint interface when a result is selected */}
@@ -2317,13 +2310,6 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
           </>
         ) : (
           <>
-            <DynamicMetaTags
-              username={web3BioProfile?.identity || displayQuery}
-              displayName={web3BioProfile?.displayName}
-              description={web3BioProfile?.description}
-              avatar={web3BioProfile?.avatar}
-              banner={web3BioProfile?.header}
-            />
             
             {/* Keep the same scene mounted through a failed lookup so it freezes in place. */}
             {((isProfileTransitionLoading || profileLoadFailed) && !web3BioProfile && !ensOverlay) && !showMyIDs && (
@@ -2338,7 +2324,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   <>
                     {/* Dim overlay - above profile content */}
         <div 
-          className="fixed inset-0 bg-black/95 backdrop-blur-sm z-[9998] animate-fade-in"
+          className="fixed inset-0 bg-black/95 backdrop-blur-xs z-[9998] animate-fade-in"
           onClick={() => setShowSearchBar(false)}
         />
                     
@@ -2475,10 +2461,10 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                     }
                     currentWalletAddress={
                       iotaOwnerAddress || /^0x[a-f0-9]{64}$/i.test(displayQuery || '')
-                        ? (iotaOwnerAddress || displayQuery)
+                        ? (iotaOwnerAddress || displayQuery || undefined)
                         : (isIotaName(displayQuery) || (ensOverlay && (iotaOnchainProfile || iotaOnchainProfileLoading))) && iotaOnchainProfile
-                        ? (iotaOwnerAddress || web3BioProfile.address)
-                        : web3BioProfile.address
+                        ? (iotaOwnerAddress || web3BioProfile.address || undefined)
+                        : (web3BioProfile.address ?? undefined)
                     }
                     iotaOwnerAddressForFetch={
                       iotaOwnerAddress || (/^0x[a-f0-9]{64}$/i.test(displayQuery || '') ? displayQuery : null)
@@ -2523,7 +2509,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
                       if (!isIota && isEvmAddr && !openseaAttempted && !nftLoading) {
                         console.log('🔄 On-demand: Fetching OpenSea NFTs for:', web3BioProfile.address);
-                        fetchNfts(web3BioProfile.address);
+                        fetchNfts(web3BioProfile.address ?? undefined);
                       }
                     }}
                     linkedEvmAddress={linkedEvmAddress}
@@ -2728,7 +2714,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
             {/* Followers List Modal */}
             {showFollowersList && (
-              <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+              <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
                 <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 light:bg-white/70 light:backdrop-blur-md border-2 border-[#D4AF37]/30 rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6)] w-full max-w-sm max-h-[60vh] overflow-hidden flex flex-col">
                   <div className="flex items-center justify-between p-4 border-b border-[#D4AF37]/30">
                     <h3 className="text-lg font-bold text-white dark:text-white light:text-black">{t('followers')} ({totalFollowers})</h3>
@@ -2831,7 +2817,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
             {/* Following List Modal */}
             {showFollowingList && (
-              <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+              <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
                 <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 light:bg-white/70 light:backdrop-blur-md border-2 border-[#D4AF37]/30 rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6)] w-full max-w-sm max-h-[60vh] overflow-hidden flex flex-col">
                   <div className="flex items-center justify-between p-4 border-b border-[#D4AF37]/30">
                     <h3 className="text-lg font-bold text-white dark:text-white light:text-black">{t('following')} ({totalFollowing})</h3>
@@ -3115,10 +3101,10 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
       {/* Detail View Modal */}
       {showDetailView && detailViewResult && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-background border border-border rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200">
             {/* Back Button */}
-            <div className="sticky top-0 bg-background/95 backdrop-blur-sm border-b border-border p-4 flex items-center gap-3">
+            <div className="sticky top-0 bg-background/95 backdrop-blur-xs border-b border-border p-4 flex items-center gap-3">
               <Button
                 variant="ghost"
                 size="icon"
@@ -3126,7 +3112,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   setShowDetailView(false);
                   setDetailViewResult(null);
                 }}
-                className="flex-shrink-0"
+                className="shrink-0"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>

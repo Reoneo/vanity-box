@@ -123,7 +123,7 @@ export function EthWalletPasskeyLink({
   return (
     <div className="pt-3 space-y-3">
       <div className="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-        <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
         <p className="text-xs font-medium text-foreground">
           Connected <span className="font-mono">{shorten(address)}</span>
         </p>

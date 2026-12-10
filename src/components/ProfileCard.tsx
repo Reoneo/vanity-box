@@ -84,44 +84,44 @@ import {
 
 interface ProfileCardProps {
   activeSection: 'profile' | 'socials' | 'nfts' | 'farcaster';
-  web3BioProfile?: any;
-  currentWalletAddress?: string;
-  connectedWalletAddress?: string;
-  efpStats?: any;
-  poaps?: any[];
-  poapTotalCount?: number;
-  poapHasMore?: boolean;
-  poapLoadingMore?: boolean;
-  onLoadMorePoaps?: () => void;
-  socialIcons?: Record<string, string>;
-  nfts?: any[];
-  nftLoading?: boolean;
-  nftNextCursor?: string | null;
-  latestCast?: FarcasterCast | null;
-  castLoading?: boolean;
-  firstTransactionDate?: string | null;
-  searchedIdentity?: string;
-  openseaAttempted?: boolean;
-  openseaHasErrors?: boolean;
-  onFollowingClick?: () => void;
-  onFollowersClick?: () => void;
-  onLoadMoreNfts?: () => void;
-  onEnsureOpenSeaNfts?: () => void;
+  web3BioProfile?: any | undefined;
+  currentWalletAddress?: string | undefined;
+  connectedWalletAddress?: string | undefined;
+  efpStats?: any | undefined;
+  poaps?: any[] | undefined;
+  poapTotalCount?: number | undefined;
+  poapHasMore?: boolean | undefined;
+  poapLoadingMore?: boolean | undefined;
+  onLoadMorePoaps?: (() => void) | undefined;
+  socialIcons?: Record<string, string> | undefined;
+  nfts?: any[] | undefined;
+  nftLoading?: boolean | undefined;
+  nftNextCursor?: string | null | undefined;
+  latestCast?: FarcasterCast | null | undefined;
+  castLoading?: boolean | undefined;
+  firstTransactionDate?: string | null | undefined;
+  searchedIdentity?: string | undefined;
+  openseaAttempted?: boolean | undefined;
+  openseaHasErrors?: boolean | undefined;
+  onFollowingClick?: (() => void) | undefined;
+  onFollowersClick?: (() => void) | undefined;
+  onLoadMoreNfts?: (() => void) | undefined;
+  onEnsureOpenSeaNfts?: (() => void) | undefined;
   // Linked EVM address for .iota profiles
-  linkedEvmAddress?: string | null;
-  isResolvingLinkedEvm?: boolean;
+  linkedEvmAddress?: string | null | undefined;
+  isResolvingLinkedEvm?: boolean | undefined;
   // Linked TON address for .iota profiles
-  linkedTonAddress?: string | null;
-  linkedSuiAddress?: string | null;
+  linkedTonAddress?: string | null | undefined;
+  linkedSuiAddress?: string | null | undefined;
   // IOTA Onchain Profile props
-  iotaOnchainProfile?: OnchainProfileData | null;
-  iotaNameObjectId?: string | null;
-  iotaOwnerAddress?: string | null;
+  iotaOnchainProfile?: OnchainProfileData | null | undefined;
+  iotaNameObjectId?: string | null | undefined;
+  iotaOwnerAddress?: string | null | undefined;
   // When set (cross-chain overlay), forces IOTA-side fetches (NFTs/tokens/tx) to use this address
-  iotaOwnerAddressForFetch?: string | null;
-  onEditIotaProfile?: () => void;
+  iotaOwnerAddressForFetch?: string | null | undefined;
+  onEditIotaProfile?: (() => void) | undefined;
   /** When true, render the avatar as a skeleton until the correct one is ready (cross-chain). */
-  avatarPending?: boolean;
+  avatarPending?: boolean | undefined;
 }
 
 // Official IOTA icon URL
@@ -324,6 +324,7 @@ export const ProfileCard = ({
       const id = setTimeout(() => setVanityWalletPrompt(null), 8000);
       return () => clearTimeout(id);
     }
+    return undefined;
   }, [vanityWalletPrompt]);
 
   // Reset visible-NFT pagination whenever the user changes category or expanded collection
@@ -401,7 +402,7 @@ export const ProfileCard = ({
   const isMobile = useIsMobile();
   const effectiveEvmWallet = useMemo(() => {
     if (isValidEvmAddress(currentWalletAddress)) return currentWalletAddress;
-    if (isValidEvmAddress(linkedEvmAddress)) return linkedEvmAddress;
+    if (isValidEvmAddress(linkedEvmAddress ?? undefined)) return linkedEvmAddress ?? undefined;
     return undefined;
   }, [currentWalletAddress, linkedEvmAddress]);
 
@@ -597,11 +598,11 @@ export const ProfileCard = ({
       try {
         let chainOffset: number | null = 0;
         while (chainOffset !== null && !cancelled) {
-          const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-wallet-transactions`, {
+          const response: Response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-wallet-transactions`, {
             method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
             body: JSON.stringify({ walletAddress: effectiveEvmWallet, chainOffset, limit: 50 }),
           });
-          const data = await response.json();
+          const data: any = await response.json();
           if (!response.ok || data.error) throw new Error(data.error || 'Activity unavailable');
           if (cancelled) return;
           for (const tx of data.transactions || []) merged.set(`${tx.chain}:${tx.hash}`, tx);
@@ -852,13 +853,11 @@ export const ProfileCard = ({
             const trimmed = rawValue.trim();
             if (!trimmed) return;
 
-            const normalized = trimmed
+            const normalized = (trimmed
               .toLowerCase()
               .replace(/^https?:\/\//, '')
               .replace(/^www\./, '')
-              .split('/')[0]
-              .split('?')[0]
-              .split('#')[0]
+              .split(/[/?#]/)[0] ?? '')
               .trim();
 
             if (!normalized || normalized.includes(' ') || !normalized.includes('.')) return;
@@ -1008,7 +1007,7 @@ export const ProfileCard = ({
 
       if (matchedIotaIndex !== undefined) {
         merged[matchedIotaIndex] = {
-          ...merged[matchedIotaIndex],
+          ...merged[matchedIotaIndex]!,
           source: 'both',
           entryId: `both_${key}_${matchValue || matchedIotaIndex}`,
         };
@@ -1027,9 +1026,9 @@ export const ProfileCard = ({
         );
 
         if (linkedinIotaIndex !== -1) {
-          const iotaLinkedinMatchValue = extractComparableSocialValue(merged[linkedinIotaIndex].linkData);
+          const iotaLinkedinMatchValue = extractComparableSocialValue(merged[linkedinIotaIndex]!.linkData);
           merged[linkedinIotaIndex] = {
-            ...merged[linkedinIotaIndex],
+            ...merged[linkedinIotaIndex]!,
             source: 'both',
             entryId: `both_linkedin_${iotaLinkedinMatchValue || linkedinIotaIndex}`,
           };
@@ -1826,10 +1825,7 @@ export const ProfileCard = ({
           ? 'Unstoppable Domains: Base'
           : 'Unstoppable Domains: Polygon';
       }
-      if (!groups[collection]) {
-        groups[collection] = [];
-      }
-      groups[collection].push(enrichedNft);
+      (groups[collection] ??= []).push(enrichedNft);
     });
 
     ensDomains.forEach((domain: any) => {
@@ -2044,7 +2040,7 @@ export const ProfileCard = ({
 
     setSelectedLinkedWalletKey((current) => {
       if (current && linkedWalletOptions.some((option) => option.key === current)) return current;
-      return linkedWalletOptions[0].key;
+      return linkedWalletOptions[0]?.key ?? current;
     });
   }, [linkedWalletOptions]);
 
@@ -2075,7 +2071,7 @@ export const ProfileCard = ({
                   key={option.key}
                   type="button"
                   onClick={() => setSelectedLinkedWalletKey(option.key)}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all ${isActive ? 'border-primary bg-accent shadow-sm' : 'border-border/60 bg-background/60 hover:bg-accent/60'}`}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all ${isActive ? 'border-primary bg-accent shadow-xs' : 'border-border/60 bg-background/60 hover:bg-accent/60'}`}
                   aria-label={`Show ${option.label} wallet address`}
                   title={option.label}
                 >
@@ -2153,12 +2149,12 @@ export const ProfileCard = ({
                 }}
                 className="w-full flex items-center gap-3 p-4 rounded-xl border border-border/60 bg-muted/30 hover:bg-muted/60 transition-colors"
               >
-                <img src={option.icon} alt={option.alt} className="h-8 w-8 rounded-full object-cover flex-shrink-0" />
+                <img src={option.icon} alt={option.alt} className="h-8 w-8 rounded-full object-cover shrink-0" />
                 <div className="flex-1 min-w-0 text-left">
                   <p className="text-sm font-semibold text-foreground">{option.label}</p>
                   <p className="text-xs font-mono text-muted-foreground truncate">{option.address}</p>
                 </div>
-                <Copy className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                <Copy className="w-4 h-4 text-muted-foreground shrink-0" />
               </button>
             ))}
           </div>
@@ -2186,7 +2182,7 @@ export const ProfileCard = ({
                     {...(wrapProps as any)}
                     className="flex min-w-0 items-center gap-3 p-3 rounded-lg bg-muted/40 hover:bg-muted transition-colors border border-border hover:border-primary/50 group cursor-pointer"
                   >
-                    <div className="relative w-10 h-10 flex-shrink-0 rounded-full bg-muted flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+                    <div className="relative w-10 h-10 shrink-0 rounded-full bg-muted flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
                       <SocialIcon
                         platform={platform}
                         url={rawUrl}
@@ -2252,7 +2248,7 @@ export const ProfileCard = ({
                   key={token.id || `token-${index}`}
                   className="flex items-center gap-3 p-3 rounded-lg bg-muted/40 border border-border hover:border-primary/40 transition-colors"
                 >
-                  <div className="w-9 h-9 rounded-full overflow-hidden bg-muted flex items-center justify-center flex-shrink-0">
+                  <div className="w-9 h-9 rounded-full overflow-hidden bg-muted flex items-center justify-center shrink-0">
                     {displayIcon ? (
                       <img src={displayIcon} alt={token.symbol} className="w-full h-full object-cover" />
                     ) : (
@@ -2318,7 +2314,7 @@ export const ProfileCard = ({
             {!isMobile ? (
               <div className="fixed inset-0 top-[38px] bottom-[38px] flex flex-col overflow-hidden z-10">
                 {/* Full-width Header spanning both sides - with avatar overlay */}
-                <div className="relative flex-shrink-0 w-full">
+                <div className="relative shrink-0 w-full">
                   <div 
                     className="w-full aspect-[5.5/1] overflow-hidden cursor-pointer"
                     onClick={openHeaderGallery}
@@ -2477,7 +2473,7 @@ export const ProfileCard = ({
                     />
                     {/* Collection details retain their own back control below navigation. */}
                     {((desktopActivePanel === 'nfts' && nftCategory !== 'main') || (desktopActivePanel === 'reputation' && desktopReputationCategory !== 'main')) && (
-                    <div className="flex-shrink-0 border-b border-border px-4 py-2 bg-muted/20">
+                    <div className="shrink-0 border-b border-border px-4 py-2 bg-muted/20">
                       <div className="relative flex items-center justify-center">
                         {desktopActivePanel === 'nfts' && nftCategory !== 'main' && (
                           <button 
@@ -2588,7 +2584,7 @@ export const ProfileCard = ({
                                       {talentCreatorScore !== null ? ` · Creator ${talentCreatorScore}` : ''}
                                     </p>
                                   </div>
-                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                                 </div>
                               </button>
                             )}
@@ -2605,7 +2601,7 @@ export const ProfileCard = ({
                                       {polymarketProfit !== null ? ` · PnL ${polymarketProfit >= 0 ? '+' : '-'}$${Math.abs(polymarketProfit).toLocaleString(undefined, { maximumFractionDigits: 0 })}` : ''}
                                     </p>
                                   </div>
-                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                                 </div>
                               </button>
                             )}
@@ -2640,7 +2636,7 @@ export const ProfileCard = ({
                                       </div>
                                     </div>
                                   </div>
-                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                                 </div>
                               </button>
                             )}
@@ -2718,7 +2714,7 @@ export const ProfileCard = ({
                               </div>
                             )}
                             {/* POAPs Button */}
-                            {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (poaps.length > 0 || poapTotalCount > 0) && (
+                            {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (poaps.length > 0 || (poapTotalCount ?? 0) > 0) && (
                               <button onClick={() => setNftCategory('poaps')} className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
                                 <div className="flex items-center justify-between h-full">
                                   <div className="text-left flex-1 min-w-0 mr-3">
@@ -2732,7 +2728,7 @@ export const ProfileCard = ({
                                       </div>
                                     </div>
                                   </div>
-                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                                 </div>
                               </button>
                             )}
@@ -2762,7 +2758,7 @@ export const ProfileCard = ({
                                       </div>
                                     </div>
                                   </div>
-                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                                 </div>
                               </button>
                             ))}
@@ -2775,7 +2771,7 @@ export const ProfileCard = ({
                                     <h4 className="font-medium text-black text-base">EVM</h4>
                                     <p className="text-sm text-black/70">{magicEdenLoading ? 'Loading…' : `${magicEdenNfts.length} items`}</p>
                                   </div>
-                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                                 </div>
                               </button>
                             )}
@@ -2788,7 +2784,7 @@ export const ProfileCard = ({
                                     <h4 className="font-medium text-black text-base">World Chain</h4>
                                     <p className="text-sm text-black/70">{worldchainNftsLoading ? 'Loading…' : `${worldchainNftCount} items`}</p>
                                   </div>
-                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                                 </div>
                               </button>
                             )}
@@ -2801,7 +2797,7 @@ export const ProfileCard = ({
                                     <h4 className="font-medium text-black text-base">Hyperliquid</h4>
                                     <p className="text-sm text-black/70">{hlNfts.length} items</p>
                                   </div>
-                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                                 </div>
                               </button>
                             )}
@@ -2833,7 +2829,7 @@ export const ProfileCard = ({
                                             ) : null
                                           ))}
                                         </div>
-                                        <ChevronDown className="w-5 h-5 text-white -rotate-90 flex-shrink-0" />
+                                        <ChevronDown className="w-5 h-5 text-white -rotate-90 shrink-0" />
                                       </div>
                                     </div>
                                   </button>
@@ -2869,7 +2865,7 @@ export const ProfileCard = ({
                                             nft.thumbnail_url ? <img key={idx} src={nft.thumbnail_url} alt="" className="w-5 h-5 rounded-full border border-white/20 object-cover" /> : null
                                           ))}
                                         </div>
-                                        <ChevronDown className="w-5 h-5 text-white -rotate-90 flex-shrink-0" />
+                                        <ChevronDown className="w-5 h-5 text-white -rotate-90 shrink-0" />
                                       </div>
                                     </div>
                                   </button>
@@ -2907,7 +2903,7 @@ export const ProfileCard = ({
                                           n.image_url ? <img key={idx} src={n.image_url} alt="" className="w-5 h-5 rounded-full border border-white/20 object-cover" /> : null
                                         ))}
                                       </div>
-                                      <ChevronDown className="w-5 h-5 text-white -rotate-90 flex-shrink-0" />
+                                      <ChevronDown className="w-5 h-5 text-white -rotate-90 shrink-0" />
                                     </div>
                                   </div>
                                 </button>
@@ -3072,7 +3068,7 @@ export const ProfileCard = ({
                                           <h4 className="font-medium text-black text-base truncate">{renderCollectionLabel(collection)}</h4>
                                           <p className="text-sm text-black/70">{collectionNfts.length} items</p>
                                         </div>
-                                        <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                                        <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                                       </div>
                                     </button>
                                   ))}
@@ -3103,7 +3099,7 @@ export const ProfileCard = ({
                                           <h4 className="font-medium text-black text-base truncate">{renderCollectionLabel(collection)}</h4>
                                           <p className="text-sm text-black/70">{collectionNfts.length} items</p>
                                         </div>
-                                        <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                                        <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                                       </div>
                                     </button>
                                   ))}
@@ -3150,7 +3146,7 @@ export const ProfileCard = ({
               /* Mobile: Original stacked layout - black with gold gradient in dark mode */
               <div className="space-y-2 pb-40 bg-background min-h-full">
                 {/* Header - Always visible */}
-                <div className="relative flex-shrink-0">
+                <div className="relative shrink-0">
                   <div 
                     className="w-full aspect-[3.3/1] lg:aspect-[5.5/1] overflow-hidden cursor-pointer"
                     onClick={openHeaderGallery}
@@ -3308,7 +3304,7 @@ export const ProfileCard = ({
                   </div>
 
                   {/* Right column: action buttons stacked vertically (30%) */}
-                  <div className="w-[30%] flex-shrink-0 flex flex-col items-center gap-2">
+                  <div className="w-[30%] shrink-0 flex flex-col items-center gap-2">
                     {(() => {
                       const hasWorldchainNfts = worldchainNftsLoading || worldchainNftCount > 0;
                       const hasTonNfts = tonNftsLoading || tonNftCount > 0;
@@ -3352,15 +3348,15 @@ export const ProfileCard = ({
             {showAllSocials && isMobile && (
               <div className="fixed left-0 right-0 z-[9998] animate-fade-in flex flex-col" style={{ backfaceVisibility: 'hidden', top: 'calc(env(safe-area-inset-top, 0px) + 38px)', bottom: 0 }}>
                 {/* Header with ENS image banner */}
-                <div className="relative w-full h-10 flex-shrink-0 overflow-hidden">
+                <div className="relative w-full h-10 shrink-0 overflow-hidden">
                   <div className="absolute inset-0 flex items-center justify-between px-4">
                     <div className="w-9" />
-                    <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-sm">
+                    <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-xs">
                       <h3 className="text-base font-bold text-black dark:text-white">Social Links</h3>
                     </div>
                     <button
                       onClick={() => setShowAllSocials(false)}
-                      className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-sm"
+                      className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-xs"
                     >
                       <X className="w-[18px] h-[18px] text-black" />
                     </button>
@@ -3423,7 +3419,7 @@ export const ProfileCard = ({
             {showNftsOverlay && (
               <div className="fixed left-0 right-0 z-[9998] animate-fade-in flex flex-col" style={{ backfaceVisibility: 'hidden', top: 'calc(env(safe-area-inset-top, 0px) + 38px)', bottom: 0 }}>
                 {/* Header — mirrors Activity overlay style */}
-                <div className="relative w-full h-10 flex-shrink-0 overflow-hidden">
+                <div className="relative w-full h-10 shrink-0 overflow-hidden">
                   <div className="absolute inset-0 flex items-center justify-between px-4">
                     {/* Back button when inside a sub-view, otherwise spacer */}
                     {nftCategory !== 'main' ? (
@@ -3432,7 +3428,7 @@ export const ProfileCard = ({
                           setNftCategory('main');
                           setExpandedCollection(null);
                         }}
-                        className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-sm"
+                        className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-xs"
                         aria-label="Back to NFT collections"
                       >
                         <ChevronDown className="w-[18px] h-[18px] text-black rotate-90" />
@@ -3440,7 +3436,7 @@ export const ProfileCard = ({
                     ) : (
                       <div className="w-9" />
                     )}
-                    <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-sm max-w-[60%]">
+                    <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-xs max-w-[60%]">
                       <h3 className="text-base font-bold text-black dark:text-white truncate">
                         {nftCategory === 'main'
                           ? 'NFTs'
@@ -3470,7 +3466,7 @@ export const ProfileCard = ({
                         <div className="relative">
                           <button
                             onClick={() => setEnsFilterOpen((v) => !v)}
-                            className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-sm"
+                            className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-xs"
                             aria-label="Filter ENS domains"
                           >
                             <Filter className="w-[18px] h-[18px] text-black" />
@@ -3504,7 +3500,7 @@ export const ProfileCard = ({
                           setNftCategory('main');
                           setExpandedCollection(null);
                         }}
-                        className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-sm"
+                        className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-xs"
                         aria-label="Close NFTs"
                       >
                         <X className="w-[18px] h-[18px] text-black" />
@@ -3549,7 +3545,7 @@ export const ProfileCard = ({
                         </div>
                       )}
                       {/* POAPs Button - Only show if has items */}
-                      {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (poaps.length > 0 || poapTotalCount > 0) && (
+                      {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (poaps.length > 0 || (poapTotalCount ?? 0) > 0) && (
                         <button
                           onClick={() => setNftCategory('poaps')}
                           className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
@@ -3566,7 +3562,7 @@ export const ProfileCard = ({
                                 </div>
                               </div>
                             </div>
-                            <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                            <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                           </div>
                         </button>
                       )}
@@ -3605,7 +3601,7 @@ export const ProfileCard = ({
                                 </div>
                               </div>
                             </div>
-                            <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                            <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                           </div>
                         </button>
                       ))}
@@ -3632,7 +3628,7 @@ export const ProfileCard = ({
                                 )}
                               </div>
                             </div>
-                            <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                            <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                           </div>
                         </button>
                       )}
@@ -3664,7 +3660,7 @@ export const ProfileCard = ({
                                 )}
                               </div>
                             </div>
-                            <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                            <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                           </div>
                         </button>
                       )}
@@ -3689,7 +3685,7 @@ export const ProfileCard = ({
                                 )}
                               </div>
                             </div>
-                            <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                            <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                           </div>
                         </button>
                       )}
@@ -3722,7 +3718,7 @@ export const ProfileCard = ({
                                     </div>
                                   </div>
                                 </div>
-                                <ChevronDown className="w-5 h-5 text-white -rotate-90 flex-shrink-0" />
+                                <ChevronDown className="w-5 h-5 text-white -rotate-90 shrink-0" />
                               </div>
                             </button>
                           ))
@@ -3758,7 +3754,7 @@ export const ProfileCard = ({
                                     </div>
                                   </div>
                                 </div>
-                                <ChevronDown className="w-5 h-5 text-white -rotate-90 flex-shrink-0" />
+                                <ChevronDown className="w-5 h-5 text-white -rotate-90 shrink-0" />
                               </div>
                             </button>
                           ))
@@ -3796,7 +3792,7 @@ export const ProfileCard = ({
                                   </div>
                                 </div>
                               </div>
-                              <ChevronDown className="w-5 h-5 text-white -rotate-90 flex-shrink-0" />
+                              <ChevronDown className="w-5 h-5 text-white -rotate-90 shrink-0" />
                             </div>
                           </button>
                         )
@@ -3867,7 +3863,7 @@ export const ProfileCard = ({
                                   <img loading="lazy" decoding="async" src={nft.image_url || nft.display_image_url} alt={nft.name} className="w-full aspect-square object-cover" />
                                 )}
                                 {nft.quantity && nft.quantity > 1 && <div className="absolute top-2 right-2 bg-emerald-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">x{nft.quantity}</div>}
-                                {(isVideo || isAudio) && <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-sm text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1">{isVideo ? '▶' : '♪'}</div>}
+                                {(isVideo || isAudio) && <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-xs text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1">{isVideo ? '▶' : '♪'}</div>}
                               </div>
                             );
                           })}
@@ -3892,7 +3888,7 @@ export const ProfileCard = ({
                                   </div>
                                 </div>
                               </div>
-                              <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                              <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                             </div>
                           </button>
                         ))}
@@ -3945,7 +3941,7 @@ export const ProfileCard = ({
                                   </div>
                                 </div>
                               </div>
-                              <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                              <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                             </div>
                           </button>
                         ))}
@@ -4176,15 +4172,15 @@ export const ProfileCard = ({
             {showTokensOverlay && (
               <div className="fixed left-0 right-0 z-[9998] animate-fade-in flex flex-col" style={{ backfaceVisibility: 'hidden', top: 'calc(env(safe-area-inset-top, 0px) + 38px)', bottom: 0 }}>
                 {/* Header with ENS image banner */}
-                <div className="relative w-full h-10 flex-shrink-0 overflow-hidden">
+                <div className="relative w-full h-10 shrink-0 overflow-hidden">
                   <div className="absolute inset-0 flex items-center justify-between px-4">
                     <div className="w-9" />
-                    <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-sm">
+                    <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-xs">
                       <h3 className="text-base font-bold text-black dark:text-white">Tokens</h3>
                     </div>
                     <button
                       onClick={() => setShowTokensOverlay(false)}
-                      className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-sm"
+                      className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-xs"
                     >
                       <X className="w-[18px] h-[18px] text-black" />
                     </button>
@@ -4260,15 +4256,15 @@ export const ProfileCard = ({
             {showActivityOverlay && (
               <div className="fixed left-0 right-0 z-[9998] animate-fade-in flex flex-col" style={{ backfaceVisibility: 'hidden', top: 'calc(env(safe-area-inset-top, 0px) + 38px)', bottom: 0 }}>
                 {/* Header */}
-                <div className="relative w-full h-10 flex-shrink-0 overflow-hidden">
+                <div className="relative w-full h-10 shrink-0 overflow-hidden">
                   <div className="absolute inset-0 flex items-center justify-between px-4">
                     <div className="w-9" />
-                    <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-sm">
+                    <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-xs">
                       <h3 className="text-base font-bold text-black dark:text-white">Activity</h3>
                     </div>
                     <button
                       onClick={() => setShowActivityOverlay(false)}
-                      className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-sm"
+                      className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-xs"
                     >
                       <X className="w-[18px] h-[18px] text-black" />
                     </button>
@@ -4301,15 +4297,15 @@ export const ProfileCard = ({
             {showWalletsOverlay && (
               <div className="fixed left-0 right-0 z-[9998] animate-fade-in flex flex-col" style={{ backfaceVisibility: 'hidden', top: 'calc(env(safe-area-inset-top, 0px) + 38px)', bottom: 0 }}>
                 {/* Header */}
-                <div className="relative w-full h-10 flex-shrink-0 overflow-hidden">
+                <div className="relative w-full h-10 shrink-0 overflow-hidden">
                   <div className="absolute inset-0 flex items-center justify-between px-4">
                     <div className="w-9" />
-                    <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-sm">
+                    <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-xs">
                       <h3 className="text-base font-bold text-black dark:text-white">Wallets</h3>
                     </div>
                     <button
                       onClick={() => setShowWalletsOverlay(false)}
-                      className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-sm"
+                      className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-xs"
                     >
                       <X className="w-[18px] h-[18px] text-black" />
                     </button>
@@ -4328,12 +4324,12 @@ export const ProfileCard = ({
                         }}
                         className="w-full flex items-center gap-3 p-4 rounded-xl border border-border/60 bg-muted/30 hover:bg-muted/60 transition-colors"
                       >
-                        <img src={option.icon} alt={option.alt} className="h-8 w-8 rounded-full object-cover flex-shrink-0" />
+                        <img src={option.icon} alt={option.alt} className="h-8 w-8 rounded-full object-cover shrink-0" />
                         <div className="flex-1 min-w-0 text-left">
                           <p className="text-sm font-semibold text-foreground">{option.label}</p>
                           <p className="text-xs font-mono text-muted-foreground truncate">{option.address}</p>
                         </div>
-                        <Copy className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                        <Copy className="w-4 h-4 text-muted-foreground shrink-0" />
                       </button>
                     ))}
                   </div>
@@ -4376,7 +4372,7 @@ export const ProfileCard = ({
                           window.open(normalized.url, '_blank', 'noopener,noreferrer');
                         }
                       }}
-                      className="flex items-center gap-4 p-4 rounded-2xl border border-border/30 hover:border-[#D4AF37]/50 bg-card/30 hover:bg-card/50 transition-colors active:opacity-90 group touch-action-manipulation flex-shrink-0"
+                      className="flex items-center gap-4 p-4 rounded-2xl border border-border/30 hover:border-[#D4AF37]/50 bg-card/30 hover:bg-card/50 transition-colors active:opacity-90 group touch-action-manipulation shrink-0"
                     >
                       <div className="relative">
                         <SocialIcon
@@ -4405,9 +4401,9 @@ export const ProfileCard = ({
                         </div>
                       </div>
                       {normalized.isDiscordUsername ? (
-                        <Copy className="w-4 h-4 text-muted-foreground group-hover:text-[#D4AF37] transition-colors flex-shrink-0" />
+                        <Copy className="w-4 h-4 text-muted-foreground group-hover:text-[#D4AF37] transition-colors shrink-0" />
                       ) : (
-                        <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-[#D4AF37] transition-colors flex-shrink-0" />
+                        <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-[#D4AF37] transition-colors shrink-0" />
                       )}
                     </button>
                   );
@@ -4428,7 +4424,7 @@ export const ProfileCard = ({
         {/* NFTs Section - Only show if user has NFTs or POAPs (including World Chain) */}
         {activeSection === 'nfts' && (nfts.length > 0 || poaps.length > 0 || worldchainNftCount > 0 || nftLoading || worldchainNftsLoading) && (
           <div className="flex flex-col h-full">
-            <div className="flex-shrink-0 p-4 border-b border-border/30">
+            <div className="shrink-0 p-4 border-b border-border/30">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   {availableCollections.length > 1 && (
@@ -4549,7 +4545,7 @@ export const ProfileCard = ({
                           {openSeaGroupedNfts[expandedCollection]?.slice(0, displayLimit).map((nft: any, index: number) => (
                           <div
                             key={`${nft.contract}-${nft.identifier}-${index}`}
-                            className={`group relative overflow-hidden rounded-xl cursor-pointer active:opacity-90 transition-opacity flex-shrink-0 touch-action-manipulation ${isEnsNftLike(nft) ? getEnsBorderClass(nft) : ''}`}
+                            className={`group relative overflow-hidden rounded-xl cursor-pointer active:opacity-90 transition-opacity shrink-0 touch-action-manipulation ${isEnsNftLike(nft) ? getEnsBorderClass(nft) : ''}`}
                             onClick={() => setSelectedNft(nft)}
                           >
                             <div className="aspect-square relative overflow-hidden bg-black/20">
@@ -4580,7 +4576,7 @@ export const ProfileCard = ({
                         <button
                           key={collection}
                           onClick={() => setExpandedCollection(collection)}
-                          className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation flex-shrink-0"
+                          className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation shrink-0"
                         >
                           <div className="flex items-center justify-between h-full">
                             <div className="text-left flex-1 min-w-0 mr-3">
@@ -4591,7 +4587,7 @@ export const ProfileCard = ({
                                 {collectionNfts.length} {collectionNfts.length === 1 ? 'item' : 'items'}
                               </p>
                             </div>
-                            <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                            <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                           </div>
                         </button>
                       ))}
@@ -4640,7 +4636,7 @@ export const ProfileCard = ({
               ) : !latestCast ? (
                 <div className="text-center py-8 text-muted-foreground">No Farcaster activity found</div>
               ) : (
-                <Card className="p-4 bg-card/50 backdrop-blur-sm border-border/50">
+                <Card className="p-4 bg-card/50 backdrop-blur-xs border-border/50">
                   <div className="flex gap-3">
                     <Avatar className="h-12 w-12 border-2 border-[#D4AF37]/20">
                       <AvatarImage src={latestCast.author.pfp_url} alt={latestCast.author.display_name} />
@@ -4751,7 +4747,7 @@ export const ProfileCard = ({
           nft={selectedNft}
           isOpen={!!selectedNft}
           onClose={() => setSelectedNft(null)}
-          headerImage={null}
+          headerImage={undefined}
         />
       )}
 
@@ -4800,7 +4796,7 @@ export const ProfileCard = ({
 
       {desktopSelectedBadge && (
         <div
-          className="fixed inset-0 z-[9999] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-[9999] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
           onClick={() => setDesktopSelectedBadge(null)}
           role="dialog"
           aria-modal="true"
@@ -4819,7 +4815,7 @@ export const ProfileCard = ({
             </button>
             <div className="p-5 space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-2xl overflow-hidden bg-muted flex items-center justify-center flex-shrink-0 border border-[#D4AF37]/40">
+                <div className="w-16 h-16 rounded-2xl overflow-hidden bg-muted flex items-center justify-center shrink-0 border border-[#D4AF37]/40">
                   {desktopSelectedBadge.logo ? (
                     <img src={desktopSelectedBadge.logo} alt={desktopSelectedBadge.name} className="w-full h-full object-cover" />
                   ) : (
@@ -4897,7 +4893,7 @@ export const ProfileCard = ({
                 onTouchEnd={handleMediaTouchEnd}
               >
                 <img
-                  src={activeMediaItem.image}
+                  src={activeMediaItem.image ?? undefined}
                   alt={activeMediaItem.title || 'Profile media'}
                   className="max-h-[72vh] w-full object-contain"
                 />
@@ -4936,7 +4932,7 @@ export const ProfileCard = ({
                       className={`overflow-hidden rounded-lg border p-1 text-left transition ${index === mediaSlideIndex ? 'border-primary bg-accent/40' : 'border-border/60 bg-muted/20 hover:bg-muted/40'}`}
                     >
                       <div className="mx-auto aspect-square w-14 overflow-hidden rounded-full border border-border/50 bg-muted/30 sm:w-16">
-                        <img src={item.image} alt={item.title || 'Profile media'} className="h-full w-full object-cover" />
+                        <img src={item.image ?? undefined} alt={item.title || 'Profile media'} className="h-full w-full object-cover" />
                       </div>
                       <div className="flex items-center justify-center gap-2 px-1 pt-2">
                         <img src={item.icon} alt="" className="h-4 w-4 rounded-full" />

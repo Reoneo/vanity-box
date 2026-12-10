@@ -1,5 +1,5 @@
+import { getCryptoPrices } from "@/lib/cryptoPrices.functions";
 // Utility for fetching real-time cryptocurrency prices via edge function proxy
-import { supabase } from "@/integrations/supabase/client";
 
 export interface CryptoPrices {
   eth: number;
@@ -11,11 +11,7 @@ export interface CryptoPrices {
 
 export async function fetchCryptoPrices(): Promise<CryptoPrices> {
   try {
-    const { data, error } = await supabase.functions.invoke('get-crypto-prices');
-
-    if (error) {
-      throw error;
-    }
+    const data = await getCryptoPrices();
 
     if (data?.success && data?.prices) {
       return {

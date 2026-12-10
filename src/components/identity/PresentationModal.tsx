@@ -12,9 +12,9 @@ interface PresentationModalProps {
   open: boolean;
   onClose: () => void;
   vpJwt: string | null;
-  expiresAt?: string;
-  nonce?: string;
-  onVerify?: () => void;
+  expiresAt?: string | undefined;
+  nonce?: string | undefined;
+  onVerify?: (() => void) | undefined;
 }
 
 export function PresentationModal({

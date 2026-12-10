@@ -74,10 +74,10 @@ export function mapHlRecordToProfile(domain: string, record: HlFullRecord | null
     links[platform] = { link: isUrl(value) ? value : build(handle), handle };
   }
   const discord = pick('discord', 'com.discord');
-  if (discord) links.discord = { link: discord, handle: discord };
+  if (discord) links["discord"] = { link: discord, handle: discord };
 
   const website = pick('website', 'url', 'redirect');
-  if (website) links.website = { link: isUrl(website) ? website : `https://${website}` };
+  if (website) links["website"] = { link: isUrl(website) ? website : `https://${website}` };
 
   const identity = (record.name.name || domain).toLowerCase();
   return {
@@ -88,8 +88,8 @@ export function mapHlRecordToProfile(domain: string, record: HlFullRecord | null
     avatar: toMediaUrl(pick('avatar')),
     description: pick('bio', 'description'),
     header: toMediaUrl(pick('header', 'banner', 'cover')),
-    website: links.website?.link || null,
-    url: links.website?.link || null,
+    website: links["website"]?.link || null,
+    url: links["website"]?.link || null,
     links,
     hlDomain: identity,
     location: pick('location'),

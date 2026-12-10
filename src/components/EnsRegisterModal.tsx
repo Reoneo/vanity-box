@@ -18,7 +18,7 @@ import { Loader2, Check, Clock, AlertCircle, ExternalLink, Wallet } from 'lucide
 import { useWalletConnect } from '@/contexts/WalletConnectContext';
 import { useWriteContract, useWaitForTransactionReceipt, useSwitchChain } from 'wagmi';
 import { mainnet } from 'wagmi/chains';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { 
   ETH_REGISTRAR_CONTROLLER, 
   ETH_REGISTRAR_CONTROLLER_ABI,
@@ -375,7 +375,7 @@ export const EnsRegisterModal = ({ open, onOpenChange, name, label }: EnsRegiste
                 </div>
                 <Slider
                   value={[years]}
-                  onValueChange={([v]) => setYears(v)}
+                  onValueChange={([v]) => { if (v !== undefined) setYears(v); }}
                   min={1}
                   max={10}
                   step={1}
@@ -420,7 +420,7 @@ export const EnsRegisterModal = ({ open, onOpenChange, name, label }: EnsRegiste
               {/* Info */}
               <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-sm text-amber-700 dark:text-amber-300">
                 <p className="flex items-start gap-2">
-                  <Clock className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                  <Clock className="w-4 h-4 mt-0.5 shrink-0" />
                   <span>Registration requires 2 transactions with a ~60 second wait between them.</span>
                 </p>
               </div>

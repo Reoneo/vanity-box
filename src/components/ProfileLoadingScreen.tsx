@@ -15,7 +15,7 @@ export const ProfileLoadingScreen = ({ failed = false }: { failed?: boolean }) =
     const names = ['background', 'tail-1', 'tail-2', 'tail-3', 'head-1', 'head-2', 'head-3', 'error', 'error-surface'];
     setPalette(Object.fromEntries(names.map(name => [name, styles.getPropertyValue(`--profile-road-${name}`).trim()])));
   }, []);
-  const red = palette?.error;
+  const red = palette?.["error"];
   return (
   <div className="profile-road-screen fixed left-0 right-0 top-[38px] bottom-0 z-[9997] overflow-hidden" role="status" aria-label={failed ? 'Profile could not be found or loaded' : 'Loading profile'} data-profile-load-state={failed ? 'failed' : 'loading'}>
     <div className="absolute inset-0">
@@ -25,13 +25,13 @@ export const ProfileLoadingScreen = ({ failed = false }: { failed?: boolean }) =
           roadWidth={9}
           density={30}
           poles={50}
-          tailColors={failed ? [palette.error] : [palette['tail-1'], palette['tail-2'], palette['tail-3']]}
-          headColors={failed ? [palette.error] : [palette['head-1'], palette['head-2'], palette['head-3']]}
-          poleColors={[failed ? palette.error : palette['head-1']]}
+          tailColors={(failed ? [palette["error"]] : [palette['tail-1'], palette['tail-2'], palette['tail-3']]).map(c => c ?? '')}
+          headColors={(failed ? [palette["error"]] : [palette['head-1'], palette['head-2'], palette['head-3']]).map(c => c ?? '')}
+          poleColors={[(failed ? palette["error"] : palette['head-1']) ?? '']}
           dustColor={failed ? red : undefined}
           lineColor={failed ? red : undefined}
           roadColor={failed ? palette['error-surface'] : undefined}
-          background={palette.background}
+          background={palette["background"]}
           paused={failed}
           interactive={false}
           boosting

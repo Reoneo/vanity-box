@@ -8,10 +8,10 @@ const UD_CONTRACTS = new Set([
 /** Select only names from NFTs returned for the linked EVM owner. */
 export function firstOwnedUdName(nfts: Array<Record<string, any>>): string | null {
   for (const nft of nfts) {
-    const contract = typeof nft.contract === 'string' ? nft.contract : nft.contract?.address;
-    const collection = String(nft.collection || '').toLowerCase();
+    const contract = typeof nft["contract"] === 'string' ? nft["contract"] : nft["contract"]?.address;
+    const collection = String(nft["collection"] || '').toLowerCase();
     if (!UD_CONTRACTS.has(String(contract || '').toLowerCase()) && !collection.includes('unstoppable')) continue;
-    const name = String(nft.name || '').trim().toLowerCase();
+    const name = String(nft["name"] || '').trim().toLowerCase();
     if (/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(name)) return name;
   }
   return null;

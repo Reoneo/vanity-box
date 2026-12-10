@@ -72,7 +72,7 @@ export function AddUnverifiedWalletModal({
       aria-modal="true"
     >
       <div
-        className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-background/80 backdrop-blur-xs"
         onClick={onClose}
       />
       <div className="relative w-full max-w-sm bg-background border border-[#D4AF37]/40 rounded-lg shadow-2xl p-5">
@@ -121,7 +121,7 @@ export function AddUnverifiedWalletModal({
           </div>
 
           <div className="flex items-start gap-2 p-2.5 rounded-md bg-amber-500/10 border border-amber-500/30">
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <p className="text-[11px] text-amber-700 dark:text-amber-300 leading-relaxed">
               Data for this address will display with an Unverified badge.
               Connect the wallet to verify ownership.

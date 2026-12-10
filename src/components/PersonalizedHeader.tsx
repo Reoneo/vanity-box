@@ -8,10 +8,10 @@ import { isTelegramWebView } from '@/lib/telegram';
 
 interface PersonalizedHeaderProps {
   user?: {
-    username?: string;
-    walletAddress?: string;
+    username?: string | undefined;
+    walletAddress?: string | undefined;
   } | null;
-  isProfileDisplayed?: boolean;
+  isProfileDisplayed?: boolean | undefined;
 }
 
 export const PersonalizedHeader: React.FC<PersonalizedHeaderProps> = ({ user, isProfileDisplayed = false }) => {

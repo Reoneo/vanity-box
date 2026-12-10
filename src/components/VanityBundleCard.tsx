@@ -11,8 +11,8 @@ import vanityVetAvatar from "@/assets/vanity-vet-avatar.png";
 import suiLogo from "@/assets/sui-logo.png";
 
 interface VanityBundleCardProps {
-  subdomain?: string;
-  onBuyBundle?: () => void;
+  subdomain?: string | undefined;
+  onBuyBundle?: (() => void) | undefined;
 }
 
 type BundleItem = {
@@ -52,7 +52,7 @@ export const VanityBundleCard: React.FC<VanityBundleCardProps> = ({ subdomain = 
             return (
               <div key={item.id} className="flex flex-col items-center">
                 {/* Avatar */}
-                <div className="w-12 h-12 md:w-14 md:h-14 rounded-full overflow-hidden border-2 border-primary/20 bg-background shadow-sm">
+                <div className="w-12 h-12 md:w-14 md:h-14 rounded-full overflow-hidden border-2 border-primary/20 bg-background shadow-xs">
                   <img src={item.avatar} alt={fullName} className="w-full h-full object-cover" />
                 </div>
 

@@ -39,7 +39,7 @@ interface IotaProfileEditModalProps {
   iotaName: string;
   nameObjectId: string;
   currentProfile: OnchainProfileData | null;
-  linkedEvmAddress?: string | null;
+  linkedEvmAddress?: string | null | undefined;
   onProfileUpdated: () => void;
 }
 
@@ -160,10 +160,12 @@ export function IotaProfileEditModal({
   
   const handleLinkChange = (index: number, field: 'platform' | 'url', value: string | number) => {
     const newLinks = [...links];
+    const current = newLinks[index];
+    if (!current) return;
     if (field === 'platform') {
-      newLinks[index] = { ...newLinks[index], platform: value as PlatformCode };
+      newLinks[index] = { ...current, platform: value as PlatformCode };
     } else {
-      newLinks[index] = { ...newLinks[index], url: value as string };
+      newLinks[index] = { ...current, url: value as string };
     }
     setLinks(newLinks);
   };
@@ -245,7 +247,7 @@ export function IotaProfileEditModal({
     >
       {/* Backdrop confined to profile container area */}
       <div
-        className="absolute inset-0 bg-background/80 backdrop-blur-sm pointer-events-auto"
+        className="absolute inset-0 bg-background/80 backdrop-blur-xs pointer-events-auto"
         onClick={() => requestClose()}
       />
       {/* Panel — auto height, capped to container, leaving gold side borders + dock visible */}
@@ -258,9 +260,9 @@ export function IotaProfileEditModal({
         >
           <X className="h-4 w-4" />
         </button>
-        <div className="p-6 pb-3 flex-shrink-0 border-b border-border/50 bg-gradient-to-b from-[#D4AF37]/5 to-transparent">
+        <div className="p-6 pb-3 shrink-0 border-b border-border/50 bg-gradient-to-b from-[#D4AF37]/5 to-transparent">
           <div className="flex items-center gap-2.5 text-base font-semibold">
-            <div className="w-9 h-9 rounded-lg bg-[#D4AF37]/15 flex items-center justify-center flex-shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#D4AF37]/15 flex items-center justify-center shrink-0">
               <User className="h-4.5 w-4.5 text-[#D4AF37]" />
             </div>
             <div className="flex flex-col items-start min-w-0">
@@ -286,7 +288,7 @@ export function IotaProfileEditModal({
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-          <div className="px-6 flex-shrink-0">
+          <div className="px-6 shrink-0">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="profile" className="flex items-center gap-2">
                 <User className="h-4 w-4" />
@@ -306,7 +308,7 @@ export function IotaProfileEditModal({
                 {/* Last save result */}
                 {lastSaveResult && (
                   <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                    <ShieldCheck className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                    <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
                     <span className="text-xs text-muted-foreground truncate flex-1">
                       CID: {lastSaveResult.ipfsCid.slice(0, 20)}...
                     </span>
@@ -325,7 +327,7 @@ export function IotaProfileEditModal({
                 <div className="space-y-1.5">
                   <Label htmlFor="avatar" className="text-xs font-medium text-muted-foreground">Avatar URL</Label>
                   <div className="flex gap-3 items-center">
-                    <Avatar className="h-12 w-12 flex-shrink-0 border border-border">
+                    <Avatar className="h-12 w-12 shrink-0 border border-border">
                       <AvatarImage src={avatarUrl} alt="Avatar" />
                       <AvatarFallback className="text-xs">?</AvatarFallback>
                     </Avatar>
@@ -380,7 +382,7 @@ export function IotaProfileEditModal({
                     className="h-9 text-sm"
                   />
                   <p className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                    <AlertTriangle className="h-3 w-3 flex-shrink-0" />
+                    <AlertTriangle className="h-3 w-3 shrink-0" />
                     Stored on IPFS — publicly visible
                   </p>
                 </div>
@@ -425,7 +427,7 @@ export function IotaProfileEditModal({
                           <select
                             value={link.platform}
                             onChange={(e) => handleLinkChange(index, 'platform', parseInt(e.target.value))}
-                            className="h-9 rounded-md border border-input bg-background px-2 py-1 text-xs ring-offset-background focus:outline-none focus:ring-1 focus:ring-ring min-w-[90px]"
+                            className="h-9 rounded-md border border-input bg-background px-2 py-1 text-xs ring-offset-background focus:outline-hidden focus:ring-1 focus:ring-ring min-w-[90px]"
                           >
                             {PLATFORM_OPTIONS.map((p) => (
                               <option 
@@ -448,7 +450,7 @@ export function IotaProfileEditModal({
                             variant="ghost"
                             size="icon"
                             onClick={() => handleRemoveLink(index)}
-                            className="flex-shrink-0 h-8 w-8 text-destructive hover:text-destructive"
+                            className="shrink-0 h-8 w-8 text-destructive hover:text-destructive"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
@@ -493,7 +495,7 @@ export function IotaProfileEditModal({
                       {vanityVerification.step === 'verified' && vanityVerification.vanityDomains.length === 0 && (
                         <div className="space-y-2">
                           <div className="flex items-center gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30">
-                            <XCircle className="h-4 w-4 text-amber-500 flex-shrink-0" />
+                            <XCircle className="h-4 w-4 text-amber-500 shrink-0" />
                             <span className="text-xs text-muted-foreground">No .vanity domain found for your linked wallet</span>
                           </div>
                           <div className="flex gap-2">
@@ -524,7 +526,7 @@ export function IotaProfileEditModal({
                             const prefix = domain.replace(/\.vanity$/i, '');
                             return (
                               <div key={domain} className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                                <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+                                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
                                 <div className="flex-1 min-w-0">
                                   <p className="text-xs font-medium truncate">{domain}</p>
                                   <p className="text-[10px] text-muted-foreground">→ {prefix}.vanity.iota</p>
@@ -558,7 +560,7 @@ export function IotaProfileEditModal({
                       {vanityVerification.step === 'minted' && vanityVerification.mintedDomain && (
                         <div className="space-y-2">
                           <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                            <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+                            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
                             <div className="flex-1 min-w-0">
                               <p className="text-xs font-medium">{vanityVerification.mintedDomain.fullName} claimed!</p>
                               <p className="text-[10px] text-muted-foreground">Sponsored • Gas-free</p>
@@ -581,7 +583,7 @@ export function IotaProfileEditModal({
                       {vanityVerification.step === 'error' && (
                         <div className="space-y-2">
                           <div className="flex items-center gap-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30">
-                            <XCircle className="h-4 w-4 text-destructive flex-shrink-0" />
+                            <XCircle className="h-4 w-4 text-destructive shrink-0" />
                             <span className="text-xs text-destructive">{vanityVerification.error}</span>
                           </div>
                           <Button
@@ -601,7 +603,7 @@ export function IotaProfileEditModal({
             </div>
             
             {/* Sticky Profile Footer */}
-            <div className="flex justify-end gap-3 p-6 pt-4 border-t bg-background flex-shrink-0">
+            <div className="flex justify-end gap-3 p-6 pt-4 border-t bg-background shrink-0">
               <Button variant="outline" onClick={() => requestClose()} disabled={isPending}>
                 Cancel
               </Button>

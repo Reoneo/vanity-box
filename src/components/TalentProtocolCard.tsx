@@ -5,9 +5,9 @@ import { TalentProtocolModal } from './TalentProtocolModal';
 import { callEdge } from '@/lib/supaInvoke';
 
 interface TalentProtocolCardProps {
-  wallet?: string;
-  ens?: string;
-  talentId?: string;
+  wallet?: string | undefined;
+  ens?: string | undefined;
+  talentId?: string | undefined;
 }
 
 interface TalentScores {
@@ -92,7 +92,7 @@ export const TalentProtocolCard = ({ wallet, ens, talentId }: TalentProtocolCard
     <>
       <Card 
         onClick={handleCardClick}
-        className="p-4 bg-white dark:bg-zinc-900 border border-border/50 rounded-2xl shadow-sm cursor-pointer hover:shadow-md hover:border-[#D4AF37]/50 transition-all duration-200"
+        className="p-4 bg-white dark:bg-zinc-900 border border-border/50 rounded-2xl shadow-xs cursor-pointer hover:shadow-md hover:border-[#D4AF37]/50 transition-all duration-200"
       >
         {/* Header */}
         <div className="flex items-center gap-2 mb-4">

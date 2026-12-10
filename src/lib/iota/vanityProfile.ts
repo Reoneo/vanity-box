@@ -38,7 +38,7 @@ export interface ProfileNotarization {
   sha256Hash: string;
   notarizedAt: string;
   gatewayUrl: string;
-  verified?: boolean;
+  verified?: boolean | undefined;
 }
 
 // Convert platform code to human-readable name
@@ -80,7 +80,7 @@ export async function saveProfileToIPFS(
     ipfsCid: string;
     sha256Hash: string;
     gatewayUrl: string;
-    error?: string;
+    error?: string | undefined;
   }>('upload-profile-ipfs', {
     iotaName,
     walletAddress,
@@ -99,7 +99,7 @@ export async function saveProfileToIPFS(
   // Step 2: Notarize on IOTA
   const notarizeResult = await callEdge<{
     success: boolean;
-    error?: string;
+    error?: string | undefined;
   }>('notarize-profile-iota', {
     iotaName,
     walletAddress,
@@ -128,19 +128,19 @@ export async function verifyProfileIntegrity(
   verified: boolean;
   reason: string;
   message: string;
-  ipfsCid?: string;
-  notarizedAt?: string;
-  profile?: OnchainProfileData | null;
-  gatewayUrl?: string;
+  ipfsCid?: string | undefined;
+  notarizedAt?: string | undefined;
+  profile?: OnchainProfileData | null | undefined;
+  gatewayUrl?: string | undefined;
 }> {
   const result = await callEdge<{
     verified: boolean;
     reason: string;
     message: string;
-    ipfsCid?: string;
-    notarizedAt?: string;
-    profile?: any;
-    gatewayUrl?: string;
+    ipfsCid?: string | undefined;
+    notarizedAt?: string | undefined;
+    profile?: any | undefined;
+    gatewayUrl?: string | undefined;
   }>('verify-profile-integrity', { iotaName });
 
   return result;

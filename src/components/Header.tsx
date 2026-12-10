@@ -12,7 +12,7 @@ import { Moon, Sun, Search, Mail, Send, Linkedin, Twitter, Home } from "lucide-r
 import { useTheme } from "next-themes";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { MiniKit } from "@worldcoin/minikit-js";
 import { isTelegramWebView } from "@/lib/telegram";
 import { toast } from "sonner";
@@ -97,7 +97,7 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
     window.addEventListener("scroll", handleScroll);
     window.addEventListener("mint-window-open", handleMintOpen);
     window.addEventListener("mint-window-close", handleMintClose);
-    window.addEventListener("wallet-connected", handleWalletConnected);
+    window.addEventListener("wallet-connected", handleWalletConnected as EventListener);
     window.addEventListener("wallet-disconnected", handleWalletDisconnected);
     window.addEventListener("show-my-ids", handleShowMyIds);
     window.addEventListener("back-to-domains", handleHideMyIds);
@@ -108,7 +108,7 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("mint-window-open", handleMintOpen);
       window.removeEventListener("mint-window-close", handleMintClose);
-      window.removeEventListener("wallet-connected", handleWalletConnected);
+      window.removeEventListener("wallet-connected", handleWalletConnected as EventListener);
       window.removeEventListener("wallet-disconnected", handleWalletDisconnected);
       window.removeEventListener("show-my-ids", handleShowMyIds);
       window.removeEventListener("back-to-domains", handleHideMyIds);

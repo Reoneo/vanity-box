@@ -112,7 +112,7 @@ export function NameSearchCarousel({ searchQuery }: NameSearchCarouselProps) {
                 className={`flex flex-col items-center ${shouldGrey ? 'opacity-50' : ''}`}
               >
                 <div className={`
-                  relative w-11 h-11 md:w-13 md:h-13 rounded-full overflow-hidden border-2 bg-background shadow-sm
+                  relative w-11 h-11 md:w-13 md:h-13 rounded-full overflow-hidden border-2 bg-background shadow-xs
                   ${item.isActive ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/30' : 'border-border/40'}
                 `}>
                   <img src={item.avatar} alt={fullName} className="w-full h-full object-cover" />
@@ -200,11 +200,11 @@ export function NameSearchCarousel({ searchQuery }: NameSearchCarouselProps) {
             <p className="text-xs font-medium text-foreground mb-2">Register {cleanLabel}.Vanity.iota and instantly get:</p>
             <ul className="space-y-1.5">
               <li className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Check className="w-3 h-3 text-[#D4AF37] flex-shrink-0" />
+                <Check className="w-3 h-3 text-[#D4AF37] shrink-0" />
                 <span>Onchain identity on IOTA</span>
               </li>
               <li className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Check className="w-3 h-3 text-[#D4AF37] flex-shrink-0" />
+                <Check className="w-3 h-3 text-[#D4AF37] shrink-0" />
                 <span><strong>{cleanLabel}.Vanity.box</strong> DNS redirect to your profile</span>
               </li>
             </ul>

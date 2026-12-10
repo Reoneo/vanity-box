@@ -6,7 +6,7 @@ import { RefreshCw, Image, Grid3X3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface WorldchainNFTSectionProps {
-  walletAddress?: string;
+  walletAddress?: string | undefined;
 }
 
 export const WorldchainNFTSection: React.FC<WorldchainNFTSectionProps> = ({ walletAddress }) => {

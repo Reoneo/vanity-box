@@ -5,27 +5,27 @@ export interface UdBadgeItem {
   code: string;
   name: string;
   logo: string;
-  description?: string;
-  linkUrl?: string;
-  count?: number | null;
-  type?: string;
-  holdersCount?: number | null;
-  sponsor?: any;
-  gallery?: any;
-  marketplace?: any;
-  contracts?: any;
-  social?: any;
-  coverPhoto?: string;
-  videoUrl?: string;
-  groupChatId?: string;
+  description?: string | undefined;
+  linkUrl?: string | undefined;
+  count?: number | null | undefined;
+  type?: string | undefined;
+  holdersCount?: number | null | undefined;
+  sponsor?: any | undefined;
+  gallery?: any | undefined;
+  marketplace?: any | undefined;
+  contracts?: any | undefined;
+  social?: any | undefined;
+  coverPhoto?: string | undefined;
+  videoUrl?: string | undefined;
+  groupChatId?: string | undefined;
 }
 
 interface ReputationModalProps {
   open: boolean;
   onClose: () => void;
-  identity?: string;
-  avatarUrl?: string | null;
-  headerImageUrl?: string | null;
+  identity?: string | undefined;
+  avatarUrl?: string | null | undefined;
+  headerImageUrl?: string | null | undefined;
   hasTalent: boolean;
   talentScore: number | null;
   talentCreatorScore: number | null;
@@ -79,14 +79,14 @@ export const ReputationModal = ({
     >
       {/* Header — mirrors NFTs overlay style */}
       <div
-        className="relative w-full h-10 bg-cover bg-center flex-shrink-0 overflow-hidden"
+        className="relative w-full h-10 bg-cover bg-center shrink-0 overflow-hidden"
         style={headerImageUrl ? { backgroundImage: `url(${headerImageUrl})` } : undefined}
       >
         <div className="absolute inset-0 flex items-center justify-between px-4">
           {category !== "main" ? (
             <button
               onClick={() => setCategory("main")}
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-sm"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-xs"
               aria-label="Back to reputation"
             >
               <ChevronDown className="w-[18px] h-[18px] text-black rotate-90" />
@@ -94,7 +94,7 @@ export const ReputationModal = ({
           ) : (
             <div className="w-9" />
           )}
-          <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-sm max-w-[60%]">
+          <div className="px-4 py-1.5 rounded-full bg-background/80 backdrop-blur-xs max-w-[60%]">
             <h3 className="text-base font-bold text-black dark:text-white truncate">{headerTitle}</h3>
           </div>
           <button
@@ -102,7 +102,7 @@ export const ReputationModal = ({
               setCategory("main");
               onClose();
             }}
-            className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-sm"
+            className="w-9 h-9 flex items-center justify-center rounded-full bg-background/80 hover:bg-background dark:bg-[#D4AF37] dark:hover:bg-[#B8860B] transition-all backdrop-blur-xs"
             aria-label="Close Reputation"
           >
             <X className="w-[18px] h-[18px] text-black" />
@@ -129,7 +129,7 @@ export const ReputationModal = ({
                       </p>
                     </div>
                   </div>
-                  <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                 </div>
               </button>
             )}
@@ -149,7 +149,7 @@ export const ReputationModal = ({
                       </p>
                     </div>
                   </div>
-                  <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                 </div>
               </button>
             )}
@@ -194,7 +194,7 @@ export const ReputationModal = ({
                       </div>
                     </div>
                   </div>
-                  <ChevronDown className="w-5 h-5 text-black -rotate-90 flex-shrink-0" />
+                  <ChevronDown className="w-5 h-5 text-black -rotate-90 shrink-0" />
                 </div>
               </button>
             )}
@@ -247,7 +247,7 @@ export const ReputationModal = ({
 
       {selectedBadge && (
         <div
-          className="fixed inset-0 z-[9999] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-[9999] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
           onClick={() => setSelectedBadge(null)}
           role="dialog"
           aria-modal="true"
@@ -273,7 +273,7 @@ export const ReputationModal = ({
 
             <div className="p-5 space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-2xl overflow-hidden bg-muted flex items-center justify-center flex-shrink-0 border border-[#D4AF37]/40">
+                <div className="w-16 h-16 rounded-2xl overflow-hidden bg-muted flex items-center justify-center shrink-0 border border-[#D4AF37]/40">
                   {selectedBadge.logo ? (
                     <img src={selectedBadge.logo} alt={selectedBadge.name} className="w-full h-full object-cover" />
                   ) : (

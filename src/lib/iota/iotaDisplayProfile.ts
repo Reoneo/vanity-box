@@ -15,9 +15,9 @@ export type Web3BioLikeProfile = {
   description: string | null;
   website: string | null;
   url: string | null;
-  email?: string | null;
+  email?: string | null | undefined;
   links: Record<string, any>;
-  iotaDomain?: string;
+  iotaDomain?: string | undefined;
 };
 
 function normalizeUrlMaybe(url: string | null | undefined): string | null {
@@ -69,7 +69,7 @@ export function makeIotaDisplayProfile(args: {
   base: any;
   iotaOnchainProfile: OnchainProfileData;
   identity: string; // e.g. "brah.vanity.iota"
-  ownerAddress?: string | null;
+  ownerAddress?: string | null | undefined;
 }): Web3BioLikeProfile {
   const { base, iotaOnchainProfile, identity, ownerAddress } = args;
 
