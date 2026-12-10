@@ -1,4 +1,5 @@
 import { fetchEnsDomains } from "@/lib/ensDomainsFetch";
+import { profileShareUrl } from '@/lib/profileShare';
 import './Dock.css';
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -1989,7 +1990,7 @@ export const ProfileCard = ({
   const handleShareProfile = async () => {
     const identifier = (searchedIdentity || web3BioProfile?.identity || iotaOwnerAddress || linkedEvmAddress || '').toString();
     if (!identifier) return;
-    const url = `${window.location.origin}/${identifier}`;
+    const url = profileShareUrl('https://vanity.box', identifier);
 
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {

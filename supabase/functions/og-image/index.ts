@@ -162,11 +162,29 @@ serve(async (req) => {
         const head = await fetchWithTimeout(avatar, { method: 'HEAD' }, 4000);
         const ct = head.headers.get('content-type') || '';
         if (head.ok && (ct.startsWith('image/') && !ct.includes('svg'))) {
-          return Response.redirect(avatar, 302);
+          // Same large 1200x630 card as the homepage preview, showing only
+          // the avatar centred on black (link previews show square images small).
+          const wide = `https://wsrv.nl/?url=${encodeURIComponent(avatar)}&w=1200&h=630&fit=contain&cbg=000000&output=jpg&q=85`;
+          return new Response(null, {
+            status: 302,
+            headers: { ...corsHeaders, Location: wide, 'Cache-Control': 'public, max-age=3600, s-maxage=3600' },
+          });
         }
       } catch {
         // Fall through to SVG fallback
       }
+    }
+
+    // No usable avatar: link previews cannot show SVG, so use the homepage card.
+    if (url.searchParams.get('format') !== 'svg') {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          ...corsHeaders,
+          Location: 'https://vanity.box/__l5e/assets-v1/01db8d78-2e8c-469d-8ef1-29b8840e7e8f/vanity-sharing-full.jpg',
+          'Cache-Control': 'public, max-age=600',
+        },
+      });
     }
 
     // Embed avatar as data URI for reliable rasterization by social previews.

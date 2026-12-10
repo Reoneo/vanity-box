@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import sharingImage from "@/assets/vanity-sharing.jpg.asset.json";
+import { profilePreviewImageUrl } from "@/lib/profileShare";
 
 interface DynamicMetaTagsProps {
   username?: string;
@@ -21,16 +22,15 @@ export const DynamicMetaTags: React.FC<DynamicMetaTagsProps> = ({
 
   const title = username ? `${displayName || username} — Vanity ID | Web3 Profile` : "Wallet iD's & Blockchain Profiles";
 
-  const desc = description || (username
+  // Profile previews stay clean: a generic line, never the bio.
+  const desc = username
     ? `Explore ${displayName || username}'s Vanity ID: linked blockchain wallets, social links, NFTs and Web3 activity on Vanity.box.`
-    : "Vanity connects blockchain wallets, readable names and digital ID profiles. Explore decentralised Web3 identity, tokens, NFTs and wallet activity.");
+    : "Vanity connects blockchain wallets, readable names and digital ID profiles. Explore decentralised Web3 identity, tokens, NFTs and wallet activity.";
   const currentUrl = `${origin}${typeof window !== "undefined" ? window.location.pathname : "/"}`;
 
-  // Use edge function to generate dynamic OG image
-  // og-image resolves avatar server-side from the username, so social-preview
-  // crawlers (which don't execute JS) get the correct image for any deep link.
+  // Wide avatar card from og-image, keyed only on the name so it stays stable.
   const ogImageUrl = username
-    ? `${supabaseUrl}/functions/v1/og-image?username=${encodeURIComponent(username)}${displayName ? `&displayName=${encodeURIComponent(displayName)}` : ""}`
+    ? profilePreviewImageUrl(supabaseUrl, username)
     : `${origin}${sharingImage.url}`;
 
   return (

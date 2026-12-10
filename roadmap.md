@@ -28,3 +28,8 @@
 - [x] Move section buttons from profile details into the right panel header on desktop only.
 - [x] Compact desktop avatar, social items, token rows and spacing.
 - [x] Verify all six desktop sections switch, real profile social links render, and mobile actions remain unchanged.
+
+# Profile link previews
+- [x] Share profile links in the form that opens (`/name.eth/`) with an avatar-only preview and no bio.
+- [ ] Put the wide avatar preview image live: the preview image service failed to update (platform error); retry the deploy.
+- [ ] Publish so vanity.box serves the new preview details.
