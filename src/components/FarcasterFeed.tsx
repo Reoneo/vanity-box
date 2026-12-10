@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Heart, Loader2, MessageCircle, Repeat2 } from "lucide-react";
+import { Heart, MessageCircle, Repeat2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import farcasterMark from "@/assets/farcaster-arch.png.asset.json";
-import { FarcasterReactions, type ReactionKind } from "@/components/FarcasterReactions";
-import { CastText, FarcasterReplies } from "@/components/FarcasterReplies";
+import type { ReactionKind } from "@/components/FarcasterReactions";
+import { CastText } from "@/components/FarcasterReplies";
 import type { FarcasterCast, FarcasterFeedResponse } from "@/types/farcaster";
 
-interface FarcasterFeedProps {
+export interface FarcasterFeedProps {
   username?: string | undefined;
   fid?: number | undefined;
   walletAddress?: string | undefined;
@@ -32,7 +32,7 @@ async function fetchCasts(body: Record<string, unknown>, signal: AbortSignal): P
 const COUNT_BUTTON =
   "-my-1.5 flex items-center gap-1 rounded-full px-2 py-1.5 transition hover:bg-primary/10 hover:text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-primary";
 
-function CastCard({
+export function CastCard({
   cast,
   onShowComments,
   onShowReactions,
@@ -124,28 +124,25 @@ function CastCard({
 }
 
 /**
- * A profile's Farcaster posts, newest first. More load as the visitor scrolls
- * to the end, until the whole feed has been shown. Renders nothing for
- * profiles with no Farcaster posts.
+ * A profile's Farcaster posts, newest first, loaded a page at a time until
+ * the whole feed has been fetched.
  */
-export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedProps) => {
+export function useFarcasterFeed({ username, fid, walletAddress }: FarcasterFeedProps) {
   const [casts, setCasts] = useState<FarcasterCast[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [resolvedFid, setResolvedFid] = useState<number | null>(null);
-  const [commentsFor, setCommentsFor] = useState<FarcasterCast | null>(null);
-  const [reactionsFor, setReactionsFor] = useState<{ cast: FarcasterCast | null; kind: ReactionKind }>({ cast: null, kind: "likes" });
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     setCasts([]);
     setCursor(null);
     setResolvedFid(null);
-    setCommentsFor(null);
-    setReactionsFor((current) => ({ ...current, cast: null }));
-    if (!username && !fid && !walletAddress) return undefined;
+    if (!username && !fid && !walletAddress) {
+      setLoading(false);
+      return undefined;
+    }
     const controller = new AbortController();
     abortRef.current = controller;
     setLoading(true);
@@ -190,55 +187,5 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
     }
   }, [cursor, resolvedFid, loadingMore]);
 
-  // Load the next page when the end of the list scrolls into view.
-  useEffect(() => {
-    const node = sentinelRef.current;
-    if (!node || !cursor) return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) void loadMore();
-      },
-      { rootMargin: "400px 0px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [cursor, loadMore]);
-
-  if (loading && (username || fid)) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
-        <Loader2 className="w-4 h-4 animate-spin text-[#D4AF37]" /> Loading Farcaster feed…
-      </div>
-    );
-  }
-  if (casts.length === 0) return null;
-
-  return (
-    <section aria-label="Farcaster feed" className="space-y-2">
-      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground text-center">
-        Farcaster feed
-      </h3>
-      {casts.map((cast) => (
-        <CastCard
-          key={cast.hash}
-          cast={cast}
-          onShowComments={() => setCommentsFor(cast)}
-          onShowReactions={(kind) => setReactionsFor({ cast, kind })}
-        />
-      ))}
-      {cursor ? (
-        <div ref={sentinelRef} className="flex items-center justify-center py-4">
-          <Loader2 className="w-5 h-5 animate-spin text-[#D4AF37]" />
-        </div>
-      ) : (
-        <p className="py-3 text-center text-xs text-muted-foreground">End of feed</p>
-      )}
-      <FarcasterReplies cast={commentsFor} onClose={() => setCommentsFor(null)} />
-      <FarcasterReactions
-        cast={reactionsFor.cast}
-        kind={reactionsFor.kind}
-        onClose={() => setReactionsFor((current) => ({ ...current, cast: null }))}
-      />
-    </section>
-  );
-};
+  return { casts, hasMore: Boolean(cursor && resolvedFid), loading, loadingMore, loadMore };
+}

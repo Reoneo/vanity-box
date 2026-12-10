@@ -4,7 +4,7 @@ import { useProfileFavicon } from '@/hooks/useProfileFavicon';
 import { useFirstLoadableImage } from '@/hooks/useFirstLoadableImage';
 import { useSnapshot } from '@/hooks/useSnapshot';
 import { SnapshotPanel, snapshotSummaryLine } from './SnapshotPanel';
-import { FarcasterFeed } from './FarcasterFeed';
+import { ProfileFeed } from './ProfileFeed';
 import { ProfileMediaViewer } from './ProfileMediaViewer';
 import './Dock.css';
 import { Card } from "@/components/ui/card";
@@ -3382,15 +3382,19 @@ export const ProfileCard = ({
                   </div>
                 </div>
 
-                {/* Farcaster feed under the profile details; more posts load as the visitor scrolls */}
+                {/* Farcaster and Bluesky posts under the profile details; more load as the visitor scrolls */}
                 {(() => {
-                  const entry = mergedSocialLinks.find((l) => l.platform?.toLowerCase() === 'farcaster');
-                  const linked = entry && typeof entry.linkData === 'object' ? entry.linkData?.handle : null;
-                  const handle = String(linked || web3BioProfile?.links?.farcaster?.handle || '').replace(/^@/, '').trim();
-                  if (!handle && !effectiveEvmWallet) return null;
+                  const linkedHandle = (platform: string) => {
+                    const entry = mergedSocialLinks.find((l) => l.platform?.toLowerCase() === platform);
+                    const linked = entry && typeof entry.linkData === 'object' ? entry.linkData?.handle : null;
+                    return String(linked || (web3BioProfile?.links as any)?.[platform]?.handle || '').replace(/^@/, '').trim();
+                  };
+                  const handle = linkedHandle('farcaster');
                   return (
                     <div className="px-4 pt-4">
-                      <FarcasterFeed
+                      <ProfileFeed
+                        name={profileName || undefined}
+                        blueskyHandle={linkedHandle('bluesky') || undefined}
                         username={handle || undefined}
                         walletAddress={handle ? undefined : effectiveEvmWallet}
                       />
