@@ -101,7 +101,8 @@
           if (!/^[a-z0-9@_-]+(\.[a-z0-9@_-]+)*$/.test(key)) return;
           var title = name + " \u2014 Vanity ID | Web3 Profile";
           var desc = "Explore " + name + "'s Vanity ID: linked blockchain wallets, social links, NFTs and Web3 activity on Vanity.box.";
-          var image = "https://id.vanity.box/og/" + encodeURIComponent(key) + ".jpg";
+          var image = "https://wsrv.nl/?url=" + encodeURIComponent("id.vanity.box/card/" + encodeURIComponent(key) + ".svg") +
+            "&w=1200&h=630&output=jpg&q=88&default=" + encodeURIComponent(document.head.querySelector('meta[property="og:image"]').getAttribute("content"));
           var set = function (selector, value) {
             var el = document.head.querySelector(selector);
             if (el) el.setAttribute("content", value);
@@ -109,7 +110,7 @@
           document.title = title;
           set('meta[name="description"]', desc);
           set('meta[property="og:type"]', "profile");
-          set('meta[property="og:url"]', "https://vanity.box/" + seg);
+          set('meta[property="og:url"]', "https://vanity.box/" + seg + "/");
           set('meta[property="og:title"]', title);
           set('meta[property="og:description"]', desc);
           set('meta[property="og:image"]', image);

@@ -7,9 +7,9 @@
  * the one place we control the response:
  *   - link-preview fetchers get a small HTML page with the profile's tags;
  *   - people are redirected to https://vanity.box/<name>/;
- *   - the page names the 1200x630 avatar card image directly, because several
- *     preview fetchers do not follow redirects for images; /og/<name>.jpg
- *     redirects to the same card for the app's own client-side tags.
+ *   - /card/<name>.svg draws the 1200x630 card (gold gradient, rounded avatar)
+ *     with the avatar embedded; pages name the wsrv.nl JPG rendering of it
+ *     directly, because preview fetchers need a raster image without redirects.
  */
 
 const SITE = "https://vanity.box";
@@ -76,26 +76,116 @@ export function previewHtml(name, image) {
 </head><body><a href="${e(profileUrl)}">${e(display)} on Vanity.box</a></body></html>`;
 }
 
-/** Wide avatar card URL, or null when the profile has no usable avatar. */
-async function resolveCardUrl(name) {
+/** Card colours: the same gold gradient as the site's header and footer. */
+const GOLD = "#D4AF37";
+const GOLD_LIGHT = "#F4E4BC";
+const CARD_W = 1200;
+const CARD_H = 630;
+// The avatar used to fill the card height; it is now 25% smaller.
+const AVATAR_SIZE = Math.round(CARD_H * 0.75);
+const AVATAR_RADIUS = 64;
+const MAX_AVATAR_BYTES = 3_000_000;
+
+/** Image URL chat apps load: the image service turns the card drawing into a JPG. */
+export function cardImageUrl(name) {
+  const card = `id.vanity.box/card/${encodeURIComponent(name)}.svg`;
+  return `https://wsrv.nl/?url=${encodeURIComponent(card)}&w=${CARD_W}&h=${CARD_H}&output=jpg&q=88&default=${encodeURIComponent(FALLBACK_IMAGE)}`;
+}
+
+/** Raster type from the file's first bytes; null for anything the card cannot embed. */
+export function sniffImageType(bytes) {
+  if (bytes.length < 12) return null;
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return "image/jpeg";
+  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) return "image/gif";
+  if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return "image/webp";
+  return null;
+}
+
+function toBase64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+/** Gold gradient card with the avatar centred, 25% smaller, with rounded corners. */
+export function cardSvg(avatarDataUri) {
+  const x = (CARD_W - AVATAR_SIZE) / 2;
+  const y = (CARD_H - AVATAR_SIZE) / 2;
+  const box = `x="${x}" y="${y}" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${GOLD}"/><stop offset="0.5" stop-color="${GOLD_LIGHT}"/><stop offset="1" stop-color="${GOLD}"/></linearGradient>
+<clipPath id="round"><rect ${box} rx="${AVATAR_RADIUS}" ry="${AVATAR_RADIUS}"/></clipPath>
+</defs>
+<rect width="${CARD_W}" height="${CARD_H}" fill="url(#gold)"/>
+<rect x="${x}" y="${y + 10}" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" rx="${AVATAR_RADIUS}" ry="${AVATAR_RADIUS}" fill="#000000" opacity="0.18"/>
+<rect ${box} rx="${AVATAR_RADIUS}" ry="${AVATAR_RADIUS}" fill="#000000"/>
+<image ${box} preserveAspectRatio="xMidYMid slice" clip-path="url(#round)" xlink:href="${avatarDataUri}"/>
+</svg>`;
+}
+
+/** Card without an avatar: the homepage artwork, full size. */
+export function fallbackSvg(imageDataUri) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}">
+<image x="0" y="0" width="${CARD_W}" height="${CARD_H}" preserveAspectRatio="xMidYMid slice" xlink:href="${imageDataUri}"/>
+</svg>`;
+}
+
+async function imageDataUri(url) {
   try {
-    const r = await fetch(`${OG_IMAGE_FN}?username=${encodeURIComponent(name)}`, {
-      redirect: "manual",
-      signal: AbortSignal.timeout(6000),
-    });
-    const location = r.headers.get("location");
-    if (!location || r.status < 300 || r.status >= 400) return null;
-    if (location.includes("vanity-sharing")) return null;
-    if (location.startsWith("https://wsrv.nl/")) return location;
-    return `https://wsrv.nl/?url=${encodeURIComponent(location)}&w=1200&h=630&fit=contain&cbg=000000&output=jpg&q=85`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(7000) });
+    if (!r.ok) return null;
+    const length = Number(r.headers.get("content-length") || 0);
+    if (length > MAX_AVATAR_BYTES) return null;
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    if (bytes.length > MAX_AVATAR_BYTES) return null;
+    const type = sniffImageType(bytes);
+    return type ? `data:${type};base64,${toBase64(bytes)}` : null;
   } catch {
     return null;
   }
 }
 
-/** The image URL chat apps load: the wide avatar card, else the homepage card. */
-async function previewImageUrl(name) {
-  return (await resolveCardUrl(name)) || FALLBACK_IMAGE;
+/** The profile's own avatar address, or null when it has none. */
+async function resolveAvatarUrl(name) {
+  try {
+    const r = await fetch(`${OG_IMAGE_FN}?username=${encodeURIComponent(name)}`, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(7000),
+    });
+    const location = r.headers.get("location");
+    if (!location || r.status < 300 || r.status >= 400) return null;
+    if (location.includes("vanity-sharing")) return null;
+    if (location.startsWith("https://wsrv.nl/")) return new URL(location).searchParams.get("url");
+    return location;
+  } catch {
+    return null;
+  }
+}
+
+async function cardResponse(name) {
+  const avatarUrl = await resolveAvatarUrl(name);
+  const avatar = avatarUrl ? await imageDataUri(avatarUrl) : null;
+  let svg;
+  if (avatar) {
+    svg = cardSvg(avatar);
+  } else {
+    const banner = await imageDataUri(FALLBACK_IMAGE);
+    if (!banner) return Response.redirect(FALLBACK_IMAGE, 302);
+    svg = fallbackSvg(banner);
+  }
+  return new Response(svg, {
+    status: 200,
+    headers: {
+      "content-type": "image/svg+xml",
+      // Short for cards without an avatar, so a newly set avatar shows up soon.
+      "cache-control": avatar ? "public, max-age=3600" : "public, max-age=300",
+      "access-control-allow-origin": "*",
+    },
+  });
 }
 
 export default {
@@ -103,13 +193,24 @@ export default {
     const url = new URL(request.url);
     const segs = url.pathname.split("/").filter(Boolean);
 
+    if (url.pathname === "/robots.txt") {
+      return new Response("User-agent: *\nAllow: /\n", { headers: { "content-type": "text/plain" } });
+    }
+
+    // Card drawing the image service turns into the preview JPG.
+    if (segs.length === 2 && segs[0] === "card") {
+      const name = parseProfileName(segs[1].replace(/\.svg$/i, ""));
+      if (!name) return new Response("Not found", { status: 404 });
+      return cardResponse(name);
+    }
+
+    // Older image address: send it on to the same card.
     if (segs.length === 2 && segs[0] === "og") {
       const name = parseProfileName(segs[1].replace(/\.jpe?g$/i, ""));
       if (!name) return new Response("Not found", { status: 404 });
-      // The image service refuses requests made from here, so send the app to it.
       return new Response(null, {
         status: 302,
-        headers: { location: await previewImageUrl(name), "cache-control": "public, max-age=600" },
+        headers: { location: cardImageUrl(name), "cache-control": "public, max-age=600" },
       });
     }
 
@@ -119,7 +220,7 @@ export default {
     if (!isPreviewFetcher(request.headers.get("user-agent"))) {
       return Response.redirect(`${SITE}/${encodeURIComponent(name)}/`, 302);
     }
-    return new Response(previewHtml(name, await previewImageUrl(name)), {
+    return new Response(previewHtml(name, cardImageUrl(name)), {
       status: 200,
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" },
     });

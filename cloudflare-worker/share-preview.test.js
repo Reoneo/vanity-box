@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { isPreviewFetcher, parseProfileName, previewHtml } from "./share-preview.js";
+import { cardImageUrl, cardSvg, isPreviewFetcher, parseProfileName, previewHtml, sniffImageType } from "./share-preview.js";
 
 describe("share link worker", () => {
   it("gives every chat app the preview page and sends people to the profile", () => {
@@ -29,5 +29,20 @@ describe("share link worker", () => {
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(html).toContain('<meta property="og:title" content="Vitalik.Eth — Vanity ID | Web3 Profile" />');
     expect(html).toContain('<link rel="canonical" href="https://vanity.box/vitalik.eth/" />');
+  });
+
+  it("draws the avatar 25% smaller, with rounded corners, on the site's gold gradient", () => {
+    const svg = cardSvg("data:image/jpeg;base64,AAAA");
+    expect(svg).toContain('width="473" height="473"'); // 75% of the 630px card height
+    expect(svg).toContain('rx="64"');
+    expect(svg).toContain('stop-color="#D4AF37"');
+    expect(svg).toContain('stop-color="#F4E4BC"');
+    expect(svg).toContain('clip-path="url(#round)"');
+  });
+
+  it("names a JPG rendering of the card and only embeds images it recognises", () => {
+    expect(new URL(cardImageUrl("vitalik.eth")).searchParams.get("url")).toBe("id.vanity.box/card/vitalik.eth.svg");
+    expect(sniffImageType(new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe("image/jpeg");
+    expect(sniffImageType(new Uint8Array([0x3c, 0x73, 0x76, 0x67, 0, 0, 0, 0, 0, 0, 0, 0]))).toBeNull();
   });
 });

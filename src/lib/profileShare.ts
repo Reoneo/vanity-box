@@ -6,19 +6,27 @@
  */
 export const PROFILE_SHARE_ORIGIN = "https://vanity.box";
 
-/** Host of the avatar card image only; never handed out as a link. */
-const PREVIEW_IMAGE_ORIGIN = "https://id.vanity.box";
+/** Host that draws the avatar card; never handed out as a link. */
+const CARD_HOST = "id.vanity.box";
+const FALLBACK_IMAGE =
+  "https://vanity.box/__l5e/assets-v1/01db8d78-2e8c-469d-8ef1-29b8840e7e8f/vanity-sharing-full.jpg";
 
+/**
+ * Ends with a slash: without it the host answers preview services with
+ * "Not found" for names that contain a dot, so no preview appears.
+ */
 export function profileShareUrl(identifier: string): string {
   const name = identifier.trim().replace(/^\/+|\/+$/g, "").toLowerCase();
-  return `${PROFILE_SHARE_ORIGIN}/${encodeURIComponent(name).replace(/%40/g, "@")}`;
+  return `${PROFILE_SHARE_ORIGIN}/${encodeURIComponent(name).replace(/%40/g, "@")}/`;
 }
 
 /**
- * Wide (1200x630) link-preview image showing only the profile avatar, centred
- * on black, so profile previews use the same large card as the homepage.
- * Keep in sync with the inline preview script in index.html.
+ * Wide (1200x630) link-preview image: the avatar with rounded corners, centred
+ * on the site's gold gradient. Served as a JPG without redirects.
+ * Keep in sync with the inline preview script in index.html and
+ * cloudflare-worker/share-preview.js.
  */
 export function profilePreviewImageUrl(username: string): string {
-  return `${PREVIEW_IMAGE_ORIGIN}/og/${encodeURIComponent(username.trim().toLowerCase())}.jpg`;
+  const card = `${CARD_HOST}/card/${encodeURIComponent(username.trim().toLowerCase())}.svg`;
+  return `https://wsrv.nl/?url=${encodeURIComponent(card)}&w=1200&h=630&output=jpg&q=88&default=${encodeURIComponent(FALLBACK_IMAGE)}`;
 }
