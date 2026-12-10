@@ -49,6 +49,8 @@ export interface FarcasterCast {
     image_url?: string | undefined;
   } | null;
   mentioned_profiles: FarcasterUser[];
+  /** Replies to this post, when a conversation was loaded with them. */
+  direct_replies?: FarcasterCast[];
 }
 
 export interface FarcasterFeedResponse {

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ExternalLink, Heart, Loader2, MessageCircle, Repeat2 } from "lucide-react";
+import { Heart, Loader2, MessageCircle, Repeat2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import farcasterMark from "@/assets/farcaster-arch.png.asset.json";
+import { FarcasterReactions, type ReactionKind } from "@/components/FarcasterReactions";
 import { CastText, FarcasterReplies } from "@/components/FarcasterReplies";
 import type { FarcasterCast, FarcasterFeedResponse } from "@/types/farcaster";
 
@@ -27,7 +29,18 @@ async function fetchCasts(body: Record<string, unknown>, signal: AbortSignal): P
   return { casts: Array.isArray(data.casts) ? data.casts : [], next: data.next ?? null };
 }
 
-function CastCard({ cast, onShowComments }: { cast: FarcasterCast; onShowComments: () => void }) {
+const COUNT_BUTTON =
+  "-my-1.5 flex items-center gap-1 rounded-full px-2 py-1.5 transition hover:bg-primary/10 hover:text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-primary";
+
+function CastCard({
+  cast,
+  onShowComments,
+  onShowReactions,
+}: {
+  cast: FarcasterCast;
+  onShowComments: () => void;
+  onShowReactions: (kind: ReactionKind) => void;
+}) {
   const embeds = Array.isArray(cast.embeds) ? cast.embeds : [];
   const isImage = (e: FarcasterCast["embeds"][number]) =>
     e?.metadata?.content_type?.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(e?.url || "");
@@ -53,9 +66,9 @@ function CastCard({ cast, onShowComments }: { cast: FarcasterCast; onShowComment
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Open on Farcaster"
-          className="w-8 h-8 flex items-center justify-center rounded-full text-muted-foreground hover:text-[#D4AF37]"
+          className="w-8 h-8 flex items-center justify-center rounded-full transition hover:bg-primary/10"
         >
-          <ExternalLink className="w-4 h-4" />
+          <img src={farcasterMark.url} alt="" width={16} height={16} className="w-4 h-4 object-contain" />
         </a>
       </div>
 
@@ -77,24 +90,34 @@ function CastCard({ cast, onShowComments }: { cast: FarcasterCast; onShowComment
         />
       )}
 
-      <div className="mt-2 flex items-center gap-5 text-xs text-muted-foreground tabular-nums">
+      <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
         <button
           type="button"
           onClick={onShowComments}
           aria-label={`View ${cast.replies?.count ?? 0} comments`}
-          className="-my-1.5 -ml-2 flex items-center gap-1 rounded-full px-2 py-1.5 transition hover:bg-primary/10 hover:text-primary"
+          className={`-ml-2 ${COUNT_BUTTON}`}
         >
           <MessageCircle className="w-3.5 h-3.5" />
           {cast.replies?.count ?? 0}
         </button>
-        <span className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onShowReactions("recasts")}
+          aria-label={`View ${cast.reactions?.recasts_count ?? 0} reposts`}
+          className={COUNT_BUTTON}
+        >
           <Repeat2 className="w-3.5 h-3.5" />
           {cast.reactions?.recasts_count ?? 0}
-        </span>
-        <span className="flex items-center gap-1">
+        </button>
+        <button
+          type="button"
+          onClick={() => onShowReactions("likes")}
+          aria-label={`View ${cast.reactions?.likes_count ?? 0} likes`}
+          className={COUNT_BUTTON}
+        >
           <Heart className="w-3.5 h-3.5" />
           {cast.reactions?.likes_count ?? 0}
-        </span>
+        </button>
       </div>
     </article>
   );
@@ -112,6 +135,7 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
   const [loadingMore, setLoadingMore] = useState(false);
   const [resolvedFid, setResolvedFid] = useState<number | null>(null);
   const [commentsFor, setCommentsFor] = useState<FarcasterCast | null>(null);
+  const [reactionsFor, setReactionsFor] = useState<{ cast: FarcasterCast | null; kind: ReactionKind }>({ cast: null, kind: "likes" });
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -120,6 +144,7 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
     setCursor(null);
     setResolvedFid(null);
     setCommentsFor(null);
+    setReactionsFor((current) => ({ ...current, cast: null }));
     if (!username && !fid && !walletAddress) return undefined;
     const controller = new AbortController();
     abortRef.current = controller;
@@ -194,7 +219,12 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
         Farcaster feed
       </h3>
       {casts.map((cast) => (
-        <CastCard key={cast.hash} cast={cast} onShowComments={() => setCommentsFor(cast)} />
+        <CastCard
+          key={cast.hash}
+          cast={cast}
+          onShowComments={() => setCommentsFor(cast)}
+          onShowReactions={(kind) => setReactionsFor({ cast, kind })}
+        />
       ))}
       {cursor ? (
         <div ref={sentinelRef} className="flex items-center justify-center py-4">
@@ -204,6 +234,11 @@ export const FarcasterFeed = ({ username, fid, walletAddress }: FarcasterFeedPro
         <p className="py-3 text-center text-xs text-muted-foreground">End of feed</p>
       )}
       <FarcasterReplies cast={commentsFor} onClose={() => setCommentsFor(null)} />
+      <FarcasterReactions
+        cast={reactionsFor.cast}
+        kind={reactionsFor.kind}
+        onClose={() => setReactionsFor((current) => ({ ...current, cast: null }))}
+      />
     </section>
   );
 };
