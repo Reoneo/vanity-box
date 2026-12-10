@@ -301,43 +301,65 @@ async function linkedProfileMedia(wallets) {
   const raw = String(linked?.iotaName || "").toLowerCase();
   if (!raw) return { avatar: null, banner: null };
   const wallet = raw.replace(/\.iota$/, "");
-  if (IOTA_WALLET_REGEX.test(wallet)) {
-    // Slow: it reads the saved profile from IPFS and checks it, often 4-7 seconds.
-    const result = await backend("verify-profile-integrity", { iotaName: wallet }, 15000);
-    return savedProfileMedia(result?.verified ? result.profile : null);
-  }
+  if (IOTA_WALLET_REGEX.test(wallet)) return walletProfileMedia(wallet);
   const result = await backend("get-iota-onchain-profile", { name: raw.endsWith(".iota") ? raw : `${raw}.iota` });
   return savedProfileMedia(result?.success ? result.profile : null);
 }
 
+/** The saved Vanity profile of a raw IOTA wallet address. */
+async function walletProfileMedia(wallet) {
+  // Slow: it reads the saved profile from IPFS and checks it, often 4-7 seconds.
+  const result = await backend("verify-profile-integrity", { iotaName: wallet }, 15000);
+  return savedProfileMedia(result?.verified ? result.profile : null);
+}
+
+/**
+ * What the profile page shows, for every kind of address it opens:
+ *   avatar: the linked Vanity profile's picture first, then the name's own;
+ *   header: the name's own first, then the linked Vanity profile's.
+ */
+export function pageMedia(own, linked) {
+  return { avatar: linked.avatar || own.avatar || null, banner: own.banner || linked.banner || null };
+}
+
 async function resolveProfileMedia(name) {
+  // A raw IOTA wallet: its saved Vanity profile is all there is.
+  if (IOTA_WALLET_REGEX.test(name)) return walletProfileMedia(name);
+  if (name.endsWith(".iota")) {
+    const [saved, avatar] = await Promise.all([
+      backend("get-iota-onchain-profile", { name }),
+      resolveAvatarUrl(name),
+    ]);
+    return pageMedia({ avatar, banner: null }, savedProfileMedia(saved?.success ? saved.profile : null));
+  }
   if (name.endsWith(".vanity")) {
     const encoded = encodeURIComponent(name);
     const [profile, metadata] = await Promise.all([
       json(`https://api.unstoppabledomains.com/profile/public/${encoded}`),
       json(`https://api.unstoppabledomains.com/metadata/${encoded}`),
     ]);
-    const own = vanityMedia(profile, metadata);
-    // Same order as the profile page: the linked Vanity profile's pictures first.
-    const linked = await linkedProfileMedia(ownerWallets(profile));
-    return { avatar: linked.avatar || own.avatar, banner: linked.banner || own.banner };
+    return pageMedia(vanityMedia(profile, metadata), await linkedProfileMedia(ownerWallets(profile)));
   }
-  const [avatar, banner] = await Promise.all([resolveAvatarUrl(name), resolveBannerUrl(name)]);
-  return { avatar, banner };
+  const [avatar, own] = await Promise.all([resolveAvatarUrl(name), resolveBannerAndWallets(name)]);
+  return pageMedia({ avatar, banner: own.banner }, await linkedProfileMedia(own.wallets));
 }
 
-/** The profile's own header banner, or null when it has none. */
-async function resolveBannerUrl(name) {
+const EVM_WALLET_REGEX = /^0x[a-f0-9]{40}$/;
+
+/** The profile's own header banner (null when it has none) and the wallets behind the name. */
+async function resolveBannerAndWallets(name) {
   const [bio, ud] = await Promise.all([
     json(`https://api.web3.bio/profile/${encodeURIComponent(name)}`),
-    /\.(eth|box|hl|iota)$/.test(name) ? null : json(`https://api.unstoppabledomains.com/profile/public/${encodeURIComponent(name)}`),
+    /\.(eth|box|hl|iota)$/.test(name) || EVM_WALLET_REGEX.test(name) ? null : json(`https://api.unstoppabledomains.com/profile/public/${encodeURIComponent(name)}`),
   ]);
-  if (Array.isArray(bio)) {
-    const own = bio.find((p) => p && String(p.identity).toLowerCase() === name && p.header);
-    if (own) return mediaUrl(own.header);
-  }
+  const entries = Array.isArray(bio) ? bio.filter(Boolean) : [];
+  const own = entries.find((p) => String(p.identity).toLowerCase() === name);
+  const wallets = [name, own?.address, entries[0]?.address, ...ownerWallets(ud)]
+    .map((a) => String(a || "").toLowerCase())
+    .filter((a) => EVM_WALLET_REGEX.test(a));
   const profile = ud && ud.profile;
-  return profile ? mediaUrl(profile.coverPath || profile.coverUrl) : null;
+  const banner = (own?.header && mediaUrl(own.header)) || (profile ? mediaUrl(profile.coverPath || profile.coverUrl) : null);
+  return { banner, wallets: [...new Set(wallets)] };
 }
 
 /** Banner for the card background; the drawing crops it to fill the card. */

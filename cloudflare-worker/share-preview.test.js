@@ -1,5 +1,5 @@
 import { describe, expect, it, spyOn } from "bun:test";
-import { buildCard, vanityMedia, cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, sniffImageType } from "./share-preview.js";
+import { buildCard, pageMedia, vanityMedia, cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, sniffImageType } from "./share-preview.js";
 
 describe("share link worker", () => {
   it("gives every chat app the preview page and sends people to the profile", () => {
@@ -114,5 +114,13 @@ describe(".vanity preview images", () => {
       expect(requested).toContain("https://img.example/header.jpg");
       expect(requested).not.toContain(defaultBannerUrl("mrs.vanity"));
     } finally { fetchMock.mockRestore(); }
+  });
+
+  it("puts the linked profile's avatar first and the name's own header first, like the profile page", () => {
+    const own = { avatar: "https://own/avatar", banner: "https://own/header" };
+    const linked = { avatar: "https://linked/avatar", banner: "https://linked/header" };
+    expect(pageMedia(own, linked)).toEqual({ avatar: "https://linked/avatar", banner: "https://own/header" });
+    expect(pageMedia({ avatar: null, banner: null }, linked)).toEqual(linked);
+    expect(pageMedia(own, { avatar: null, banner: null })).toEqual(own);
   });
 });

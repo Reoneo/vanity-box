@@ -2,7 +2,8 @@
 - Raw IOTA wallet searches select their display domain only from UD NFTs fetched for the linked EVM wallet, then hydrate that domain using the shared resolver; preserve the original search URL and native IOTA asset address to unify both entry points without treating IOTA addresses as EVM addresses.
 
 # Search metadata
-- Resolve .vanity preview media directly from the UD public profile and authoritative metadata records, excluding generated domain artwork; this preserves IPFS owner images without relying on the legacy avatar service.
+- The preview card must show what the profile page shows: avatar = linked Vanity (IOTA/IPFS) profile first, then the name's own; header = the name's own first, then the linked profile's (`pageMedia` in `cloudflare-worker/share-preview.js`). The linked profile is found from the name's wallets via the `get-iota-name-by-evm`, `verify-profile-integrity` and `get-iota-onchain-profile` functions; for .vanity the own media come from the UD public profile and metadata records, never UD's generated artwork.
+- Owner pictures sit on slow or unreliable hosts: the card worker asks for them like a browser, retries through an image relay, keeps a month-long copy per picture address, and keeps a card with a missing picture only briefly. `ProfileCard` requests the card when a profile opens so it is drawn before the link is pasted.
 - `src/lib/seo.ts` builds every page's head (`pageHead`, `profileHead`) and reuses the uploaded sharing-image pointer; favicons stay real files in public so crawlers can fetch them.
 - Each route's `head()` emits the single canonical for its own path on the primary domain; identity enrichment must never rewrite the searched page's identity.
 - Keep homepage metadata accurate and profile descriptions aligned between `profileHead` and the Cloudflare worker; never add invisible keyword-targeted content as an SEO substitute for visitor-visible content.

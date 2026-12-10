@@ -31,7 +31,9 @@
 
 # Profile link previews
 - [x] Share the profile's own vanity.box address (no id.vanity.box link) with an avatar-only preview and no bio.
-- [ ] Publish so vanity.box serves the profile preview details.
+- [x] Publish so vanity.box serves the profile preview details.
+- [x] Preview picture shows the linked profile's avatar and header (Mrs.Vanity), for names, wallets and .iota alike.
+- [ ] Publish so shared links name the refreshed picture (version 9) and prepare it when a profile opens; waits on the owner.
 - [ ] Avatar previews in apps that never run the page (WhatsApp, iMessage, Signal): needs the owner to reconnect vanity.box in Project Settings → Domains with "Uses Cloudflare or similar proxy", then switch the Cloudflare records to proxied so the preview worker runs on vanity.box itself.
 
 # App upgrade for profile previews
