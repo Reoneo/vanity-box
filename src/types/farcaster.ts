@@ -24,6 +24,11 @@ export interface FarcasterEmbed {
       width_px?: number | undefined;
       height_px?: number | undefined;
     };
+    html?: {
+      ogTitle?: string;
+      ogDescription?: string;
+      ogImage?: string | Array<string | { url: string }>;
+    };
   };
 }
 

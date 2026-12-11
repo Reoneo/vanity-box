@@ -6,6 +6,8 @@ import farcasterMark from "@/assets/farcaster-arch.png.asset.json";
 import type { ReactionKind } from "@/components/FarcasterReactions";
 import { CastText } from "@/components/FarcasterReplies";
 import type { FarcasterCast, FarcasterFeedResponse } from "@/types/farcaster";
+import { PostLinkPreview } from "@/components/PostLinkPreview";
+import { farcasterPreviews } from "@/lib/postPreview";
 
 export interface FarcasterFeedProps {
   username?: string | undefined;
@@ -46,6 +48,7 @@ export function CastCard({
   const isImage = (e: FarcasterCast["embeds"][number]) =>
     e?.metadata?.content_type?.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(e?.url || "");
   const image = embeds.find(isImage);
+  const previews = farcasterPreviews(embeds);
   return (
     <article className="rounded-2xl border border-primary/30 bg-card p-3 text-left">
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
@@ -90,6 +93,8 @@ export function CastCard({
           }}
         />
       )}
+
+      {previews.map((preview) => <PostLinkPreview key={preview.url} preview={preview} />)}
 
       <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
         <Button variant="ghost"

@@ -1,3 +1,5 @@
+import { webUrl, type PostPreview } from "@/lib/postPreview";
+
 /** Bluesky's public read service: no key, and its limit is per visitor. */
 const BLUESKY_API = "https://public.api.bsky.app/xrpc";
 
@@ -12,6 +14,7 @@ export interface BlueskyPost {
   /** True when the profile reposted someone else's post. */
   reposted: boolean;
   image: string | null;
+  preview: PostPreview | null;
   replyCount: number;
   repostCount: number;
   likeCount: number;
@@ -57,6 +60,18 @@ function firstImage(embed: any): string | null {
   return found || null;
 }
 
+function externalPreview(embed: any): PostPreview | null {
+  const external = embed?.external ?? embed?.media?.external;
+  const url = webUrl(external?.uri);
+  if (!url) return null;
+  return {
+    url,
+    image: webUrl(external?.thumb),
+    title: text(external?.title),
+    description: text(external?.description),
+  };
+}
+
 /** One entry of Bluesky's author feed as a post card; null when it is unusable. */
 export function toBlueskyPost(entry: any): BlueskyPost | null {
   const post = entry?.post;
@@ -79,6 +94,7 @@ export function toBlueskyPost(entry: any): BlueskyPost | null {
     },
     reposted,
     image: firstImage(post.embed),
+    preview: externalPreview(post.embed),
     replyCount: count(post.replyCount),
     repostCount: count(post.repostCount),
     likeCount: count(post.likeCount),

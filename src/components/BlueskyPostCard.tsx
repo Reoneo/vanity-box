@@ -3,6 +3,7 @@ import { formatDistanceToNow } from "date-fns";
 import blueskyMark from "@/assets/bluesky-butterfly.png.asset.json";
 import { CastText } from "@/components/FarcasterReplies";
 import type { BlueskyPost } from "@/lib/bluesky";
+import { PostLinkPreview } from "@/components/PostLinkPreview";
 
 /** One Bluesky post, laid out like a Farcaster post. */
 export function BlueskyPostCard({ post }: { post: BlueskyPost }) {
@@ -58,6 +59,8 @@ export function BlueskyPostCard({ post }: { post: BlueskyPost }) {
           }}
         />
       )}
+
+      {post.preview && <PostLinkPreview preview={post.preview} />}
 
       <div className="mt-2 flex items-center gap-6 text-xs text-muted-foreground tabular-nums">
         <span className="flex items-center gap-1" aria-label={`${post.replyCount} replies`}>

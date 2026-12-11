@@ -85,3 +85,7 @@
 - [x] Bluesky domain/linked-handle lookup and uploaded butterfly icon.
 - [x] Feed dropdown with All, Farcaster and Bluesky; chronological merged pagination.
 - [x] Verified the menu, real Bluesky pagination (25 to 50), and both networks in All on a phone-sized preview; Bluesky account lookup mapped to Jay for this UI test.
+
+# Post link preview images (11 Dec 2026)
+- [x] Show network-provided link preview images, titles and descriptions in Farcaster and Bluesky posts.
+- [x] Parsing tests pass; real Farcaster image verified on Vitalik.Eth and real Jay Bluesky image verified via account mapping in the phone preview.
