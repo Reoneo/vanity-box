@@ -80,3 +80,8 @@
 - [x] Cleaner Farcaster comments window.
 - [x] Unstoppable names show their avatar in link previews (worker deployed, card version 10).
 - [ ] Publish so shared links point at card version 10 (owner).
+
+# Bluesky feed (10 Dec 2026)
+- [x] Bluesky domain/linked-handle lookup and uploaded butterfly icon.
+- [x] Feed dropdown with All, Farcaster and Bluesky; chronological merged pagination.
+- [x] Verified the menu, real Bluesky pagination (25 to 50), and both networks in All on a phone-sized preview; Bluesky account lookup mapped to Jay for this UI test.

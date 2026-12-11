@@ -7,6 +7,7 @@ import { CastCard, useFarcasterFeed, type FarcasterFeedProps } from "@/component
 import { FarcasterReactions, type ReactionKind } from "@/components/FarcasterReactions";
 import { FarcasterReplies } from "@/components/FarcasterReplies";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import { useBlueskyFeed } from "@/hooks/useBlueskyFeed";
 import { blueskyHandleCandidates, type BlueskyPost } from "@/lib/bluesky";
 import { mergeFeeds } from "@/lib/feed";
@@ -99,7 +100,7 @@ export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress 
   if (loading && !hasAnyPosts) {
     return (
       <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
-        <Loader2 className="w-4 h-4 animate-spin text-[#D4AF37]" /> Loading feed…
+        <Loader2 className="w-4 h-4 animate-spin text-primary" /> Loading feed…
       </div>
     );
   }
@@ -114,17 +115,18 @@ export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress 
       <div className="flex justify-center">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button
+            <Button
+              variant="ghost"
               type="button"
               aria-label={`Feed: ${current?.label ?? "All"}. Choose which posts to show`}
-              className="flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-card px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition hover:text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex items-center gap-1.5 rounded-full border border-primary/40 bg-card px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition hover:text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
             >
               Feed
               <span className="text-foreground">· {current?.label ?? "All"}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#D4AF37]" />
-            </button>
+              <ChevronDown className="w-3.5 h-3.5 text-primary" />
+            </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="center" className="z-[10000] min-w-44 rounded-xl border-[#D4AF37]/40 p-1">
+          <DropdownMenuContent align="center" className="z-[10000] min-w-44 rounded-xl border-primary/40 p-1">
             {FILTERS.map((option) => (
               <DropdownMenuItem
                 key={option.value}
@@ -137,14 +139,14 @@ export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress 
                   <span />
                 )}
                 {option.label}
-                {option.value === filter ? <Check className="w-4 h-4 text-[#D4AF37]" /> : <span />}
+                {option.value === filter ? <Check className="w-4 h-4 text-primary" /> : <span />}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
-      {merged.items.map((entry) =>
+      {(!waiting ? merged.items : []).map((entry) =>
         entry.source === "farcaster" ? (
           <CastCard
             key={entry.key}
@@ -159,7 +161,7 @@ export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress 
 
       {waiting || merged.loadFrom !== null ? (
         <div ref={sentinelRef} className="flex items-center justify-center py-4">
-          <Loader2 className="w-5 h-5 animate-spin text-[#D4AF37]" />
+          <Loader2 className="w-5 h-5 animate-spin text-primary" />
         </div>
       ) : merged.items.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">

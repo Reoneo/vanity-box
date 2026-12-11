@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Heart, MessageCircle, Repeat2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import farcasterMark from "@/assets/farcaster-arch.png.asset.json";
@@ -46,13 +47,13 @@ export function CastCard({
     e?.metadata?.content_type?.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(e?.url || "");
   const image = embeds.find(isImage);
   return (
-    <article className="rounded-2xl border border-[#D4AF37]/30 bg-card p-3 text-left">
+    <article className="rounded-2xl border border-primary/30 bg-card p-3 text-left">
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
         <img
           src={cast.author.pfp_url}
           alt=""
           loading="lazy"
-          className="w-8 h-8 rounded-full object-cover bg-muted border border-[#D4AF37]/30"
+          className="w-8 h-8 rounded-full object-cover bg-muted border border-primary/30"
         />
         <div className="min-w-0">
           <div className="text-sm font-semibold text-foreground truncate">{cast.author.display_name}</div>
@@ -83,7 +84,7 @@ export function CastCard({
           src={image.url}
           alt="Cast media"
           loading="lazy"
-          className="mt-2 w-full max-h-80 object-cover rounded-xl border border-[#D4AF37]/20 bg-muted"
+          className="mt-2 w-full max-h-80 object-cover rounded-xl border border-primary/20 bg-muted"
           onError={(e) => {
             e.currentTarget.style.display = "none";
           }}
@@ -91,7 +92,7 @@ export function CastCard({
       )}
 
       <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={onShowComments}
           aria-label={`View ${cast.replies?.count ?? 0} comments`}
@@ -99,8 +100,8 @@ export function CastCard({
         >
           <MessageCircle className="w-3.5 h-3.5" />
           {cast.replies?.count ?? 0}
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost"
           type="button"
           onClick={() => onShowReactions("recasts")}
           aria-label={`View ${cast.reactions?.recasts_count ?? 0} reposts`}
@@ -108,8 +109,8 @@ export function CastCard({
         >
           <Repeat2 className="w-3.5 h-3.5" />
           {cast.reactions?.recasts_count ?? 0}
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost"
           type="button"
           onClick={() => onShowReactions("likes")}
           aria-label={`View ${cast.reactions?.likes_count ?? 0} likes`}
@@ -117,7 +118,7 @@ export function CastCard({
         >
           <Heart className="w-3.5 h-3.5" />
           {cast.reactions?.likes_count ?? 0}
-        </button>
+        </Button>
       </div>
     </article>
   );

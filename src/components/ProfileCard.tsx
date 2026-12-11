@@ -3386,7 +3386,7 @@ export const ProfileCard = ({
                 {(() => {
                   const linkedHandle = (platform: string) => {
                     const entry = mergedSocialLinks.find((l) => l.platform?.toLowerCase() === platform);
-                    const linked = entry && typeof entry.linkData === 'object' ? entry.linkData?.handle : null;
+                    const linked = entry ? extractRawHandle(entry.linkData) : null;
                     return String(linked || (web3BioProfile?.links as any)?.[platform]?.handle || '').replace(/^@/, '').trim();
                   };
                   const handle = linkedHandle('farcaster');

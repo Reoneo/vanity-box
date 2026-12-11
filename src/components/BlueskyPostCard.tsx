@@ -7,7 +7,7 @@ import type { BlueskyPost } from "@/lib/bluesky";
 /** One Bluesky post, laid out like a Farcaster post. */
 export function BlueskyPostCard({ post }: { post: BlueskyPost }) {
   return (
-    <article className="rounded-2xl border border-[#D4AF37]/30 bg-card p-3 text-left">
+    <article className="rounded-2xl border border-primary/30 bg-card p-3 text-left">
       {post.reposted && (
         <div className="mb-2 flex items-center gap-1 text-xs text-muted-foreground">
           <Repeat2 className="w-3.5 h-3.5" /> Reposted
@@ -19,10 +19,10 @@ export function BlueskyPostCard({ post }: { post: BlueskyPost }) {
             src={post.author.avatar}
             alt=""
             loading="lazy"
-            className="w-8 h-8 rounded-full object-cover bg-muted border border-[#D4AF37]/30"
+            className="w-8 h-8 rounded-full object-cover bg-muted border border-primary/30"
           />
         ) : (
-          <div className="w-8 h-8 rounded-full bg-muted border border-[#D4AF37]/30" />
+          <div className="w-8 h-8 rounded-full bg-muted border border-primary/30" />
         )}
         <div className="min-w-0">
           <div className="text-sm font-semibold text-foreground truncate">{post.author.displayName}</div>
@@ -52,7 +52,7 @@ export function BlueskyPostCard({ post }: { post: BlueskyPost }) {
           src={post.image}
           alt="Post media"
           loading="lazy"
-          className="mt-2 w-full max-h-80 object-cover rounded-xl border border-[#D4AF37]/20 bg-muted"
+          className="mt-2 w-full max-h-80 object-cover rounded-xl border border-primary/20 bg-muted"
           onError={(e) => {
             e.currentTarget.style.display = "none";
           }}
