@@ -1,4 +1,6 @@
 import { profileShareUrl } from '@/lib/profileShare';
+import { useServerFn } from '@tanstack/react-start';
+import { getFarcasterCasts } from '@/lib/farcasterFeed.functions';
 import React, { useState, useEffect, useRef } from "react";
 import {
   Search,
@@ -294,6 +296,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
   const [openseaAttempted, setOpenseaAttempted] = useState(false);
   const [openseaHasErrors, setOpenseaHasErrors] = useState(false);
   const [latestCast, setLatestCast] = useState<FarcasterCast | null>(null);
+  const fetchFarcasterCasts = useServerFn(getFarcasterCasts);
   const [castLoading, setCastLoading] = useState(false);
   const [firstTransactionDate, setFirstTransactionDate] = useState<string | null>(null);
 
@@ -2144,7 +2147,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     try {
       setCastLoading(true);
       console.log('Calling get-farcaster-casts with:', requestBody);
-      const data = await callEdge("get-farcaster-casts", requestBody);
+      const data = await fetchFarcasterCasts({ data: requestBody });
       setLatestCast(data.casts?.[0] || null);
     } catch (err) {
       console.error("Error fetching Farcaster cast:", err);

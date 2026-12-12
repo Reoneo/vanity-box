@@ -5,7 +5,9 @@ import { formatDistanceToNow } from "date-fns";
 import farcasterMark from "@/assets/farcaster-arch.png.asset.json";
 import type { ReactionKind } from "@/components/FarcasterReactions";
 import { CastText } from "@/components/FarcasterReplies";
-import type { FarcasterCast, FarcasterFeedResponse } from "@/types/farcaster";
+import type { FarcasterCast } from "@/types/farcaster";
+import { useServerFn } from "@tanstack/react-start";
+import { getFarcasterCasts } from "@/lib/farcasterFeed.functions";
 import { PostLinkPreview } from "@/components/PostLinkPreview";
 import { farcasterImages, farcasterPreviews } from "@/lib/postPreview";
 import { PostImages } from "@/components/PostImages";
@@ -17,21 +19,6 @@ export interface FarcasterFeedProps {
 }
 
 const PAGE_SIZE = 25;
-
-async function fetchCasts(body: Record<string, unknown>, signal: AbortSignal): Promise<FarcasterFeedResponse> {
-  const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-farcaster-casts`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-    },
-    body: JSON.stringify(body),
-    signal,
-  });
-  const data: any = await response.json();
-  if (!response.ok || data?.error) throw new Error(data?.error || "Farcaster feed unavailable");
-  return { casts: Array.isArray(data.casts) ? data.casts : [], next: data.next ?? null };
-}
 
 const COUNT_BUTTON =
   "-my-1.5 flex items-center gap-1 rounded-full px-2 py-1.5 transition hover:bg-primary/10 hover:text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-primary";
@@ -123,6 +110,7 @@ export function CastCard({
  * the whole feed has been fetched.
  */
 export function useFarcasterFeed({ username, fid, walletAddress }: FarcasterFeedProps) {
+  const fetchCasts = useServerFn(getFarcasterCasts);
   const [casts, setCasts] = useState<FarcasterCast[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -134,6 +122,7 @@ export function useFarcasterFeed({ username, fid, walletAddress }: FarcasterFeed
     setCasts([]);
     setCursor(null);
     setResolvedFid(null);
+    setLoadingMore(false);
     if (!username && !fid && !walletAddress) {
       setLoading(false);
       return undefined;
@@ -141,12 +130,10 @@ export function useFarcasterFeed({ username, fid, walletAddress }: FarcasterFeed
     const controller = new AbortController();
     abortRef.current = controller;
     setLoading(true);
-    fetchCasts(
-      { ...(username ? { username } : {}), ...(fid ? { fid } : {}), ...(walletAddress ? { walletAddress } : {}), limit: PAGE_SIZE },
-      controller.signal,
-    )
+    fetchCasts({ data: { ...(username ? { username } : {}), ...(fid ? { fid } : {}), ...(walletAddress ? { walletAddress } : {}), limit: PAGE_SIZE } })
       .then((data) => {
         if (controller.signal.aborted) return;
+        if (data.error) console.warn(data.error);
         setCasts(data.casts);
         setCursor(data.next?.cursor ?? null);
         setResolvedFid(data.casts[0]?.author?.fid ?? null);
@@ -158,14 +145,14 @@ export function useFarcasterFeed({ username, fid, walletAddress }: FarcasterFeed
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [username, fid, walletAddress]);
+  }, [username, fid, walletAddress, fetchCasts]);
 
   const loadMore = useCallback(async () => {
     const signal = abortRef.current?.signal;
     if (!cursor || !resolvedFid || loadingMore || !signal || signal.aborted) return;
     setLoadingMore(true);
     try {
-      const data = await fetchCasts({ fid: resolvedFid, limit: PAGE_SIZE, cursor }, signal);
+      const data = await fetchCasts({ data: { fid: resolvedFid, limit: PAGE_SIZE, cursor } });
       if (signal.aborted) return;
       setCasts((prev) => {
         const seen = new Set(prev.map((c) => c.hash));
@@ -178,9 +165,9 @@ export function useFarcasterFeed({ username, fid, walletAddress }: FarcasterFeed
         setCursor(null);
       }
     } finally {
-      if (!signal.aborted) setLoadingMore(false);
+      if (abortRef.current?.signal === signal) setLoadingMore(false);
     }
-  }, [cursor, resolvedFid, loadingMore]);
+  }, [cursor, resolvedFid, loadingMore, fetchCasts]);
 
   return { casts, hasMore: Boolean(cursor && resolvedFid), loading, loadingMore, loadMore };
 }

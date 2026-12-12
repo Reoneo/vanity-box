@@ -44,7 +44,7 @@
 - New backend logic that needs no service-role key goes in `src/lib/*.functions.ts` server functions; `.lovable/migrate-to-tanstack/edge-function-classification.json` records which old edge functions moved and which remain.
 - `SearchInterface` reads the profile name from the path, not the route params: the path updates before the params when leaving a profile, and a stale name would reload that profile.
 - `useProfileFavicon` swaps the root icon links to the open profile's avatar in the browser and restores them on leaving; keep the icon links in `__root.tsx` as the site default, since share sheets read the live page icon.
-- Farcaster comments use `getFarcasterReplies` with `NEYNAR_API_KEY`; edge-function deploys fail, so use server functions.
+- Farcaster reads use server functions with `NEYNAR_API_KEY`; missing accounts return empty feeds, not input errors.
 - ProfileFeed reads Bluesky in-browser; mergeFeeds gates unfinished pages to preserve date order.
 
 - PostImages uses HTTPS and thumbnail fallbacks; post previews use network metadata, never arbitrary page fetches.

@@ -95,3 +95,7 @@
 - [x] Replace the gold header gradient with a translucent gold glass effect; footer unchanged.
 - [x] Verify two real Farcaster attachments on Vitalik.Eth, the real Bluesky POAP preview on Vanity.Box, and glass headers on phone and desktop; 16 tests pass.
 - [ ] External Firefly link-preview pictures that return 429: require the image host to accept requests; direct post attachments work.
+
+# Farcaster wallet lookup error (12 Dec 2026)
+- [x] Move both feed callers to the shared server lookup; wallets without Farcaster accounts return an empty feed instead of a missing-identifier error.
+- [x] Verify Vitality.Eth loads without the rejected request or blank screen, Vitalik.Eth still shows Farcaster posts, and all 22 feed regression tests pass.
