@@ -99,3 +99,8 @@
 # Farcaster wallet lookup error (12 Dec 2026)
 - [x] Move both feed callers to the shared server lookup; wallets without Farcaster accounts return an empty feed instead of a missing-identifier error.
 - [x] Verify Vitality.Eth loads without the rejected request or blank screen, Vitalik.Eth still shows Farcaster posts, and all 22 feed regression tests pass.
+
+# Image posts and clear header (12 Dec 2026)
+- [x] Remove coloured header tints while retaining transparent glass and the unchanged footer.
+- [ ] Investigate missing Farcaster image posts and verify their display in the running app.
+- [ ] Check the colourless header on phone and desktop.
