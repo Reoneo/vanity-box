@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { webUrl, type PostPreview } from "@/lib/postPreview";
+import { imageUrl, webUrl, type PostPreview } from "@/lib/postPreview";
 
 export function PostLinkPreview({ preview }: { preview: PostPreview }) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const url = webUrl(preview.url);
   if (!url) return null;
-  const image = webUrl(preview.image);
+  const image = imageUrl(preview.image);
   const hostname = new URL(url).hostname.replace(/^www\./, "");
   return (
     <a href={url} target="_blank" rel="noopener noreferrer"

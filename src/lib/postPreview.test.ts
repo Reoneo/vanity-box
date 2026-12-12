@@ -1,8 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { farcasterPreviews, webUrl } from "./postPreview";
+import { farcasterImages, farcasterPreviews, imageUrl, webUrl } from "./postPreview";
 import { toBlueskyPost } from "./bluesky";
 
 describe("post link previews", () => {
+  it("keeps every Farcaster attachment even with pending metadata", () => {
+    expect(farcasterImages([
+      { url: "https://media.firefly.land/one.png" },
+      { url: "https://media.firefly.land/two.png#media" },
+      { url: "https://media.firefly.land/one.png" },
+      { url: "https://example.com/no-extension", metadata: { image: { width_px: 100 } } },
+      { url: "zoraCoin://0x123" },
+    ])).toEqual(["https://media.firefly.land/one.png", "https://media.firefly.land/two.png#media", "https://example.com/no-extension"]);
+  });
+  it("upgrades image URLs to avoid mixed content", () => {
+    expect(imageUrl("http://vitalik.ca/images/icon.png")).toBe("https://vitalik.ca/images/icon.png");
+  });
+  it("keeps all Bluesky images with full-size and thumbnail fallbacks", () => {
+    const post = toBlueskyPost({ post: {
+      uri: "at://did:plc:abc/app.bsky.feed.post/123", author: { handle: "vanity.box" },
+      record: { text: "Pictures", createdAt: "2026-12-12T11:00:00Z" },
+      embed: { images: [
+        { fullsize: "https://cdn.bsky.app/one.jpg", thumb: "https://cdn.bsky.app/one-thumb.jpg", alt: "First" },
+        { thumb: "https://cdn.bsky.app/two.jpg", alt: "Second" },
+      ] },
+    } });
+    expect(post?.images).toEqual([
+      { url: "https://cdn.bsky.app/one.jpg", fallback: "https://cdn.bsky.app/one-thumb.jpg", alt: "First" },
+      { url: "https://cdn.bsky.app/two.jpg", fallback: "https://cdn.bsky.app/two.jpg", alt: "Second" },
+    ]);
+  });
   it("reads Farcaster's HTML preview image rather than treating the page URL as an image", () => {
     expect(farcasterPreviews([{ url: "https://example.com/story", metadata: { html: {
       ogTitle: "A story", ogDescription: "Details", ogImage: [{ url: "https://example.com/cover.jpg" }],

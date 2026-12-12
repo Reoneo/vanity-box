@@ -18,7 +18,7 @@ import { isTelegramWebView } from "@/lib/telegram";
 import { toast } from "sonner";
 import { syncVanityDns } from "@/lib/vanityDnsSync";
 
-export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = ({ accentColor = "#D4AF37", accentLight = "#F4E4BC" }) => {
+export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = ({ accentColor }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const lastSyncClickRef = React.useRef<number>(0);
@@ -139,7 +139,7 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
   const TriggerOrClose = menuOpen ? SheetClose : SheetTrigger;
   return (
     <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-      <header className="fixed top-0 left-0 right-0 z-[100] w-full pt-safe-area-inset-top" style={{ background: `linear-gradient(to right, ${accentColor}, ${accentLight}, ${accentColor})` }}>
+      <header className={cn("site-glass-header fixed top-0 left-0 right-0 z-[100] w-full pt-safe-area-inset-top backdrop-blur-xl backdrop-saturate-150", accentColor === "#B8B8E8" && "site-glass-header-poap")}>
         {/* Preload the logo */}
         <link rel="preload" as="image" href={vanityLogo} />
 

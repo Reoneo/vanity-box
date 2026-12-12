@@ -1,4 +1,4 @@
-import { webUrl, type PostPreview } from "@/lib/postPreview";
+import { imageUrl, webUrl, type PostPreview } from "@/lib/postPreview";
 
 /** Bluesky's public read service: no key, and its limit is per visitor. */
 const BLUESKY_API = "https://public.api.bsky.app/xrpc";
@@ -14,6 +14,7 @@ export interface BlueskyPost {
   /** True when the profile reposted someone else's post. */
   reposted: boolean;
   image: string | null;
+  images: Array<{ url: string; fallback: string | undefined; alt: string }>;
   preview: PostPreview | null;
   replyCount: number;
   repostCount: number;
@@ -52,12 +53,14 @@ export function blueskyHandleCandidates(name: string | null | undefined, linkedH
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 const count = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
 
-function firstImage(embed: any): string | null {
-  if (!embed || typeof embed !== "object") return null;
+function postImages(embed: any): BlueskyPost["images"] {
+  if (!embed || typeof embed !== "object") return [];
   const media = embed.media && typeof embed.media === "object" ? embed.media : embed;
   const list = Array.isArray(media.images) ? media.images : Array.isArray(media.items) ? media.items : [];
-  const found = text(list[0]?.thumb) || text(list[0]?.fullsize) || text(media.thumbnail);
-  return found || null;
+  return list.flatMap((item: any) => {
+    const url = imageUrl(item.fullsize) || imageUrl(item.thumb);
+    return url ? [{ url, fallback: imageUrl(item.thumb) ?? undefined, alt: text(item.alt) }] : [];
+  });
 }
 
 function externalPreview(embed: any): PostPreview | null {
@@ -66,7 +69,7 @@ function externalPreview(embed: any): PostPreview | null {
   if (!url) return null;
   return {
     url,
-    image: webUrl(external?.thumb),
+    image: imageUrl(external?.thumb),
     title: text(external?.title),
     description: text(external?.description),
   };
@@ -81,6 +84,7 @@ export function toBlueskyPost(entry: any): BlueskyPost | null {
   if (!uri || !handle || !created) return null;
   const reposted = text(entry?.reason?.$type).endsWith("#reasonRepost");
   const rkey = uri.split("/").pop() ?? "";
+  const images = postImages(post.embed);
   return {
     uri,
     url: `https://bsky.app/profile/${handle}/post/${rkey}`,
@@ -93,7 +97,8 @@ export function toBlueskyPost(entry: any): BlueskyPost | null {
       avatar: text(post.author.avatar),
     },
     reposted,
-    image: firstImage(post.embed),
+    image: images[0]?.url ?? imageUrl(post.embed?.thumbnail),
+    images,
     preview: externalPreview(post.embed),
     replyCount: count(post.replyCount),
     repostCount: count(post.repostCount),

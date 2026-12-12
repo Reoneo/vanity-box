@@ -17,6 +17,26 @@ export function webUrl(value: unknown): string | null {
   }
 }
 
+/** Image requests must not be mixed content on the HTTPS profile page. */
+export function imageUrl(value: unknown): string | null {
+  const valueUrl = webUrl(value);
+  if (!valueUrl) return null;
+  const url = new URL(valueUrl);
+  if (url.protocol === "http:") url.protocol = "https:";
+  return url.href;
+}
+
+/** Metadata can still be pending even when the attachment is already usable. */
+export function farcasterImages(embeds: FarcasterEmbed[]): string[] {
+  return [...new Set(embeds.flatMap((embed) => {
+    const url = imageUrl(embed.url);
+    if (!url || embed.metadata?.html) return [];
+    const metadata = embed.metadata;
+    return metadata?.content_type?.startsWith("image/") || metadata?.image ||
+      /\.(avif|jpe?g|png|gif|webp|svg)(?:[?#]|$)/i.test(url) ? [url] : [];
+  }))];
+}
+
 /** Use the networks' resolved metadata; do not fetch arbitrary post URLs. */
 export function farcasterPreviews(embeds: FarcasterEmbed[]): PostPreview[] {
   const seen = new Set<string>();
@@ -27,8 +47,8 @@ export function farcasterPreviews(embeds: FarcasterEmbed[]): PostPreview[] {
     seen.add(url);
     const images = html.ogImage;
     const image = Array.isArray(images)
-      ? images.map((item) => webUrl(typeof item === "string" ? item : item.url)).find(Boolean) ?? null
-      : webUrl(images);
+      ? images.map((item) => imageUrl(typeof item === "string" ? item : item.url)).find(Boolean) ?? null
+      : imageUrl(images);
     return [{ url, image, title: html.ogTitle || "", description: html.ogDescription || "" }];
   });
 }

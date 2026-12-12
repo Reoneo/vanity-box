@@ -4,6 +4,7 @@ import blueskyMark from "@/assets/bluesky-butterfly.png.asset.json";
 import { CastText } from "@/components/FarcasterReplies";
 import type { BlueskyPost } from "@/lib/bluesky";
 import { PostLinkPreview } from "@/components/PostLinkPreview";
+import { PostImages } from "@/components/PostImages";
 
 /** One Bluesky post, laid out like a Farcaster post. */
 export function BlueskyPostCard({ post }: { post: BlueskyPost }) {
@@ -48,17 +49,7 @@ export function BlueskyPostCard({ post }: { post: BlueskyPost }) {
         </p>
       )}
 
-      {post.image && (
-        <img
-          src={post.image}
-          alt="Post media"
-          loading="lazy"
-          className="mt-2 w-full max-h-80 object-cover rounded-xl border border-primary/20 bg-muted"
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-          }}
-        />
-      )}
+      <PostImages images={post.images.length ? post.images : post.image ? [{ url: post.image }] : []} />
 
       {post.preview && <PostLinkPreview preview={post.preview} />}
 

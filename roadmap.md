@@ -89,3 +89,9 @@
 # Post link preview images (11 Dec 2026)
 - [x] Show network-provided link preview images, titles and descriptions in Farcaster and Bluesky posts.
 - [x] Parsing tests pass; real Farcaster image verified on Vitalik.Eth and real Jay Bluesky image verified via account mapping in the phone preview.
+
+# Feed images and glass header (12 Dec 2026)
+- [x] Display every attached Farcaster and Bluesky image, including pending Farcaster image metadata, with HTTPS and Bluesky thumbnail fallbacks.
+- [x] Replace the gold header gradient with a translucent gold glass effect; footer unchanged.
+- [x] Verify two real Farcaster attachments on Vitalik.Eth, the real Bluesky POAP preview on Vanity.Box, and glass headers on phone and desktop; 16 tests pass.
+- [ ] External Firefly link-preview pictures that return 429: require the image host to accept requests; direct post attachments work.

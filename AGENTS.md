@@ -47,4 +47,4 @@
 - Farcaster comments use `getFarcasterReplies` with `NEYNAR_API_KEY`; edge-function deploys fail, so use server functions.
 - ProfileFeed reads Bluesky in-browser; mergeFeeds gates unfinished pages to preserve date order.
 
-- PostLinkPreview renders network-resolved post metadata; never fetch arbitrary post URLs for previews.
+- PostImages uses HTTPS and thumbnail fallbacks; post previews use network metadata, never arbitrary page fetches.

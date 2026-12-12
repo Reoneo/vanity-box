@@ -7,7 +7,8 @@ import type { ReactionKind } from "@/components/FarcasterReactions";
 import { CastText } from "@/components/FarcasterReplies";
 import type { FarcasterCast, FarcasterFeedResponse } from "@/types/farcaster";
 import { PostLinkPreview } from "@/components/PostLinkPreview";
-import { farcasterPreviews } from "@/lib/postPreview";
+import { farcasterImages, farcasterPreviews } from "@/lib/postPreview";
+import { PostImages } from "@/components/PostImages";
 
 export interface FarcasterFeedProps {
   username?: string | undefined;
@@ -45,9 +46,7 @@ export function CastCard({
   onShowReactions: (kind: ReactionKind) => void;
 }) {
   const embeds = Array.isArray(cast.embeds) ? cast.embeds : [];
-  const isImage = (e: FarcasterCast["embeds"][number]) =>
-    e?.metadata?.content_type?.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(e?.url || "");
-  const image = embeds.find(isImage);
+  const images = farcasterImages(embeds);
   const previews = farcasterPreviews(embeds);
   return (
     <article className="rounded-2xl border border-primary/30 bg-card p-3 text-left">
@@ -82,17 +81,7 @@ export function CastCard({
         </p>
       )}
 
-      {image && (
-        <img
-          src={image.url}
-          alt="Cast media"
-          loading="lazy"
-          className="mt-2 w-full max-h-80 object-cover rounded-xl border border-primary/20 bg-muted"
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-          }}
-        />
-      )}
+      <PostImages images={images.map((url) => ({ url }))} />
 
       {previews.map((preview) => <PostLinkPreview key={preview.url} preview={preview} />)}
 
