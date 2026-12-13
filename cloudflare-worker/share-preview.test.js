@@ -1,5 +1,5 @@
 import { describe, expect, it, spyOn } from "bun:test";
-import { buildCard, pageMedia, vanityMedia, cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, cleanBio, udBio, sniffImageType, embeddedRaster, udAvatar } from "./share-preview.js";
+import { buildCard, pageMedia, vanityMedia, cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, cleanBio, udBio, sniffImageType, embeddedRaster, udAvatar, socialAvatar } from "./share-preview.js";
 
 describe("share link worker", () => {
   it("gives every chat app the preview page and sends people to the profile", () => {
@@ -67,7 +67,7 @@ describe("share link worker", () => {
   });
 
   it("names a JPG rendering of the card and only embeds images it recognises", () => {
-    expect(cardImageUrl("vitalik.eth")).toBe("https://vanity.box/api/public/og/vitalik.eth.jpg?v=10");
+    expect(cardImageUrl("vitalik.eth")).toBe("https://vanity.box/api/public/og/vitalik.eth.jpg?v=11");
     expect(sniffImageType(new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe("image/jpeg");
     expect(sniffImageType(new Uint8Array([0x3c, 0x73, 0x76, 0x67, 0, 0, 0, 0, 0, 0, 0, 0]))).toBeNull();
   });
@@ -155,5 +155,16 @@ describe("Unstoppable name pictures", () => {
     expect(udAvatar("sandy.nft", { profile: { imagePath: "https://storage.example/sandy.png" } })).toBe("https://storage.example/sandy.png");
     expect(udAvatar("matt.x", { profile: {} })).toBe("https://api.unstoppabledomains.com/metadata/image-src/matt.x?withOverlay=false");
     expect(udAvatar("someone.lens", null)).toBeNull();
+  });
+
+  it("uses the linked account's picture when the name has none of its own", () => {
+    const entries = [
+      { identity: "spydansr.base.eth", platform: "basenames", avatar: null },
+      { identity: "spydansr.base.eth", platform: "farcaster", avatar: "https://res.example/spyda.jpg" },
+    ];
+    expect(socialAvatar("spydansr.base.eth", entries)).toBe("https://res.example/spyda.jpg");
+    expect(socialAvatar("a.eth", [{ identity: "other", avatar: "https://x.example/o.png" }, { identity: "a.eth", avatar: "ipfs://abc" }])).toBe("https://ipfs.io/ipfs/abc");
+    expect(socialAvatar("a.eth", [{ identity: "a.eth", avatar: null }])).toBeNull();
+    expect(socialAvatar("a.eth", null)).toBeNull();
   });
 });

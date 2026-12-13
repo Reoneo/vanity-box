@@ -94,7 +94,7 @@ const CARD_H = 630;
 // 75% of the card height, then a further 10% smaller.
 const AVATAR_SIZE = Math.round(Math.round(CARD_H * 0.75) * 0.9);
 const AVATAR_RADIUS = 58;
-const CARD_VERSION = "10";
+const CARD_VERSION = "11";
 // The banners the profile page shows when a profile has none of its own (or its own no longer loads).
 // Card-sized JPG copies in public/share/, because the card can only embed raster images.
 const DEFAULT_ENS_BANNER = `${SITE}/share/default-ens-header.jpg`;
@@ -389,10 +389,22 @@ async function resolveProfileMedia(name) {
   }
   const [avatar, own] = await Promise.all([resolveAvatarUrl(name), resolveBannerAndWallets(name)]);
   // Unstoppable names keep their picture with Unstoppable; the older lookup misses the ones drawn from an NFT or the name's artwork.
-  return pageMedia({ avatar: own.avatar || avatar, banner: own.banner }, await linkedProfileMedia(own.wallets));
+  // A name with no picture of its own (many Base names) shows the one from its owner's linked account, as the page does.
+  return pageMedia({ avatar: own.avatar || avatar || own.socialAvatar, banner: own.banner }, await linkedProfileMedia(own.wallets));
 }
 
 const EVM_WALLET_REGEX = /^0x[a-f0-9]{40}$/;
+
+/**
+ * The picture web3.bio lists for a name: the name's own entry first, then the
+ * first linked account (Farcaster, Lens...) that has one.
+ */
+export function socialAvatar(name, entries) {
+  const list = Array.isArray(entries) ? entries.filter(Boolean) : [];
+  const own = list.find((p) => String(p.identity).toLowerCase() === name && mediaUrl(p.avatar));
+  const any = own || list.find((p) => mediaUrl(p.avatar));
+  return any ? mediaUrl(any.avatar) : null;
+}
 
 /** The profile's own header banner (null when it has none) and the wallets behind the name. */
 async function resolveBannerAndWallets(name) {
@@ -407,7 +419,7 @@ async function resolveBannerAndWallets(name) {
     .filter((a) => EVM_WALLET_REGEX.test(a));
   const profile = ud && ud.profile;
   const banner = (own?.header && mediaUrl(own.header)) || (profile ? mediaUrl(profile.coverPath || profile.coverUrl) : null);
-  return { banner, avatar: udAvatar(name, ud), wallets: [...new Set(wallets)] };
+  return { banner, avatar: udAvatar(name, ud), socialAvatar: socialAvatar(name, entries), wallets: [...new Set(wallets)] };
 }
 
 /** The bio a .vanity or other Unstoppable name shows on its page. */
