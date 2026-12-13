@@ -2330,13 +2330,13 @@ export const ProfileCard = ({
 
   return (
     <>
-      <div className="relative w-full h-full flex flex-col">
-        {/* Profile Section */}
+      <div className={`relative w-full h-full flex flex-col ${activeSection === 'profile' ? '' : 'pt-[38px]'}`}>
+        {/* Profile Section: its banner runs under the glass logo bar */}
         {activeSection === 'profile' && (
           <div className="flex-1 overflow-y-auto">
             {/* Desktop: 50:50 split layout */}
             {!isMobile ? (
-              <div className="fixed inset-0 top-[38px] bottom-[38px] flex flex-col overflow-hidden z-10">
+              <div className="fixed inset-0 bottom-[38px] flex flex-col overflow-hidden z-10">
                 {/* Full-width Header spanning both sides - with avatar overlay */}
                 <div className="relative shrink-0 w-full">
                   <div 

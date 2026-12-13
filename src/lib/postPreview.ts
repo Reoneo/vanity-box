@@ -32,8 +32,10 @@ export function farcasterImages(embeds: FarcasterEmbed[]): string[] {
     const url = imageUrl(embed.url);
     if (!url || embed.metadata?.html) return [];
     const metadata = embed.metadata;
+    // Phone photos arrive as .heic on picture hosts that convert them for the browser.
     return metadata?.content_type?.startsWith("image/") || metadata?.image ||
-      /\.(avif|jpe?g|png|gif|webp|svg)(?:[?#]|$)/i.test(url) ? [url] : [];
+      /\.(avif|jpe?g|png|gif|webp|svg|heic|heif)(?:[?#]|$)/i.test(url) ||
+      /\/image\/upload\//.test(new URL(url).pathname) || new URL(url).hostname === "imagedelivery.net" ? [url] : [];
   }))];
 }
 

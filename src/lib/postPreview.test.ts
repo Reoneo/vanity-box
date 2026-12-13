@@ -12,6 +12,10 @@ describe("post link previews", () => {
       { url: "zoraCoin://0x123" },
     ])).toEqual(["https://media.firefly.land/one.png", "https://media.firefly.land/two.png#media", "https://example.com/no-extension"]);
   });
+  it("shows phone photos posted as .heic attachments", () => {
+    const photo = "https://res.cloudinary.com/base-app/image/upload/f_auto/v1766767848/6ca8e0a1.heic";
+    expect(farcasterImages([{ url: photo }, { url: "https://example.com/article" }])).toEqual([photo]);
+  });
   it("upgrades image URLs to avoid mixed content", () => {
     expect(imageUrl("http://vitalik.ca/images/icon.png")).toBe("https://vitalik.ca/images/icon.png");
   });

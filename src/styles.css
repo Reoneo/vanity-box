@@ -78,8 +78,6 @@
   .container { margin-inline: auto; padding-inline: 2rem; }
   .site-glass-header {
     background-color: var(--header-glass-surface);
-    border-bottom: 1px solid var(--header-glass-border);
-    box-shadow: var(--header-glass-shadow);
   }
 }
 @utility container {
@@ -198,8 +196,6 @@ All colors MUST be HSL. */
 @layer base {
   :root {
     --header-glass-surface: hsl(0 0% 100% / 0.08);
-    --header-glass-border: hsl(0 0% 50% / 0.18);
-    --header-glass-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.45), 0 4px 18px hsl(0 0% 0% / 0.06);
     --profile-nav-gold: 46 65% 52%;
     --profile-nav-pill: 0 0% 0%;
     --profile-nav-label: 0 0% 100%;

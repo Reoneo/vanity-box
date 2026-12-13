@@ -102,5 +102,5 @@
 
 # Image posts and clear header (12 Dec 2026)
 - [x] Remove coloured header tints while retaining transparent glass and the unchanged footer.
-- [ ] Investigate missing Farcaster image posts and verify their display in the running app.
-- [ ] Check the colourless header on phone and desktop.
+- [x] Phone photos posted as .heic attachments (Spydansr.Base.Eth) now count as images; verified loading in the phone preview.
+- [x] Profile banner runs under the glass bar, no line under it, gold side borders on top; checked on phone and desktop.
