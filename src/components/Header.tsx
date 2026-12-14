@@ -2,14 +2,13 @@ import React, { useState, useEffect } from "react";
 import { WalletConnection } from "./WalletConnection";
 import { SpotifyPauseButton } from "./SpotifyPauseButton";
 import vanityLogo from "../assets/vanity-v-header-logo.png";
-import vanityContactIcon from "../assets/vanity-contact-icon.png";
 import worldAppIcon from "@/assets/world-app-icon.png";
 import telegramIcon from "@/assets/telegram-icon.png";
 import petraIcon from "@/assets/petra-icon.png";
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
+import { Sheet, SheetTrigger, SheetClose } from "@/components/ui/sheet";
+import { SiteMenu } from "./SiteMenu";
 import { Button } from "@/components/ui/button";
-import { Moon, Sun, Search, Mail, Send, Linkedin, Twitter, Home } from "lucide-react";
-import { useTheme } from "next-themes";
+import { Search } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { Link } from "@/lib/router-compat";
@@ -168,9 +167,9 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
                   className="w-10 h-10 flex items-center justify-center bg-transparent"
                 >
                   <div className="relative w-5 h-5">
-                    <span className="absolute left-0 top-0 w-5 h-px bg-black" />
-                    <span className="absolute left-0 top-2 w-5 h-px bg-black" />
-                    <span className="absolute left-0 top-4 w-5 h-px bg-black" />
+                    <span className="absolute left-0 top-0 w-5 h-px bg-foreground" />
+                    <span className="absolute left-0 top-2 w-5 h-px bg-foreground" />
+                    <span className="absolute left-0 top-4 w-5 h-px bg-foreground" />
                   </div>
                 </button>
               </TriggerOrClose>
@@ -219,9 +218,9 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
                   className="w-10 h-10 flex items-center justify-center bg-transparent transition-all duration-300"
                 >
                   <div className="relative w-5 h-5">
-                    <span className="absolute left-0 top-0 w-5 h-px bg-black" />
-                    <span className="absolute left-0 top-2 w-5 h-px bg-black" />
-                    <span className="absolute left-0 top-4 w-5 h-px bg-black" />
+                    <span className="absolute left-0 top-0 w-5 h-px bg-foreground" />
+                    <span className="absolute left-0 top-2 w-5 h-px bg-foreground" />
+                    <span className="absolute left-0 top-4 w-5 h-px bg-foreground" />
                   </div>
                 </button>
               </TriggerOrClose>
@@ -255,9 +254,9 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
                     className="w-10 h-10 flex items-center justify-center bg-transparent transition-all duration-300"
                   >
                     <div className="relative w-5 h-5">
-                      <span className="absolute left-0 top-0 w-5 h-px bg-black" />
-                      <span className="absolute left-0 top-2 w-5 h-px bg-black" />
-                      <span className="absolute left-0 top-4 w-5 h-px bg-black" />
+                      <span className="absolute left-0 top-0 w-5 h-px bg-foreground" />
+                      <span className="absolute left-0 top-2 w-5 h-px bg-foreground" />
+                      <span className="absolute left-0 top-4 w-5 h-px bg-foreground" />
                     </div>
                   </button>
                 </TriggerOrClose>
@@ -311,9 +310,9 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
                 className="w-10 h-10 flex items-center justify-center bg-transparent transition-all duration-300"
               >
                 <div className="relative w-5 h-5">
-                  <span className="absolute left-0 top-0 w-5 h-px bg-black" />
-                  <span className="absolute left-0 top-2 w-5 h-px bg-black" />
-                  <span className="absolute left-0 top-4 w-5 h-px bg-black" />
+                  <span className="absolute left-0 top-0 w-5 h-px bg-foreground" />
+                  <span className="absolute left-0 top-2 w-5 h-px bg-foreground" />
+                  <span className="absolute left-0 top-4 w-5 h-px bg-foreground" />
                 </div>
               </button>
             </TriggerOrClose>
@@ -365,63 +364,8 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
         </div>
       </header>
 
-      {/* Slide-over Menu */}
-      <SheetContent
-        side="left"
-        className="w-[85vw] max-w-sm bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 border-r border-gray-200 dark:border-gray-700 p-6 pt-6 overflow-y-auto"
-      >
-        <nav className="space-y-6">
-          {/* Contact */}
-          <div className="space-y-3">
-            <h3 className="text-xl font-playfair font-semibold text-gray-900 dark:text-white">Contact</h3>
-            <div className="flex items-center gap-4">
-              <a
-                href="https://vanity.box/vanity.box"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:scale-110 transition-transform duration-200"
-                aria-label="Vanity.box"
-              >
-                <img src={vanityContactIcon} alt="Vanity.box" className="w-6 h-6 rounded-full object-cover" />
-              </a>
-              <a
-                href="mailto:R@vanity.box"
-                className="hover:scale-110 transition-transform duration-200"
-                aria-label="Email"
-              >
-                <Mail className="w-6 h-6 text-[#D4AF37]" />
-              </a>
-              <a
-                href="https://t.me/portofspain"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:scale-110 transition-transform duration-200"
-                aria-label="Telegram"
-              >
-                <Send className="w-6 h-6 text-[#D4AF37]" />
-              </a>
-              <a
-                href="https://www.linkedin.com/company/105790273/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:scale-110 transition-transform duration-200"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-6 h-6 text-[#D4AF37]" />
-              </a>
-              <a
-                href="https://twitter.com/smithdotbox"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:scale-110 transition-transform duration-200"
-                aria-label="Twitter"
-              >
-                <Twitter className="w-6 h-6 text-[#D4AF37]" />
-              </a>
-            </div>
-          </div>
-        </nav>
-      </SheetContent>
+      {/* Menu window */}
+      <SiteMenu onClose={() => setMenuOpen(false)} />
     </Sheet>
   );
 };
