@@ -184,6 +184,7 @@
 /* Site menu: long labels must fit a phone's width, and the logo is shown whole, not cropped. */
 .site-menu .flowing-menu__label {
   font-size: clamp(16px, min(34cqh, 7.4cqw), 96px);
+  padding: 0.06em 0 0.16em;
 }
 .site-menu .flowing-menu__part-text {
   font-size: clamp(14px, min(calc(32cqh * var(--flowing-menu-band, 1)), 9cqw), 96px);

@@ -137,7 +137,7 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
 
   const TriggerOrClose = menuOpen ? SheetClose : SheetTrigger;
   return (
-    <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+    <Sheet open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
       <header className="site-glass-header fixed top-0 left-0 right-0 z-[100] w-full pt-safe-area-inset-top backdrop-blur-[6px]">
         {/* Preload the logo */}
         <link rel="preload" as="image" href={vanityLogo} />

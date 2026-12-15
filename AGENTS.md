@@ -48,3 +48,4 @@
 - ProfileFeed reads Bluesky in-browser; mergeFeeds gates unfinished pages to preserve date order.
 
 - PostImages uses HTTPS and thumbnail fallbacks; post previews use network metadata, never arbitrary page fetches.
+- Header menu: `SiteMenu.tsx` (React Bits `FlowingMenu.jsx`), non-modal so the menu button closes it; theme-token colours.

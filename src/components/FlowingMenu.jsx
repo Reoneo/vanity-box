@@ -483,7 +483,12 @@ function FlowingMenu({
 
   useEffect(() => {
     const loop = engine.current;
-    return () => cancelAnimationFrame(loop.raf);
+    return () => {
+      // Cleared as well as cancelled: a stale id would stop the animation from ever restarting
+      // when React runs this effect twice in development.
+      cancelAnimationFrame(loop.raf);
+      loop.raf = 0;
+    };
   }, []);
 
   const onPointerMove = event => {

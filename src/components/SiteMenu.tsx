@@ -21,6 +21,9 @@ export function SiteMenu({ onClose }: { onClose: () => void }) {
     <Dialog.Portal>
       <Dialog.Content
         aria-describedby={undefined}
+        // The menu button sits outside this window and closes it itself; an outside press must not
+        // close it first, or the same tap would open it again.
+        onInteractOutside={(event) => event.preventDefault()}
         className="fixed top-[38px] bottom-0 left-[2px] right-[2px] z-[90] bg-background text-foreground outline-hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0"
       >
         <Dialog.Title className="sr-only">Menu</Dialog.Title>
