@@ -106,5 +106,6 @@
 - [x] Profile banner runs under the glass bar, no line under it, gold side borders on top; checked on phone and desktop.
 
 # Flowing menu (15 Dec 2026)
-- [x] Menu button opens the flowing menu (How this works, Integrations, Contact) with the V logo in the moving band; follows light and dark mode, with a switch in the window.
+- [x] Menu button opens the flowing menu (How this works, Integrations, Contact) with the V logo in the moving band; follows light and dark mode.
+- [x] Compact menu rows, reduce band images by 30%, remove the menu theme switch and verify the footer stays visible on phone and desktop in both themes.
 - [ ] "How this works" and "Integrations" lead nowhere yet — waiting on Reon for their content.

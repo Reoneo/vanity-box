@@ -182,18 +182,34 @@
 }
 
 /* Site menu: long labels must fit a phone's width, and the logo is shown whole, not cropped. */
+.site-menu {
+  height: auto;
+  max-width: 960px;
+  margin: 0 auto;
+}
+.site-menu .flowing-menu__list {
+  height: auto;
+}
+.site-menu .flowing-menu__item {
+  flex: 0 0 80px;
+}
 .site-menu .flowing-menu__label {
-  font-size: clamp(16px, min(34cqh, 7.4cqw), 96px);
+  font-size: clamp(16px, min(26cqh, 5.4cqw), 28px);
   padding: 0.06em 0 0.16em;
 }
 .site-menu .flowing-menu__part-text {
-  font-size: clamp(14px, min(calc(32cqh * var(--flowing-menu-band, 1)), 9cqw), 96px);
+  font-size: clamp(14px, min(calc(26cqh * var(--flowing-menu-band, 1)), 7cqw), 28px);
 }
 .site-menu .flowing-menu__image {
-  height: min(calc(56cqh * var(--flowing-menu-band, 1)), 16cqw);
+  height: min(calc(39.2cqh * var(--flowing-menu-band, 1)), 11.2cqw);
   aspect-ratio: 1435 / 1281;
   border-radius: 0;
   background-size: contain;
   background-repeat: no-repeat;
+}
+@media (min-width: 768px) {
+  .site-menu .flowing-menu__item {
+    flex-basis: 96px;
+  }
 }
 }
