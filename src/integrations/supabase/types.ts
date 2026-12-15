@@ -26,6 +26,7 @@ export type Database = {
           status: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           api_key_secret_name: string
           avatar_url?: string | null
@@ -61,6 +62,7 @@ export type Database = {
           updated_at: string | null
           world_id_hash: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           fid: number
@@ -96,6 +98,7 @@ export type Database = {
           ton_address: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           apt_address?: string | null
           avatar_url?: string | null
@@ -132,6 +135,7 @@ export type Database = {
           updated_at: string
           vc_jwt: string | null
         }
+        ComputedFields: never
         Insert: {
           chain?: string
           evm_address: string
@@ -161,6 +165,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id?: string
           conversation_type?: string
@@ -197,6 +202,7 @@ export type Database = {
           last_seen_at: string
           revoked_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id?: string
@@ -232,6 +238,7 @@ export type Database = {
           recipient_device_id: string
           wrapped_msg_key: string
         }
+        ComputedFields: never
         Insert: {
           header?: Json | null
           message_id: string
@@ -273,6 +280,7 @@ export type Database = {
           updated_at: string
           wallet_address: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -305,6 +313,7 @@ export type Database = {
           left_at: string | null
           role: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           identity_id: string
@@ -350,6 +359,7 @@ export type Database = {
           sender_identity_id: string
           sent_at: string
         }
+        ComputedFields: never
         Insert: {
           ad?: string | null
           attachments?: Json | null
@@ -411,6 +421,7 @@ export type Database = {
           root_hash: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           batch_id?: string
           created_at?: string
@@ -439,21 +450,22 @@ export type Database = {
           leaf_hash: string
           leaf_index: number
           message_id: string
-          proof: Json
+          proof: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           leaf_hash: string
           leaf_index: number
           message_id: string
-          proof: Json
+          proof: NonNullable<Json>
         }
         Update: {
           batch_id?: string
           leaf_hash?: string
           leaf_index?: number
           message_id?: string
-          proof?: Json
+          proof?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -482,6 +494,7 @@ export type Database = {
           signature: string | null
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id: string
@@ -529,6 +542,7 @@ export type Database = {
           updated_at: string
           wallet_address: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           domain: string
@@ -582,6 +596,7 @@ export type Database = {
           verified_at: string | null
           wallet_address: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           domain: string
@@ -629,6 +644,7 @@ export type Database = {
           updated_at: string
           wallet_address: string
         }
+        ComputedFields: never
         Insert: {
           chain?: string | null
           created_at?: string
@@ -670,6 +686,7 @@ export type Database = {
           updated_at: string
           wallet_address: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           polymarket_profile_address: string
@@ -696,6 +713,7 @@ export type Database = {
           version: number
           wallet_address: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
