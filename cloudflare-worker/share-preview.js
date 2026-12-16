@@ -94,7 +94,7 @@ const CARD_H = 630;
 // 75% of the card height, then a further 10% smaller.
 const AVATAR_SIZE = Math.round(Math.round(CARD_H * 0.75) * 0.9);
 const AVATAR_RADIUS = 58;
-const CARD_VERSION = "12";
+const CARD_VERSION = "13";
 // The banners the profile page shows when a profile has none of its own (or its own no longer loads).
 // Card-sized JPG copies in public/share/, because the card can only embed raster images.
 const DEFAULT_ENS_BANNER = `${SITE}/share/default-ens-header.jpg`;
@@ -119,6 +119,27 @@ export function sniffImageType(bytes) {
   if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) return "image/gif";
   if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return "image/webp";
   return null;
+}
+
+let convertWebp = null;
+
+/** share-preview-entry.js supplies the WebP-to-JPG converter; without one a WebP picture is left out. */
+export function setImageConverter(fn) {
+  convertWebp = fn;
+}
+
+/**
+ * A picture the card renderer can draw. It draws WebP as a black square, so a
+ * WebP picture is turned into a JPG first, or left out when that fails.
+ */
+export async function embeddable(image) {
+  if (!image || image.type !== "image/webp") return image;
+  try {
+    const bytes = convertWebp ? await convertWebp(image.bytes) : null;
+    return bytes && sniffImageType(bytes) === "image/jpeg" ? { bytes, type: "image/jpeg" } : null;
+  } catch {
+    return null;
+  }
 }
 
 function toBase64(bytes) {
@@ -253,12 +274,14 @@ async function imageDataUri(url) {
     const kept = cache ? await cache.match(key) : null;
     if (kept) {
       const bytes = new Uint8Array(await kept.arrayBuffer());
-      const type = sniffImageType(bytes);
-      if (type) return `data:${type};base64,${toBase64(bytes)}`;
+      // Copies kept before WebP was converted are converted now, never embedded as they are.
+      const copy = await embeddable({ bytes, type: sniffImageType(bytes) });
+      if (copy?.type) return `data:${copy.type};base64,${toBase64(copy.bytes)}`;
     }
   } catch { /* fall through to loading it */ }
   const relay = `https://external-content.duckduckgo.com/iu/?u=${encodeURIComponent(url)}`;
   image = (await fetchImage(url, 8000)) || (await fetchImage(relay, 8000)) || (await fetchImage(url, 8000));
+  image = await embeddable(image);
   if (!image) return null;
   try {
     if (cache) {

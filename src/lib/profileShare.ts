@@ -19,11 +19,13 @@ export function profileShareUrl(identifier: string): string {
 }
 
 /** Bump when the card design changes, so apps that remember a picture load the new one. */
-export const CARD_VERSION = "12";
+export const CARD_VERSION = "13";
 
 /** The worker that draws the picture (cloudflare-worker/share-preview.js); never handed out as a link. */
-export function profileCardSourceUrl(username: string): string {
-  return `https://id.vanity.box/card/${encodeURIComponent(username.trim().toLowerCase())}.jpg?v=${CARD_VERSION}`;
+export function profileCardSourceUrl(username: string, version: string = CARD_VERSION): string {
+  // The version asked for is passed on, so an address never serves another version's picture.
+  const v = /^\d{1,4}$/.test(version) ? version : CARD_VERSION;
+  return `https://id.vanity.box/card/${encodeURIComponent(username.trim().toLowerCase())}.jpg?v=${v}`;
 }
 
 /**

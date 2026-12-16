@@ -17,11 +17,11 @@ async function homePicture(): Promise<Response> {
 export const Route = createFileRoute("/api/public/og/$file")({
   server: {
     handlers: {
-      GET: async ({ params }) => {
+      GET: async ({ params, request }) => {
         const name = profileNameFromPath(`/${params.file.replace(/\.jpe?g$/i, "")}`);
         if (!name) return new Response("Not found", { status: 404 });
         try {
-          const card = await fetch(profileCardSourceUrl(name), { signal: AbortSignal.timeout(40_000) });
+          const card = await fetch(profileCardSourceUrl(name, new URL(request.url).searchParams.get("v") ?? undefined), { signal: AbortSignal.timeout(40_000) });
           const type = card.headers.get("content-type") ?? "";
           if (!card.ok || !type.startsWith("image/jpeg")) return await homePicture();
           const bytes = await card.arrayBuffer();
