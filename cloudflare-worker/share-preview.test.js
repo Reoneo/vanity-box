@@ -1,5 +1,5 @@
 import { describe, expect, it, spyOn } from "bun:test";
-import { buildCard, pageMedia, vanityMedia, cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, cleanBio, udBio, sniffImageType, embeddedRaster, udAvatar, socialAvatar } from "./share-preview.js";
+import { buildCard, pageMedia, vanityMedia, cardImageUrl, cardSvg, defaultBannerUrl, isPreviewFetcher, parseProfileName, previewHtml, cleanBio, udBio, sniffImageType, embeddedRaster, udAvatar, socialAvatar, rasterImageUrl } from "./share-preview.js";
 
 describe("share link worker", () => {
   it("gives every chat app the preview page and sends people to the profile", () => {
@@ -67,7 +67,7 @@ describe("share link worker", () => {
   });
 
   it("names a JPG rendering of the card and only embeds images it recognises", () => {
-    expect(cardImageUrl("vitalik.eth")).toBe("https://vanity.box/api/public/og/vitalik.eth.jpg?v=11");
+    expect(cardImageUrl("vitalik.eth")).toBe("https://vanity.box/api/public/og/vitalik.eth.jpg?v=12");
     expect(sniffImageType(new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe("image/jpeg");
     expect(sniffImageType(new Uint8Array([0x3c, 0x73, 0x76, 0x67, 0, 0, 0, 0, 0, 0, 0, 0]))).toBeNull();
   });
@@ -166,5 +166,39 @@ describe("Unstoppable name pictures", () => {
     expect(socialAvatar("a.eth", [{ identity: "other", avatar: "https://x.example/o.png" }, { identity: "a.eth", avatar: "ipfs://abc" }])).toBe("https://ipfs.io/ipfs/abc");
     expect(socialAvatar("a.eth", [{ identity: "a.eth", avatar: null }])).toBeNull();
     expect(socialAvatar("a.eth", null)).toBeNull();
+  });
+});
+
+describe("renderer-compatible avatar pictures", () => {
+  it("requests JPEG for Cloudinary automatic-format and phone-photo images without changing other hosts", () => {
+    expect(rasterImageUrl("https://res.cloudinary.com/base-app/image/upload/f_auto/v123/avatar.jpg"))
+      .toBe("https://res.cloudinary.com/base-app/image/upload/f_jpg/f_jpg/v123/avatar.jpg");
+    expect(rasterImageUrl("https://res.cloudinary.com/demo/image/upload/v123/photo.heic"))
+      .toBe("https://res.cloudinary.com/demo/image/upload/f_jpg/v123/photo.heic");
+    expect(rasterImageUrl("https://other.example/avatar.png")).toBe("https://other.example/avatar.png");
+  });
+
+  it("embeds Spydansr's social avatar as JPEG in the actual card instead of automatic WebP", async () => {
+    const avatar = "https://res.cloudinary.com/base-app/image/upload/f_auto/v123/spyda.jpg";
+    const requested = [];
+    const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const fetchMock = spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      requested.push(url);
+      if (url.includes("api.web3.bio/profile/")) return Response.json([
+        { identity: "spydansr.base.eth", platform: "basenames", avatar: null },
+        { identity: "spydansr.base.eth", platform: "farcaster", avatar },
+      ]);
+      if (url.includes("/og-image")) return new Response("<svg/>");
+      if (url === rasterImageUrl(avatar) || url === defaultBannerUrl("spydansr.base.eth")) return new Response(jpg);
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    try {
+      const card = await buildCard("spydansr.base.eth");
+      expect(requested).toContain(rasterImageUrl(avatar));
+      expect(requested).not.toContain(avatar);
+      expect(requested.some((url) => url.includes("default-avatar"))).toBe(false);
+      expect(card.svg.match(/data:image\/jpeg;base64,/g)?.length).toBe(2);
+    } finally { fetchMock.mockRestore(); }
   });
 });

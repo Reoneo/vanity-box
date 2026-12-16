@@ -94,7 +94,7 @@ const CARD_H = 630;
 // 75% of the card height, then a further 10% smaller.
 const AVATAR_SIZE = Math.round(Math.round(CARD_H * 0.75) * 0.9);
 const AVATAR_RADIUS = 58;
-const CARD_VERSION = "11";
+const CARD_VERSION = "12";
 // The banners the profile page shows when a profile has none of its own (or its own no longer loads).
 // Card-sized JPG copies in public/share/, because the card can only embed raster images.
 const DEFAULT_ENS_BANNER = `${SITE}/share/default-ens-header.jpg`;
@@ -198,8 +198,19 @@ export function udAvatar(name, profileData) {
   return own || `https://api.unstoppabledomains.com/metadata/image-src/${encodeURIComponent(name)}?withOverlay=false`;
 }
 
+/** Cloudinary's automatic format is often WebP/AVIF, which the JPG renderer cannot decode. */
+export function rasterImageUrl(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== "res.cloudinary.com" || !parsed.pathname.includes("/image/upload/")) return url;
+    // An explicit final format also handles originals uploaded as HEIC or WebP.
+    parsed.pathname = parsed.pathname.replace(/\/image\/upload\//, "/image/upload/f_jpg/").replace(/f_auto(?=[,/])/g, "f_jpg");
+    return parsed.toString();
+  } catch { return url; }
+}
+
 const IMAGE_REQUEST_HEADERS = {
-  accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+  accept: "image/png,image/jpeg,image/gif;q=0.9,*/*;q=0.8",
   "accept-language": "en-GB,en;q=0.9",
   "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
 };
@@ -233,6 +244,8 @@ const IMAGE_COPY_SECONDS = 30 * 24 * 3600;
  *     relay, then once more directly, before the card goes without it.
  */
 async function imageDataUri(url) {
+  // Use the compatible URL for both retrieval and cache identity, not an old WebP copy.
+  url = rasterImageUrl(url);
   const cache = typeof caches !== "undefined" ? caches.default : null;
   const key = new Request(`${SHARE_HOST}/__picture?u=${encodeURIComponent(url)}`, { method: "GET" });
   let image = null;

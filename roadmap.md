@@ -30,6 +30,8 @@
 - [x] Verify all six desktop sections switch, real profile social links render, and mobile actions remain unchanged.
 
 # Profile link previews
+- [x] Fix Spydansr.Base.Eth's black shared avatar; deployed the image worker, checked the rendered JPEG and preview app's public image route; 24 sharing tests pass.
+- [ ] Publish card version 12 so vanity.box requests the corrected image instead of the cached black-avatar picture; waits on the owner.
 - [x] Share the profile's own vanity.box address (no id.vanity.box link) with an avatar-only preview and no bio.
 - [x] Publish so vanity.box serves the profile preview details.
 - [x] Preview picture shows the linked profile's avatar and header (Mrs.Vanity), for names, wallets and .iota alike.
