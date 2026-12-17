@@ -3382,7 +3382,7 @@ export const ProfileCard = ({
                   </div>
                 </div>
 
-                {/* Farcaster and Bluesky posts under the profile details; more load as the visitor scrolls */}
+                {/* Farcaster and Bluesky posts and YouTube uploads under the profile details; more load as the visitor scrolls */}
                 {(() => {
                   const linkedHandle = (platform: string) => {
                     const entry = mergedSocialLinks.find((l) => l.platform?.toLowerCase() === platform);
@@ -3390,11 +3390,15 @@ export const ProfileCard = ({
                     return String(linked || (web3BioProfile?.links as any)?.[platform]?.handle || '').replace(/^@/, '').trim();
                   };
                   const handle = linkedHandle('farcaster');
+                  // The record as written, not a lowercased handle: channel IDs are case-sensitive.
+                  const youtubeLink = mergedSocialLinks.find((l) => l.platform?.toLowerCase() === 'youtube')?.linkData as any;
+                  const youtubeChannel = typeof youtubeLink === 'string' ? youtubeLink : String(youtubeLink?.link || youtubeLink?.handle || '');
                   return (
                     <div className="px-4 pt-4">
                       <ProfileFeed
                         name={profileName || undefined}
                         blueskyHandle={linkedHandle('bluesky') || undefined}
+                        youtubeChannel={youtubeChannel.trim() || undefined}
                         username={handle || undefined}
                         walletAddress={handle ? undefined : effectiveEvmWallet}
                       />

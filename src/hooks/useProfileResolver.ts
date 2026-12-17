@@ -156,6 +156,7 @@ async function fetchEnsDirectProfile(name: string): Promise<any | null> {
       email,
       location,
       displayName,
+      youtube,
     ] = await Promise.all([
       ensClient.getEnsAddress({ name: normalizedName }).catch(() => null),
       ensClient.getEnsAvatar({ name: normalizedName }).catch(() => null),
@@ -170,6 +171,7 @@ async function fetchEnsDirectProfile(name: string): Promise<any | null> {
       ensClient.getEnsText({ name: normalizedName, key: 'email' }).catch(() => null),
       ensClient.getEnsText({ name: normalizedName, key: 'location' }).catch(() => null),
       ensClient.getEnsText({ name: normalizedName, key: 'name' }).catch(() => null),
+      ensClient.getEnsText({ name: normalizedName, key: 'com.youtube' }).catch(() => null),
     ]);
 
     if (!isUsableAddress(address)) {
@@ -186,6 +188,12 @@ async function fetchEnsDirectProfile(name: string): Promise<any | null> {
     if (discord) links["discord"] = { link: discord, handle: discord };
     if (telegram) links["telegram"] = { link: `https://t.me/${telegram.replace(/^@/, '')}`, handle: telegram };
     if (url) links["website"] = { link: url };
+    if (youtube) {
+      const channel = youtube.trim();
+      links["youtube"] = /^https?:\/\//i.test(channel)
+        ? { link: channel }
+        : { link: `https://youtube.com/@${channel.replace(/^@/, '')}`, handle: channel.replace(/^@/, '') };
+    }
 
     const ipfsToHttp = (v?: string | null) =>
       v

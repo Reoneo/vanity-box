@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
 import blueskyMark from "@/assets/bluesky-butterfly.png.asset.json";
 import farcasterMark from "@/assets/farcaster-arch.png.asset.json";
@@ -8,21 +8,30 @@ import { FarcasterReactions, type ReactionKind } from "@/components/FarcasterRea
 import { FarcasterReplies } from "@/components/FarcasterReplies";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { YoutubeMark, YoutubeVideoCard } from "@/components/YoutubeVideoCard";
 import { useBlueskyFeed } from "@/hooks/useBlueskyFeed";
+import { useYoutubeFeed } from "@/hooks/useYoutubeFeed";
 import { blueskyHandleCandidates, type BlueskyPost } from "@/lib/bluesky";
 import { mergeFeeds } from "@/lib/feed";
+import type { YoutubeVideo } from "@/lib/youtube";
 import type { FarcasterCast } from "@/types/farcaster";
 
-type FeedFilter = "all" | "farcaster" | "bluesky";
+type FeedFilter = "all" | "farcaster" | "bluesky" | "youtube";
 
 type FeedEntry =
   | { source: "farcaster"; key: string; time: number; cast: FarcasterCast }
-  | { source: "bluesky"; key: string; time: number; post: BlueskyPost };
+  | { source: "bluesky"; key: string; time: number; post: BlueskyPost }
+  | { source: "youtube"; key: string; time: number; video: YoutubeVideo };
 
-const FILTERS: Array<{ value: FeedFilter; label: string; icon: string | null }> = [
-  { value: "all", label: "All", icon: null },
-  { value: "farcaster", label: "Farcaster", icon: farcasterMark.url },
-  { value: "bluesky", label: "Bluesky", icon: blueskyMark.url },
+const markImage = (url: string) => (
+  <img src={url} alt="" width={16} height={16} className="w-4 h-4 object-contain justify-self-center" />
+);
+
+const FILTERS: Array<{ value: FeedFilter; label: string; noun: string; icon: ReactNode }> = [
+  { value: "all", label: "All", noun: "posts", icon: <span /> },
+  { value: "farcaster", label: "Farcaster", noun: "Farcaster posts", icon: markImage(farcasterMark.url) },
+  { value: "bluesky", label: "Bluesky", noun: "Bluesky posts", icon: markImage(blueskyMark.url) },
+  { value: "youtube", label: "YouTube", noun: "YouTube videos", icon: <YoutubeMark className="w-4 h-auto justify-self-center" /> },
 ];
 
 const timeOf = (entry: FeedEntry) => entry.time;
@@ -33,14 +42,16 @@ interface ProfileFeedProps extends FarcasterFeedProps {
   name?: string | undefined;
   /** The Bluesky handle listed on the profile, when it has one. */
   blueskyHandle?: string | undefined;
+  /** The profile's YouTube record: a channel address or handle. */
+  youtubeChannel?: string | undefined;
 }
 
 /**
- * A profile's Farcaster and Bluesky posts under one "Feed" menu: All shows
- * both in date order, or one network on its own. More load as the visitor
- * scrolls. Renders nothing for profiles with no posts on either.
+ * A profile's Farcaster and Bluesky posts and YouTube uploads under one "Feed"
+ * menu: All shows them together in date order, or one network on its own. More
+ * load as the visitor scrolls. Renders nothing for profiles with none of them.
  */
-export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress }: ProfileFeedProps) => {
+export const ProfileFeed = ({ name, blueskyHandle, youtubeChannel, username, fid, walletAddress }: ProfileFeedProps) => {
   const [filter, setFilter] = useState<FeedFilter>("all");
   const [commentsFor, setCommentsFor] = useState<FarcasterCast | null>(null);
   const [reactionsFor, setReactionsFor] = useState<{ cast: FarcasterCast | null; kind: ReactionKind }>({ cast: null, kind: "likes" });
@@ -49,6 +60,7 @@ export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress 
   const handles = useMemo(() => blueskyHandleCandidates(name, blueskyHandle), [name, blueskyHandle]);
   const farcaster = useFarcasterFeed({ username, fid, walletAddress });
   const bluesky = useBlueskyFeed(handles);
+  const youtube = useYoutubeFeed(youtubeChannel);
 
   useEffect(() => {
     setFilter("all");
@@ -69,11 +81,20 @@ export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress 
       time: toTime(post.timestamp),
       post,
     }));
+    const videos: FeedEntry[] = youtube.videos.map((video) => ({
+      source: "youtube",
+      key: `yt:${video.id}`,
+      time: toTime(video.published),
+      video,
+    }));
+    const shows = (source: FeedFilter) => filter === "all" || filter === source;
     return [
-      { items: filter === "bluesky" ? [] : casts, hasMore: filter !== "bluesky" && farcaster.hasMore },
-      { items: filter === "farcaster" ? [] : posts, hasMore: filter !== "farcaster" && bluesky.hasMore },
+      { items: shows("farcaster") ? casts : [], hasMore: shows("farcaster") && farcaster.hasMore },
+      { items: shows("bluesky") ? posts : [], hasMore: shows("bluesky") && bluesky.hasMore },
+      // YouTube's channel feed holds the latest uploads only: nothing further to load.
+      { items: shows("youtube") ? videos : [], hasMore: false },
     ];
-  }, [farcaster.casts, farcaster.hasMore, bluesky.posts, bluesky.hasMore, filter]);
+  }, [farcaster.casts, farcaster.hasMore, bluesky.posts, bluesky.hasMore, youtube.videos, filter]);
 
   const merged = useMemo(() => mergeFeeds(sources, timeOf), [sources]);
   const loadNext = useCallback(() => {
@@ -95,8 +116,8 @@ export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress 
     return () => observer.disconnect();
   }, [merged.loadFrom, loadNext]);
 
-  const loading = farcaster.loading || bluesky.loading;
-  const hasAnyPosts = farcaster.casts.length > 0 || bluesky.posts.length > 0;
+  const loading = farcaster.loading || bluesky.loading || youtube.loading;
+  const hasAnyPosts = farcaster.casts.length > 0 || bluesky.posts.length > 0 || youtube.videos.length > 0;
   if (loading && !hasAnyPosts) {
     return (
       <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
@@ -107,8 +128,10 @@ export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress 
   if (!hasAnyPosts) return null;
 
   const current = FILTERS.find((option) => option.value === filter) ?? FILTERS[0];
-  // In All, date order is only certain once both networks have answered.
-  const waiting = loading && filter === "all";
+  // In All, date order is only certain once every network has answered; one
+  // network on its own waits only for itself.
+  const waiting =
+    filter === "all" ? loading : filter === "youtube" ? youtube.loading : filter === "bluesky" ? bluesky.loading : farcaster.loading;
 
   return (
     <section aria-label="Feed" className="space-y-2">
@@ -133,11 +156,7 @@ export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress 
                 onSelect={() => setFilter(option.value)}
                 className="grid grid-cols-[1.25rem_minmax(0,1fr)_1rem] items-center gap-2 rounded-lg px-2 py-2 text-sm"
               >
-                {option.icon ? (
-                  <img src={option.icon} alt="" width={16} height={16} className="w-4 h-4 object-contain justify-self-center" />
-                ) : (
-                  <span />
-                )}
+                {option.icon}
                 {option.label}
                 {option.value === filter ? <Check className="w-4 h-4 text-primary" /> : <span />}
               </DropdownMenuItem>
@@ -154,8 +173,10 @@ export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress 
             onShowComments={() => setCommentsFor(entry.cast)}
             onShowReactions={(kind) => setReactionsFor({ cast: entry.cast, kind })}
           />
-        ) : (
+        ) : entry.source === "bluesky" ? (
           <BlueskyPostCard key={entry.key} post={entry.post} />
+        ) : (
+          <YoutubeVideoCard key={entry.key} video={entry.video} channel={youtube.channel} />
         ),
       )}
 
@@ -165,7 +186,7 @@ export const ProfileFeed = ({ name, blueskyHandle, username, fid, walletAddress 
         </div>
       ) : merged.items.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          No {current?.label ?? ""} posts for this profile
+          No {current?.noun ?? "posts"} for this profile
         </p>
       ) : (
         <p className="py-3 text-center text-xs text-muted-foreground">End of feed</p>
