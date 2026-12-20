@@ -8,6 +8,7 @@
   "dependencies": {
     "@jsquash/webp": "1.5.0",
     "@resvg/resvg-wasm": "2.6.2",
-    "jpeg-js": "0.4.4"
+    "jpeg-js": "0.4.4",
+    "viem": "2.43.5"
   }
 }
