@@ -38,7 +38,7 @@ const ERRORS: Record<string, string> = {
   link_unavailable: 'Your wallet link could not be checked. Try again shortly.',
 };
 
-export async function saveVanityHandle(input: { name: string; did: string | null; address: string; issuedAt: string } & ({ signature: string } | { passkey: PasskeyApproval })): Promise<void> {
+export async function saveVanityHandle(input: { name: string; did: string | null; address: string; issuedAt: string } & ({ signature: string } | { passkey: PasskeyApproval } | { iota: { iotaAddress: string; signature: string } })): Promise<void> {
   const response = await fetch(`${HANDLE_API}/link`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), signal: AbortSignal.timeout(30000),
   });

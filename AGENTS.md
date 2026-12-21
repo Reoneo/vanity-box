@@ -49,7 +49,3 @@
 
 - PostImages uses HTTPS and thumbnail fallbacks; post previews use network metadata, never arbitrary page fetches.
 - Header menu: `SiteMenu.tsx` (React Bits `FlowingMenu.jsx`), non-modal so the menu button closes it; theme-token colours.
-
-# Bluesky handle approvals
-- A name's Bluesky link is accepted by the share worker (`bluesky-handle.js`) from the holder's signature or from the passkey of the IOTA wallet linked to the holder; the worker recovers the passkey's key from the approval itself, because the existing passkey sign-in function does not check signatures and must not be trusted for this. `issue-ethereum-vc` only records a wallet link whose signed text names the IOTA wallet.
-

@@ -3,7 +3,8 @@ import { privateKeyToAccount } from "viem/accounts";
 import { p256 } from "@noble/curves/p256";
 import { blake2b } from "@noble/hashes/blake2b";
 import { sha256 } from "@noble/hashes/sha256";
-import { blueskyRoute, HandleStore, passkeyApproved } from "./bluesky-handle.js";
+import { blueskyRoute, HandleStore, iotaSigned, passkeyApproved } from "./bluesky-handle.js";
+import { Ed25519Keypair } from "@iota/iota-sdk/keypairs/ed25519";
 import { linkMessage, vanityLabel, handleFor, labelFromHost } from "../src/lib/blueskyHandle.ts";
 
 const holder = privateKeyToAccount("0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d");
@@ -145,5 +146,23 @@ describe(".vanity names as Bluesky handles", () => {
     expect((await sendPasskey(env, { iotaAddress: wallet.iotaAddress, approve: other.approve })).status).toBe(401);
     expect(passkeyApproved({}, "x", wallet.iotaAddress)).toBe(false);
     expect((await check(env)).status).toBe(404);
+  });
+
+  it("lets a linked IOTA wallet verify with its own signature, and refuses a wallet signing for another", async () => {
+    const env = fakeEnv();
+    const wallet = new Ed25519Keypair();
+    const iotaAddress = wallet.getPublicKey().toIotaAddress();
+    const issuedAt = new Date().toISOString();
+    const address = holder.address;
+    const message = linkMessage({ label: "mrs", did: DID, address, issuedAt });
+    const { signature } = await wallet.signPersonalMessage(new TextEncoder().encode(message));
+    const withReal = (iota, linked) => blueskyRoute(new Request("https://id.vanity.box/bluesky/link", {
+      method: "POST", body: JSON.stringify({ name: "mrs.vanity", did: DID, address, issuedAt, iota }),
+    }), env, { ...deps, iotaSigned, linkedWallet: async () => linked });
+    expect((await withReal({ iotaAddress: new Ed25519Keypair().getPublicKey().toIotaAddress(), signature }, address.toLowerCase())).status).toBe(401);
+    expect((await withReal({ iotaAddress, signature }, stranger.address.toLowerCase())).status).toBe(403);
+    expect((await check(env)).status).toBe(404);
+    expect(await (await withReal({ iotaAddress, signature }, address.toLowerCase())).json()).toMatchObject({ ok: true, did: DID });
+    expect(await (await check(env)).text()).toBe(DID);
   });
 });

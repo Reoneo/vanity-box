@@ -8,13 +8,14 @@
  * The name-to-account links live in this worker's own store (HandleStore), not
  * in DNS: the zone is at its record limit. A link is accepted only when the
  * wallet that holds the name on Polygon at that moment approved it: with its
- * own signature, or with the passkey of the IOTA wallet it is linked to.
+ * own signature, or the IOTA wallet it is linked to did (passkey or signature).
  */
 import { createPublicClient, fallback, http, isAddress, namehash, verifyMessage } from "viem";
 import { polygon } from "viem/chains";
 import { p256 } from "@noble/curves/p256";
 import { blake2b } from "@noble/hashes/blake2b";
 import { sha256 } from "@noble/hashes/sha256";
+import { verifyPersonalMessageSignature } from "@iota/iota-sdk/verify";
 import { BACKEND_FN, BACKEND_KEY } from "./share-preview.js";
 import { handleFor, isDid, labelFromHost, linkMessage, vanityLabel, LINK_WINDOW_MS } from "../src/lib/blueskyHandle.ts";
 
@@ -28,6 +29,14 @@ const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods
 
 const polygonClient = () =>
   createPublicClient({ chain: polygon, transport: fallback(RPCS.map((url) => http(url, { timeout: 8000 }))) });
+
+/** True when the IOTA wallet `iotaAddress` signed exactly `message`. */
+export async function iotaSigned(iotaAddress, message, signature) {
+  try {
+    const key = await verifyPersonalMessageSignature(new TextEncoder().encode(message), signature);
+    return key.toIotaAddress().toLowerCase() === iotaAddress;
+  } catch { return false; }
+}
 
 const chain = {
   /** The wallet holding <label>.vanity, lower case, or null when nobody does. */
@@ -48,6 +57,7 @@ const chain = {
     // Smart-contract wallets cannot be checked without asking the chain.
     return polygonClient().verifyMessage({ address, message, signature }).catch(() => false);
   },
+  iotaSigned,
   /** The Ethereum wallet an IOTA wallet's owner linked to it, lower case, or null. */
   async linkedWallet(iotaAddress) {
     const response = await fetch(`${BACKEND_FN}/get-iota-linked-evm`, {
@@ -139,12 +149,14 @@ async function link(request, env, deps) {
   const signedAt = Date.parse(issuedAt);
   if (!Number.isFinite(signedAt) || Math.abs(Date.now() - signedAt) > LINK_WINDOW_MS) return json({ ok: false, error: "expired" }, 400);
   const message = linkMessage({ label, did, address, issuedAt });
-  if (body.passkey) {
-    // The holder's linked passkey wallet approves instead of the holder itself.
-    const iota = String(body.passkey?.iotaAddress ?? "").toLowerCase();
-    if (!/^0x[0-9a-f]{64}$/.test(iota) || !passkeyApproved(body.passkey?.credential ?? {}, message, iota)) {
-      return json({ ok: false, error: "bad_passkey" }, 401);
-    }
+  if (body.passkey || body.iota) {
+    // The holder's linked IOTA wallet approves instead of the holder itself:
+    // a passkey wallet on the device, any other IOTA wallet with its signature.
+    const iota = String((body.passkey ?? body.iota)?.iotaAddress ?? "").toLowerCase();
+    const approved = /^0x[0-9a-f]{64}$/.test(iota) && (body.passkey
+      ? passkeyApproved(body.passkey.credential ?? {}, message, iota)
+      : await deps.iotaSigned(iota, message, String(body.iota.signature ?? "")));
+    if (!approved) return json({ ok: false, error: body.passkey ? "bad_passkey" : "bad_signature" }, 401);
     let linked;
     try {
       linked = await deps.linkedWallet(iota);

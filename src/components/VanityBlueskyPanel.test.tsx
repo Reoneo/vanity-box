@@ -6,6 +6,7 @@ import { VanityBlueskyPanel } from './VanityBlueskyPanel';
 const mocks = vi.hoisted(() => ({
   iota: { isConnected: true, address: `0x${'12'.repeat(32)}`, connectionSource: 'passkey' as 'passkey' | 'extension' },
   approve: vi.fn(),
+  iotaSign: vi.fn(),
   save: vi.fn(),
   wallet: { isReady: true, isConnected: false, address: null as string | null, openModal: vi.fn() },
   sign: vi.fn(),
@@ -14,6 +15,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/contexts/IotaWalletContext', () => ({ useIotaWallet: () => mocks.iota }));
 vi.mock('@/contexts/WalletConnectContext', () => ({ useWalletConnect: () => mocks.wallet, setEvmLinking: vi.fn() }));
 vi.mock('wagmi', () => ({ useSignMessage: () => ({ signMessageAsync: mocks.sign }) }));
+vi.mock('@/hooks/use-iota-wallet-safe', () => ({ useSignPersonalMessageSafe: () => ({ mutateAsync: mocks.iotaSign }) }));
 vi.mock('@/lib/passkeyApproval', () => ({ approveWithPasskey: mocks.approve }));
 vi.mock('@/lib/vanityBluesky', async (original) => ({ ...(await original<typeof import('@/lib/vanityBluesky')>()), saveVanityHandle: mocks.save }));
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn }));
@@ -54,7 +56,9 @@ describe('passkey DNS panel', () => {
     expect(mocks.wallet.openModal).not.toHaveBeenCalled();
     expect(mocks.sign).not.toHaveBeenCalled();
   });
-  it('asks the holder wallet only when the IOTA wallet is not a passkey wallet', async () => {
+  it('verifies with a linked IOTA wallet’s own signature, never asking another wallet to connect', async () => {
+    mocks.iotaSign.mockResolvedValue({ signature: 'iota-sig' });
+    mocks.save.mockResolvedValue(undefined);
     mocks.iota.connectionSource = 'extension';
     mocks.wallet.isConnected = false;
     mocks.wallet.address = null;
@@ -64,9 +68,11 @@ describe('passkey DNS panel', () => {
     await screen.findByText('mrs.vanity.box');
     fireEvent.change(screen.getByLabelText('Value'), { target: { value: 'mrs.bsky.social' } });
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Verify' })));
-    expect(mocks.wallet.openModal).toHaveBeenCalledTimes(1);
+    await screen.findByText('Public verification passed');
+    expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({ name: 'mrs.vanity', address: holder, iota: { iotaAddress: mocks.iota.address, signature: 'iota-sig' } }));
+    expect(mocks.wallet.openModal).not.toHaveBeenCalled();
     expect(mocks.approve).not.toHaveBeenCalled();
-    expect(mocks.save).not.toHaveBeenCalled();
+    expect(mocks.sign).not.toHaveBeenCalled();
   });
   it('does not read an unrelated connected Ethereum wallet’s collection', async () => {
     mocks.wallet.isConnected = true;
