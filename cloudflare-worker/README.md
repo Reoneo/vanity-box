@@ -108,3 +108,9 @@ the zone is at its record limit, so handles are verified over HTTPS
 A name answers only after its holder signs the link in the app; unlinked names
 return 404 without a redirect, and a name that changed holder stops answering.
 The app cannot change an account's handle: its owner finishes in Bluesky.
+
+A link is approved by the holder wallet's signature or, for a holder linked to an
+IOTA passkey wallet, by that passkey on the device (`passkey` in the request).
+Bluesky's "Verify DNS Record" and "Verify Text File" buttons run the same lookup,
+so either passes once the name is linked; no `_atproto` record is created.
+

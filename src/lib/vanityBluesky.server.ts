@@ -15,8 +15,15 @@ export async function fetchVanityNamePage(address: string, cursor: string | null
 
 export async function resolveBlueskyAccount(input: string): Promise<string> {
   const account = blueskyAccountInput(input);
-  if (!account) throw new Error('Enter your current Bluesky handle, profile link or DID.');
-  if (isDid(account)) return account;
+  if (!account) throw new Error('That value is not a Bluesky account. Copy it from Bluesky instead of typing it (it never contains 0, 1, 8 or 9), or enter your current handle.');
+  if (isDid(account)) {
+    // A mistyped value would verify nobody: make sure the account exists.
+    if (account.startsWith('did:plc:')) {
+      const found = await fetch(`https://plc.directory/${account}`, { signal: AbortSignal.timeout(10000) }).then((r) => r.status, () => 0);
+      if (found === 404) throw new Error('No Bluesky account has that value. Copy it from Bluesky instead of typing it, or enter your current handle.');
+    }
+    return account;
+  }
   const url = new URL('https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle');
   url.searchParams.set('handle', account);
   const response = await fetch(url, { signal: AbortSignal.timeout(15000) });

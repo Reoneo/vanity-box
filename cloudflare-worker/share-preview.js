@@ -341,9 +341,9 @@ export function vanityMedia(profileData, metadata) {
   };
 }
 
-const BACKEND_FN = "https://gdjjboorqviobvvygpca.supabase.co/functions/v1";
+export const BACKEND_FN = "https://gdjjboorqviobvvygpca.supabase.co/functions/v1";
 // Publishable key, the same one the site's pages carry.
-const BACKEND_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdkampib29ycXZpb2J2dnlncGNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc1NDY1NDIsImV4cCI6MjA3MzEyMjU0Mn0.88t9gQHYr2kWB3P0Prd1ehRTsP3hYemV6PEkOLQa7tE";
+export const BACKEND_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdkampib29ycXZpb2J2dnlncGNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc1NDY1NDIsImV4cCI6MjA3MzEyMjU0Mn0.88t9gQHYr2kWB3P0Prd1ehRTsP3hYemV6PEkOLQa7tE";
 const IOTA_WALLET_REGEX = /^0x[a-f0-9]{64}$/;
 
 async function backend(fn, body, timeout = 6000) {

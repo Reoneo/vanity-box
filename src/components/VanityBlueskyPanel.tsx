@@ -14,6 +14,7 @@ import { useIotaWallet } from '@/contexts/IotaWalletContext';
 import { canSignForDns, dnsWalletAddress, fetchDnsLinkedWallet } from '@/lib/dnsWallet';
 import { handleFor, linkMessage, vanityLabel } from '@/lib/blueskyHandle';
 import { saveVanityHandle } from '@/lib/vanityBluesky';
+import { approveWithPasskey } from '@/lib/passkeyApproval';
 import { getVanityNamePage, getVanityHandleStatus, getBlueskyAccount, checkVanityHandle } from '@/lib/vanityBluesky.functions';
 import blueskyMark from '@/assets/bluesky-butterfly.png.asset.json';
 
@@ -58,10 +59,10 @@ export function VanityBlueskyPanel({ preferredName }: { preferredName?: string |
     <p className="text-sm text-muted-foreground">Connect the Ethereum wallet that holds your .vanity collection. You do not need an IOTA wallet.</p>
     <Button onClick={wallet.openModal} className="bg-primary text-primary-foreground w-full"><Wallet className="h-4 w-4 mr-2" />Connect name holder wallet</Button>
   </div>;
-  return <ConnectedPanel key={address} address={address} preferredName={preferredName} canSign={canSignForDns(address, wallet.isConnected ? wallet.address : null)} connectToSign={wallet.openModal} isLinked={iota.isConnected} />;
+  return <ConnectedPanel key={address} address={address} preferredName={preferredName} canSign={canSignForDns(address, wallet.isConnected ? wallet.address : null)} connectToSign={wallet.openModal} isLinked={iota.isConnected} passkeyAddress={iota.connectionSource === 'passkey' ? iota.address : null} />;
 }
 
-function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLinked }: { address: string; preferredName?: string | undefined; canSign: boolean; connectToSign: () => void; isLinked: boolean }) {
+function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLinked, passkeyAddress }: { address: string; preferredName?: string | undefined; canSign: boolean; connectToSign: () => void; isLinked: boolean; passkeyAddress: string | null }) {
   const { signMessageAsync } = useSignMessage();
   const readCollection = useServerFn(getVanityNamePage);
   const readStatus = useServerFn(getVanityHandleStatus);
@@ -90,19 +91,22 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
   const savedDid = status.data?.did ?? null;
   const act = async (remove = false) => {
     if (!enabled || !names.includes(name)) return;
-    if (!canSign) { setError('Connect the linked Ethereum wallet shown above to approve this change. Your passkey session will stay connected.'); connectToSign(); return; }
+    // A linked passkey wallet approves on the device; no other wallet has to connect.
+    if (!canSign && !passkeyAddress) { setError('Connect the Ethereum wallet shown above to approve this change. Your IOTA wallet will stay connected.'); connectToSign(); return; }
     setPending(true); setError(null); setVerified(null);
     try {
       const did = remove ? null : await resolveAccount({ data: { account } });
       const issuedAt = new Date().toISOString();
       const message = linkMessage({ label: vanityLabel(name)!, did, address, issuedAt });
-      const signature = await signMessageAsync({ message, account: address as `0x${string}` });
-      await saveVanityHandle({ name, did, address, issuedAt, signature });
+      const proof = canSign
+        ? { signature: await signMessageAsync({ message, account: address as `0x${string}` }) }
+        : { passkey: await approveWithPasskey(message, passkeyAddress!) };
+      await saveVanityHandle({ name, did, address, issuedAt, ...proof });
       await status.refetch();
       if (did) {
-        if (!(await verifyName({ data: { name, did } }))) throw new Error('Your link was saved, but its public verification did not pass. Retry the check before changing your Bluesky handle.');
+        if (!(await verifyName({ data: { name, did } }))) throw new Error('Your record was saved, but its public check did not pass yet. Press Check again before verifying in Bluesky.');
         setVerified(did);
-        toast.success('Name verification is ready. Finish changing your handle in Bluesky.');
+        toast.success('Verified. Now press Verify in Bluesky.');
       } else { setRemoveConfirm(false); toast.success('The name is no longer linked to a Bluesky account.'); }
     } catch (e) { setError(e instanceof Error ? e.message : 'The name could not be linked.'); }
     finally { setPending(false); }
@@ -118,10 +122,9 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
   return <div className="space-y-4 text-sm">
     <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-2">
       <h3 className="font-semibold">Your .vanity name, your Bluesky handle</h3>
-      <p className="text-muted-foreground text-xs leading-relaxed">Choose a name held by your connected wallet, enter your current Bluesky account, then sign to link it. Your posts and followers stay with your account.</p>
-      <p className="text-muted-foreground text-xs leading-relaxed">Link the name here first. Then in Bluesky choose <b className="text-foreground">No DNS Panel</b>, not DNS Panel: these names are verified without a DNS record.</p>
+      <p className="text-muted-foreground text-xs leading-relaxed">Choose a name, paste the value Bluesky gives you, press Verify here, then verify in Bluesky. Your posts and followers stay with your account.</p>
       <p className="text-xs text-muted-foreground font-mono">Holder: {address.slice(0, 6)}…{address.slice(-4)}</p>
-      {isLinked ? <p className="text-xs text-muted-foreground">Linked Ethereum wallet detected. Your passkey or IOTA wallet stays connected.</p> : null}
+      {isLinked ? <p className="text-xs text-muted-foreground">Linked Ethereum wallet detected. {passkeyAddress ? 'Your passkey approves changes, so no other wallet has to connect.' : 'Your IOTA wallet stays connected.'}</p> : null}
     </div>
     <div className="space-y-2">
       <div className="flex items-center justify-between"><Label htmlFor="bluesky-name">Choose your .vanity domain</Label><Button variant="ghost" size="icon" aria-label="Refresh domain collection" onClick={() => void collection.refetch()} disabled={collection.isFetching || pending}><RefreshCw className={`h-4 w-4 ${collection.isFetching ? 'animate-spin' : ''}`} /></Button></div>
@@ -142,17 +145,25 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
       <p>The site's name service must be enabled before any handle can be saved. Do not change your Bluesky handle yet.</p>
       <Button variant="outline" size="sm" onClick={() => void status.refetch()}>Check availability</Button>
     </div> : null}
-    <div className="space-y-2"><Label htmlFor="bluesky-account">Current Bluesky handle or profile link</Label><Input id="bluesky-account" placeholder="you.bsky.social" value={account} onChange={(e) => setAccount(e.target.value)} disabled={pending} /><p className="text-xs text-muted-foreground">You can also paste the DID shown in Bluesky's custom-handle settings.</p></div>
+    <div className="space-y-3 rounded-xl border border-border p-4">
+      <p className="font-medium">Bluesky record for your name</p>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
+        <dt className="text-muted-foreground">Host</dt><dd className="font-mono">_atproto</dd>
+        <dt className="text-muted-foreground">Type</dt><dd className="font-mono">TXT</dd>
+        {handle ? <><dt className="text-muted-foreground">Record</dt><dd className="font-mono break-all">_atproto.{handle}</dd></> : null}
+      </dl>
+      <div className="space-y-2"><Label htmlFor="bluesky-account">Value</Label><Input id="bluesky-account" placeholder="did=did:plc:…" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={account} onChange={(e) => setAccount(e.target.value)} disabled={pending} /><p className="text-xs text-muted-foreground">Paste the value Bluesky shows under Settings → Account → Handle → I have my own domain. Your current handle (you.bsky.social) works too.</p></div>
+    </div>
     {error ? <p role="alert" className="text-sm text-destructive break-words">{error}</p> : null}
-    {!canSign ? <p className="text-xs text-muted-foreground">You can browse your names without reconnecting. Saving or removing a handle requires approval from the Ethereum wallet that holds the name.</p> : null}
-    <Button className="w-full bg-primary text-primary-foreground" disabled={!enabled || !name || !account.trim() || pending || collection.isError} onClick={() => void act()}>{pending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}{canSign ? 'Sign & link Bluesky handle' : 'Connect holder wallet to sign'}</Button>
+    {!canSign ? <p className="text-xs text-muted-foreground">{passkeyAddress ? 'Verify asks for your passkey on this device. No wallet needs to connect.' : 'Verify asks the Ethereum wallet that holds the name to approve.'}</p> : null}
+    <Button className="w-full bg-primary text-primary-foreground" disabled={!enabled || !name || !account.trim() || pending || collection.isError} onClick={() => void act()}>{pending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Verify</Button>
     {(savedDid || verified) && enabled ? <div className="space-y-3 rounded-xl border border-border p-4">
       <p className="font-medium">{verified ? <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" />Public verification passed</span> : 'This name has a saved Bluesky account'}</p>
       <p className="text-xs text-muted-foreground break-all">{verified ?? savedDid}</p>
-      <Button variant="outline" size="sm" onClick={() => void check()} disabled={pending}>Verify name address</Button>
-      <ol className="list-decimal pl-4 text-xs space-y-2 text-muted-foreground"><li>Open Bluesky → Settings → Account → Handle → I have my own domain.</li><li>Enter <b className="text-foreground">{handle}</b>, choose No DNS Panel, then Verify Text File.</li><li>Confirm the change in Bluesky. Linking here alone does not change your account's handle.</li></ol>
+      <Button variant="outline" size="sm" onClick={() => void check()} disabled={pending}>Check again</Button>
+      <ol className="list-decimal pl-4 text-xs space-y-2 text-muted-foreground"><li>Open Bluesky → Settings → Account → Handle → I have my own domain.</li><li>Enter <b className="text-foreground">{handle}</b> and press Verify DNS Record. If it is refused, switch to No DNS Panel and press Verify Text File.</li><li>Confirm the change in Bluesky. Verifying here alone does not change your account's handle.</li></ol>
       <a href="https://bsky.app/settings/account" target="_blank" rel="noopener noreferrer" className="inline-flex gap-2 items-center text-primary text-xs font-medium">Open Bluesky settings<ExternalLink className="h-3 w-3" /></a>
-      {!removeConfirm ? <Button variant="ghost" size="sm" onClick={() => setRemoveConfirm(true)} disabled={pending}>Remove saved link</Button> : <div className="space-y-2 border-t border-border pt-3"><p className="text-xs text-muted-foreground">Change your handle in Bluesky first. Removing this link makes {handle} fail verification.</p><div className="flex gap-2"><Button variant="destructive" size="sm" disabled={pending} onClick={() => void act(true)}>Sign & remove link</Button><Button variant="outline" size="sm" onClick={() => setRemoveConfirm(false)} disabled={pending}>Cancel</Button></div></div>}
+      {!removeConfirm ? <Button variant="ghost" size="sm" onClick={() => setRemoveConfirm(true)} disabled={pending}>Remove saved link</Button> : <div className="space-y-2 border-t border-border pt-3"><p className="text-xs text-muted-foreground">Change your handle in Bluesky first. Removing this link makes {handle} fail verification.</p><div className="flex gap-2"><Button variant="destructive" size="sm" disabled={pending} onClick={() => void act(true)}>Remove link</Button><Button variant="outline" size="sm" onClick={() => setRemoveConfirm(false)} disabled={pending}>Cancel</Button></div></div>}
     </div> : null}
   </div>;
 }

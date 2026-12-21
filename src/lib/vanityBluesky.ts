@@ -1,4 +1,5 @@
 import { HANDLE_API, isDid, vanityLabel } from './blueskyHandle';
+import type { PasskeyApproval } from './passkeyApproval';
 
 export interface VanityNamePage { names: string[]; cursor: string | null }
 
@@ -14,7 +15,8 @@ export function ownedVanityNames(rows: unknown, address: string): string[] {
 }
 
 export function blueskyAccountInput(input: string): string | null {
-  let value = input.trim();
+  // Bluesky shows the record value as did=did:plc:…, sometimes quoted.
+  let value = input.trim().replace(/^["']+|["']+$/g, '').trim().replace(/^did=/i, '');
   if (isDid(value)) return value;
   if (/^https:\/\/(?:www\.)?bsky\.app\/profile\//i.test(value)) {
     try { value = decodeURIComponent(new URL(value).pathname.split('/')[2] ?? ''); } catch { return null; }
@@ -31,9 +33,12 @@ const ERRORS: Record<string, string> = {
   owner_unavailable: 'Polygon could not confirm ownership. Try again shortly.',
   invalid_account: 'The Bluesky account ID is invalid.',
   replayed: 'This signature has already been used. Please sign again.',
+  bad_passkey: 'Your passkey could not approve this. Press Verify to try again, or approve with the wallet that holds the name.',
+  not_linked: 'This passkey wallet is not linked to the wallet that holds that name.',
+  link_unavailable: 'Your wallet link could not be checked. Try again shortly.',
 };
 
-export async function saveVanityHandle(input: { name: string; did: string | null; address: string; issuedAt: string; signature: string }): Promise<void> {
+export async function saveVanityHandle(input: { name: string; did: string | null; address: string; issuedAt: string } & ({ signature: string } | { passkey: PasskeyApproval })): Promise<void> {
   const response = await fetch(`${HANDLE_API}/link`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), signal: AbortSignal.timeout(30000),
   });

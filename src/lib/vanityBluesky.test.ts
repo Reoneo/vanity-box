@@ -25,6 +25,11 @@ describe('Vanity Bluesky selection', () => {
     expect(blueskyAccountInput('@REON.bsky.social')).toBe('reon.bsky.social');
     expect(blueskyAccountInput('https://bsky.app/profile/vanity.box')).toBe('vanity.box');
     expect(blueskyAccountInput('did:plc:abcdefghijklmnopqrstuvwx')).toBe('did:plc:abcdefghijklmnopqrstuvwx');
+    // The value exactly as Bluesky's DNS panel shows it.
+    expect(blueskyAccountInput('did=did:plc:rgyq6z5iqnvo444okqjqhuyb')).toBe('did:plc:rgyq6z5iqnvo444okqjqhuyb');
+    expect(blueskyAccountInput(' "did=did:plc:rgyq6z5iqnvo444okqjqhuyb" ')).toBe('did:plc:rgyq6z5iqnvo444okqjqhuyb');
+    // A zero typed for the letter o is not an account ID and must never be saved.
+    expect(blueskyAccountInput('did=did:plc:rgyq6z5iqnv0444okqjqhuyb')).toBeNull();
     expect(blueskyAccountInput('https://example.com/profile/vanity.box')).toBeNull();
   });
 });

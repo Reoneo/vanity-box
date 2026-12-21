@@ -1,6 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import { privateKeyToAccount } from "viem/accounts";
-import { blueskyRoute, HandleStore } from "./bluesky-handle.js";
+import { p256 } from "@noble/curves/p256";
+import { blake2b } from "@noble/hashes/blake2b";
+import { sha256 } from "@noble/hashes/sha256";
+import { blueskyRoute, HandleStore, passkeyApproved } from "./bluesky-handle.js";
 import { linkMessage, vanityLabel, handleFor, labelFromHost } from "../src/lib/blueskyHandle.ts";
 
 const holder = privateKeyToAccount("0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d");
@@ -92,5 +95,55 @@ describe(".vanity names as Bluesky handles", () => {
 
   it("leaves other addresses to the rest of the worker", async () => {
     expect(await blueskyRoute(new Request("https://id.vanity.box/card/mrs.vanity.jpg"), fakeEnv(), deps)).toBeNull();
+  });
+
+  // A passkey wallet: its IOTA address is the hash of the passkey's public key.
+  const b64u = (bytes) => Buffer.from(bytes).toString("base64url");
+  function passkeyWallet() {
+    const secret = p256.utils.randomPrivateKey();
+    const key = p256.getPublicKey(secret, true);
+    const iotaAddress = `0x${Buffer.from(blake2b(Uint8Array.of(6, ...key), { dkLen: 32 })).toString("hex")}`;
+    const approve = (message, { flags = 0x05, type = "webauthn.get" } = {}) => {
+      const clientData = new TextEncoder().encode(JSON.stringify({ type, challenge: b64u(sha256(new TextEncoder().encode(message))), origin: "https://vanity.box" }));
+      const authenticator = Uint8Array.of(...sha256(new TextEncoder().encode("vanity.box")), flags, 0, 0, 0, 1);
+      const signature = p256.sign(sha256(Uint8Array.of(...authenticator, ...sha256(clientData))), secret, { lowS: false }).toDERRawBytes();
+      return { clientDataJSON: b64u(clientData), authenticatorData: b64u(authenticator), signature: b64u(signature) };
+    };
+    return { iotaAddress, approve };
+  }
+  async function sendPasskey(env, wallet, { linked = holder.address.toLowerCase(), signs, did = DID, options } = {}) {
+    const issuedAt = new Date().toISOString();
+    const address = holder.address;
+    const message = linkMessage({ label: "mrs", did, address, issuedAt });
+    return blueskyRoute(new Request("https://id.vanity.box/bluesky/link", {
+      method: "POST",
+      body: JSON.stringify({ name: "mrs.vanity", did, address, issuedAt, passkey: { iotaAddress: wallet.iotaAddress, credential: wallet.approve(signs ?? message, options) } }),
+    }), env, { ...deps, linkedWallet: async () => linked });
+  }
+
+  it("lets the passkey wallet linked to the holder verify without the holder's signature", async () => {
+    const env = fakeEnv();
+    const saved = await sendPasskey(env, passkeyWallet());
+    expect(await saved.json()).toMatchObject({ ok: true, handle: "mrs.vanity.box", did: DID });
+    expect(await (await check(env)).text()).toBe(DID);
+  });
+
+  it("refuses a passkey wallet that is linked to another wallet or to none", async () => {
+    const env = fakeEnv();
+    expect((await sendPasskey(env, passkeyWallet(), { linked: stranger.address.toLowerCase() })).status).toBe(403);
+    expect((await sendPasskey(env, passkeyWallet(), { linked: null })).status).toBe(403);
+    expect((await check(env)).status).toBe(404);
+  });
+
+  it("refuses a passkey approval of something else, without device confirmation, or from another passkey", async () => {
+    const env = fakeEnv();
+    const wallet = passkeyWallet();
+    expect((await sendPasskey(env, wallet, { signs: "another request" })).status).toBe(401);
+    expect((await sendPasskey(env, wallet, { options: { flags: 0x01 } })).status).toBe(401);
+    expect((await sendPasskey(env, wallet, { options: { type: "webauthn.create" } })).status).toBe(401);
+    const other = passkeyWallet();
+    expect((await sendPasskey(env, { iotaAddress: wallet.iotaAddress, approve: other.approve })).status).toBe(401);
+    expect(passkeyApproved({}, "x", wallet.iotaAddress)).toBe(false);
+    expect((await check(env)).status).toBe(404);
   });
 });

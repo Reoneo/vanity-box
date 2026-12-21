@@ -106,6 +106,20 @@ serve(async (req) => {
       );
     }
 
+    // The wallet must have approved linking to this exact IOTA wallet or name.
+    // Without this, any message it ever signed elsewhere could be reused to
+    // attach it to somebody else's IOTA wallet.
+    if (iotaName) {
+      const signedText = String(message).toLowerCase();
+      const target = String(iotaName).trim().toLowerCase();
+      if (!target || !signedText.includes('link ethereum wallet to iota') || !signedText.includes(target)) {
+        return new Response(
+          JSON.stringify({ error: 'The signed message does not approve linking to this IOTA wallet' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     // Issue the VC
     const vcJwt = createEvmVcJwt(holderDid, address);
 

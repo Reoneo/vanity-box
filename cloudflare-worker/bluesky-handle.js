@@ -7,10 +7,15 @@
  *
  * The name-to-account links live in this worker's own store (HandleStore), not
  * in DNS: the zone is at its record limit. A link is accepted only when the
- * wallet that signed it holds the name on Polygon at that moment.
+ * wallet that holds the name on Polygon at that moment approved it: with its
+ * own signature, or with the passkey of the IOTA wallet it is linked to.
  */
 import { createPublicClient, fallback, http, isAddress, namehash, verifyMessage } from "viem";
 import { polygon } from "viem/chains";
+import { p256 } from "@noble/curves/p256";
+import { blake2b } from "@noble/hashes/blake2b";
+import { sha256 } from "@noble/hashes/sha256";
+import { BACKEND_FN, BACKEND_KEY } from "./share-preview.js";
 import { handleFor, isDid, labelFromHost, linkMessage, vanityLabel, LINK_WINDOW_MS } from "../src/lib/blueskyHandle.ts";
 
 /** vanity.box itself is a Bluesky handle too. */
@@ -43,7 +48,51 @@ const chain = {
     // Smart-contract wallets cannot be checked without asking the chain.
     return polygonClient().verifyMessage({ address, message, signature }).catch(() => false);
   },
+  /** The Ethereum wallet an IOTA wallet's owner linked to it, lower case, or null. */
+  async linkedWallet(iotaAddress) {
+    const response = await fetch(`${BACKEND_FN}/get-iota-linked-evm`, {
+      method: "POST",
+      headers: { apikey: BACKEND_KEY, authorization: `Bearer ${BACKEND_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ iotaName: iotaAddress }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error(`linked wallet lookup failed [${response.status}]`);
+    const body = await response.json();
+    return body?.success === true && isAddress(String(body.evmAddress)) ? String(body.evmAddress).toLowerCase() : null;
+  },
 };
+
+const fromB64u = (value) => Uint8Array.from(atob(String(value).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const toB64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const joined = (a, b) => { const out = new Uint8Array(a.length + b.length); out.set(a); out.set(b, a.length); return out; };
+const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+
+/**
+ * True when the passkey behind the IOTA passkey wallet `iotaAddress` approved
+ * exactly `message`. Such a wallet's address is the hash of its passkey's
+ * public key, so the key recovered from the approval proves the wallet without
+ * any stored record. The approval must carry the message's hash as its
+ * challenge and must have been confirmed on the device (fingerprint, face, PIN).
+ */
+export function passkeyApproved(credential, message, iotaAddress) {
+  try {
+    const clientData = fromB64u(credential.clientDataJSON);
+    const authenticator = fromB64u(credential.authenticatorData);
+    const client = JSON.parse(new TextDecoder().decode(clientData));
+    if (client.type !== "webauthn.get") return false;
+    if (client.challenge !== toB64u(sha256(new TextEncoder().encode(message)))) return false;
+    if (authenticator.length < 37 || (authenticator[32] & 0x05) !== 0x05) return false;
+    const digest = sha256(joined(authenticator, sha256(clientData)));
+    const signature = p256.Signature.fromDER(fromB64u(credential.signature));
+    return [0, 1].some((bit) => {
+      try {
+        const key = signature.addRecoveryBit(bit).recoverPublicKey(digest).toRawBytes(true);
+        // 0x06 is the passkey scheme flag in IOTA addresses.
+        return `0x${hex(blake2b(joined(Uint8Array.of(6), key), { dkLen: 32 }))}` === iotaAddress;
+      } catch { return false; }
+    });
+  } catch { return false; }
+}
 
 /** One store for every link: { did, owner, at } under the name's label. */
 export class HandleStore {
@@ -89,10 +138,24 @@ async function link(request, env, deps) {
   if (did !== null && !isDid(did)) return json({ ok: false, error: "invalid_account" }, 400);
   const signedAt = Date.parse(issuedAt);
   if (!Number.isFinite(signedAt) || Math.abs(Date.now() - signedAt) > LINK_WINDOW_MS) return json({ ok: false, error: "expired" }, 400);
-  if (!/^0x[0-9a-fA-F]+$/.test(signature)) return json({ ok: false, error: "bad_signature" }, 401);
-
-  if (!(await deps.signed(address, linkMessage({ label, did, address, issuedAt }), signature))) {
-    return json({ ok: false, error: "bad_signature" }, 401);
+  const message = linkMessage({ label, did, address, issuedAt });
+  if (body.passkey) {
+    // The holder's linked passkey wallet approves instead of the holder itself.
+    const iota = String(body.passkey?.iotaAddress ?? "").toLowerCase();
+    if (!/^0x[0-9a-f]{64}$/.test(iota) || !passkeyApproved(body.passkey?.credential ?? {}, message, iota)) {
+      return json({ ok: false, error: "bad_passkey" }, 401);
+    }
+    let linked;
+    try {
+      linked = await deps.linkedWallet(iota);
+    } catch (error) {
+      console.error("linked wallet lookup failed", String(error));
+      return json({ ok: false, error: "link_unavailable" }, 503);
+    }
+    if (linked !== address) return json({ ok: false, error: "not_linked" }, 403);
+  } else {
+    if (!/^0x[0-9a-fA-F]+$/.test(signature)) return json({ ok: false, error: "bad_signature" }, 401);
+    if (!(await deps.signed(address, message, signature))) return json({ ok: false, error: "bad_signature" }, 401);
   }
   let owner;
   try {
