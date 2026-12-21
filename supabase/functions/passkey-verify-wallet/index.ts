@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import { verifyPersonalMessageSignature } from "npm:@iota/iota-sdk@1.10.1/verify";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -68,11 +69,40 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Verify message contains the expected wallet address
-    if (!message.includes(walletAddress)) {
+    // The signed text must be the one issued for this wallet and this request
+    const issuedFor = String(consumeResult?.iota_wallet_address ?? "");
+    if (
+      typeof message !== "string" || typeof signature !== "string" || typeof walletAddress !== "string" ||
+      issuedFor.toLowerCase() !== walletAddress.toLowerCase() ||
+      !message.includes(walletAddress) ||
+      !message.includes(`Nonce: ${nonce}`) ||
+      !message.includes(`Request ID: ${bindSessionId}`)
+    ) {
       return new Response(
-        JSON.stringify({ error: "Message does not contain wallet address" }),
+        JSON.stringify({ error: "Message does not match the wallet challenge" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // The wallet itself must have signed it
+    let signer = "";
+    try {
+      const key = await verifyPersonalMessageSignature(new TextEncoder().encode(message), signature);
+      signer = key.toIotaAddress().toLowerCase();
+    } catch (_) {
+      signer = "";
+    }
+    if (!signer || signer !== walletAddress.toLowerCase()) {
+      await supabase.rpc("passkey_audit", {
+        p_event_type: "wallet_proof_rejected",
+        p_success: false,
+        p_iota_wallet_address: walletAddress,
+        p_bind_session_id: bindSessionId,
+        p_metadata: {},
+      });
+      return new Response(
+        JSON.stringify({ error: "Wallet signature invalid" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -87,7 +117,7 @@ Deno.serve(async (req) => {
 
     // Audit the successful wallet verification
     await supabase.rpc("passkey_audit", {
-      p_event_type: "wallet_proof_verified",
+      p_event_type: "wallet_proof_checked",
       p_success: true,
       p_iota_wallet_address: walletAddress,
       p_bind_session_id: bindSessionId,

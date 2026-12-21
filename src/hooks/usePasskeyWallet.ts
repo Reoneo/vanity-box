@@ -440,10 +440,24 @@ export function usePasskeyWallet(walletAddress?: string | null) {
     setError(null);
 
     try {
+      const { origin, rpId } = getRpConfig();
+      const challenge = await callEdge<LoginChallengeResponse>(
+        'passkey-login-challenge',
+        { walletAddress: walletAddress || null, origin, rpId }
+      );
+      if (!challenge?.publicKeyOptions) {
+        throw new Error('Failed to get passkey challenge');
+      }
+      const assertion = await getPasskeyAssertion(deserializeRequestOptions(challenge.publicKeyOptions));
+
       const result = await callEdge<{ ok: boolean }>('passkey-unbind', {
         bindingId,
         reason,
         actor: { walletAddress },
+        challengeSessionId: challenge.challengeSessionId,
+        origin,
+        rpId,
+        credential: serializeAssertionCredential(assertion),
       });
 
       if (!result?.ok) {

@@ -294,7 +294,7 @@ Deno.serve(async (req) => {
     const challengeBytes = b64urlDecode(clientDataJSON.challenge);
     const challengeHash = await sha256(challengeBytes);
 
-    const { error: consumeError } = await supabase.rpc("passkey_consume_challenge", {
+    const { data: consumed, error: consumeError } = await supabase.rpc("passkey_consume_challenge", {
       p_challenge_hash: `\\x${hexFromBytes(challengeHash)}`,
       p_challenge_type: "webauthn_register",
       p_bind_session_id: bindSessionId,
@@ -375,6 +375,29 @@ Deno.serve(async (req) => {
     // For existing_wallet_link, use the provided wallet address (real extension address).
     const isNewWallet = bindingLevel === "passkey_wallet";
     const canonicalAddress = isNewWallet ? derivedAddress : (walletAddress || derivedAddress);
+
+    // A passkey may only be attached to a wallet other than its own when that
+    // wallet's signature was checked for this same request.
+    if (canonicalAddress.toLowerCase() !== derivedAddress.toLowerCase()) {
+      const issuedFor = String(consumed?.iota_wallet_address ?? "");
+      const { data: proven, error: proofError } = await supabase.rpc("passkey_wallet_proof_exists", {
+        p_bind_session_id: bindSessionId,
+        p_iota_wallet_address: canonicalAddress,
+      });
+      if (proofError || proven !== true || issuedFor.toLowerCase() !== canonicalAddress.toLowerCase()) {
+        await supabase.rpc("passkey_audit", {
+          p_event_type: "register_wallet_unproven",
+          p_success: false,
+          p_iota_wallet_address: canonicalAddress,
+          p_bind_session_id: bindSessionId,
+          p_metadata: {},
+        });
+        return new Response(
+          JSON.stringify({ error: "Wallet ownership was not proven" }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
 
     // If client sent a derived address, verify it matches (optional safety check)
     if (walletAddress && walletAddress.startsWith("0x") && walletAddress.length > 20 && isNewWallet) {
