@@ -111,3 +111,9 @@
 - [x] Menu button opens the flowing menu (How this works, Integrations, Contact) with the V logo in the moving band; follows light and dark mode.
 - [x] Compact menu rows, reduce band images by 30%, remove the menu theme switch and verify the footer stays visible on phone and desktop in both themes.
 - [ ] "How this works" and "Integrations" lead nowhere yet — waiting on Reon for their content.
+
+# Vanity Bluesky handles
+- [ ] Expose DNS with a Bluesky tab in both pencil edit paths.
+- [ ] Select an owned .vanity domain, resolve a Bluesky account, sign and securely save its handle.
+- [ ] Serve each name's Bluesky verification check without redirecting; deploy after Cloudflare approval.
+- [ ] Test collection selection, ownership/signature rules, verification and phone/desktop UI.
