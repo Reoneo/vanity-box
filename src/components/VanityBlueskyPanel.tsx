@@ -10,6 +10,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useWalletConnect, setEvmLinking } from '@/contexts/WalletConnectContext';
+import { useIotaWallet } from '@/contexts/IotaWalletContext';
+import { canSignForDns, dnsWalletAddress, fetchDnsLinkedWallet } from '@/lib/dnsWallet';
 import { handleFor, linkMessage, vanityLabel } from '@/lib/blueskyHandle';
 import { saveVanityHandle } from '@/lib/vanityBluesky';
 import { getVanityNamePage, getVanityHandleStatus, getBlueskyAccount, checkVanityHandle } from '@/lib/vanityBluesky.functions';
@@ -29,17 +31,37 @@ export function ProfileDnsPanel({ preferredName }: { preferredName?: string | un
 /** Does not use wagmi hooks until the EVM provider is ready. */
 export function VanityBlueskyPanel({ preferredName }: { preferredName?: string | undefined }) {
   const wallet = useWalletConnect();
+  const iota = useIotaWallet();
+  const linked = useQuery({
+    queryKey: ['dns-linked-wallet', iota.address],
+    enabled: iota.isConnected && !!iota.address,
+    queryFn: ({ signal }) => fetchDnsLinkedWallet(iota.address!, import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, signal),
+    staleTime: 0, gcTime: 0, retry: false,
+  });
+  useEffect(() => {
+    const refresh = () => { if (iota.isConnected) void linked.refetch(); };
+    window.addEventListener('iota-evm-linked', refresh);
+    window.addEventListener('iota-evm-unlinked', refresh);
+    return () => {
+      window.removeEventListener('iota-evm-linked', refresh);
+      window.removeEventListener('iota-evm-unlinked', refresh);
+    };
+  }, [iota.isConnected, linked.refetch]);
   useEffect(() => { setEvmLinking(true); return () => setEvmLinking(false); }, []);
   if (!wallet.isReady) return <p role="status" className="text-sm text-muted-foreground">Preparing wallet connection…</p>;
-  if (!wallet.isConnected || !wallet.address) return <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4">
+  if (iota.isConnected && linked.isPending) return <p role="status" className="text-sm text-muted-foreground">Detecting your linked Ethereum wallet…</p>;
+  if (iota.isConnected && linked.isError) return <div className="space-y-3"><p role="alert" className="text-sm text-destructive">{linked.error.message}</p><Button variant="outline" onClick={() => void linked.refetch()}>Retry linked wallet check</Button></div>;
+  const address = dnsWalletAddress(iota.isConnected, linked.data, wallet.isConnected ? wallet.address : null);
+  if (iota.isConnected && !address) return <p role="status" className="text-sm text-muted-foreground">No Ethereum wallet is linked to your connected IOTA wallet. Link it under Identity first to use its .vanity names.</p>;
+  if (!address) return <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4">
     <h3 className="font-semibold">Use your .vanity name on Bluesky</h3>
     <p className="text-sm text-muted-foreground">Connect the Ethereum wallet that holds your .vanity collection. You do not need an IOTA wallet.</p>
     <Button onClick={wallet.openModal} className="bg-primary text-primary-foreground w-full"><Wallet className="h-4 w-4 mr-2" />Connect name holder wallet</Button>
   </div>;
-  return <ConnectedPanel key={wallet.address.toLowerCase()} address={wallet.address} preferredName={preferredName} />;
+  return <ConnectedPanel key={address} address={address} preferredName={preferredName} canSign={canSignForDns(address, wallet.isConnected ? wallet.address : null)} connectToSign={wallet.openModal} isLinked={iota.isConnected} />;
 }
 
-function ConnectedPanel({ address, preferredName }: { address: string; preferredName?: string | undefined }) {
+function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLinked }: { address: string; preferredName?: string | undefined; canSign: boolean; connectToSign: () => void; isLinked: boolean }) {
   const { signMessageAsync } = useSignMessage();
   const readCollection = useServerFn(getVanityNamePage);
   const readStatus = useServerFn(getVanityHandleStatus);
@@ -68,6 +90,7 @@ function ConnectedPanel({ address, preferredName }: { address: string; preferred
   const savedDid = status.data?.did ?? null;
   const act = async (remove = false) => {
     if (!enabled || !names.includes(name)) return;
+    if (!canSign) { setError('Connect the linked Ethereum wallet shown above to approve this change. Your passkey session will stay connected.'); connectToSign(); return; }
     setPending(true); setError(null); setVerified(null);
     try {
       const did = remove ? null : await resolveAccount({ data: { account } });
@@ -97,6 +120,7 @@ function ConnectedPanel({ address, preferredName }: { address: string; preferred
       <h3 className="font-semibold">Your .vanity name, your Bluesky handle</h3>
       <p className="text-muted-foreground text-xs leading-relaxed">Choose a name held by your connected wallet, enter your current Bluesky account, then sign to link it. Your posts and followers stay with your account.</p>
       <p className="text-xs text-muted-foreground font-mono">Holder: {address.slice(0, 6)}…{address.slice(-4)}</p>
+      {isLinked ? <p className="text-xs text-muted-foreground">Linked Ethereum wallet detected. Your passkey or IOTA wallet stays connected.</p> : null}
     </div>
     <div className="space-y-2">
       <div className="flex items-center justify-between"><Label htmlFor="bluesky-name">Choose your .vanity domain</Label><Button variant="ghost" size="icon" aria-label="Refresh domain collection" onClick={() => void collection.refetch()} disabled={collection.isFetching || pending}><RefreshCw className={`h-4 w-4 ${collection.isFetching ? 'animate-spin' : ''}`} /></Button></div>
@@ -119,7 +143,8 @@ function ConnectedPanel({ address, preferredName }: { address: string; preferred
     </div> : null}
     <div className="space-y-2"><Label htmlFor="bluesky-account">Current Bluesky handle or profile link</Label><Input id="bluesky-account" placeholder="you.bsky.social" value={account} onChange={(e) => setAccount(e.target.value)} disabled={pending} /><p className="text-xs text-muted-foreground">You can also paste the DID shown in Bluesky's custom-handle settings.</p></div>
     {error ? <p role="alert" className="text-sm text-destructive break-words">{error}</p> : null}
-    <Button className="w-full bg-primary text-primary-foreground" disabled={!enabled || !name || !account.trim() || pending || collection.isError} onClick={() => void act()}>{pending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Sign & link Bluesky handle</Button>
+    {!canSign ? <p className="text-xs text-muted-foreground">You can browse your names without reconnecting. Saving or removing a handle requires approval from the Ethereum wallet that holds the name.</p> : null}
+    <Button className="w-full bg-primary text-primary-foreground" disabled={!enabled || !name || !account.trim() || pending || collection.isError} onClick={() => void act()}>{pending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}{canSign ? 'Sign & link Bluesky handle' : 'Connect holder wallet to sign'}</Button>
     {(savedDid || verified) && enabled ? <div className="space-y-3 rounded-xl border border-border p-4">
       <p className="font-medium">{verified ? <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" />Public verification passed</span> : 'This name has a saved Bluesky account'}</p>
       <p className="text-xs text-muted-foreground break-all">{verified ?? savedDid}</p>

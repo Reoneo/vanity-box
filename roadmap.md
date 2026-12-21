@@ -119,3 +119,8 @@
 - [x] Six app tests and eight name-service tests pass, including signed holder-only writes, expired/replayed signatures, transfers and removal. Phone/desktop picker verified. Real Bluesky verification and the IOTA edit path await further end-to-end checking after activation.
 
 - [x] Explained API token versus IDs, required permissions, Free allowances and Paid $5/month minimum; account plan/usage not verified.
+
+# Passkey DNS wallet detection
+- [x] Automatically resolve the connected passkey wallet’s linked Ethereum collection without a connection popup.
+- [x] Preserve explicit holder signatures and the primary IOTA session; 15 tests cover linked, unlinked, mismatched wallets and explicit signing.
+- [x] Verify DNS browsing in the running phone preview with Mrs.vanity’s real linked collection; passkey session preserved and no WalletConnect popup.
