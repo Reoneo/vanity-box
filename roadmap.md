@@ -127,3 +127,8 @@
 - [x] Automatically resolve the connected passkey wallet’s linked Ethereum collection without a connection popup.
 - [x] Preserve explicit holder signatures and the primary IOTA session; 15 tests cover linked, unlinked, mismatched wallets and explicit signing.
 - [x] Verify DNS browsing in the running phone preview with Mrs.vanity’s real linked collection; passkey session preserved and no WalletConnect popup.
+
+# Ethereum linking and Identity (21 Dec 2026)
+- [x] Let WalletConnect receive taps from Ethereum linking and recover after dismissal.
+- [x] Use the Tokens Ethereum icon across wallet linking and remove Request Credential from Identity.
+- [x] Check phone/desktop QR screens, cancellation recovery, preserved IOTA session, and wallet-flow regression tests.

@@ -577,7 +577,7 @@ export function PasskeyWalletModal({
             <ActionCard
               active={activeTab === 'ethereum'}
               onClick={() => handleTabChange('ethereum')}
-              icon={<Wallet className="w-4.5 h-4.5" />}
+              icon={<img src="https://cdn.zerion.io/eth.png" alt="" className="w-4.5 h-4.5 rounded-full" />}
               title="Wallet Connect"
               subtitle="Connect your existing Ethereum wallet"
               disabled={isBusy}

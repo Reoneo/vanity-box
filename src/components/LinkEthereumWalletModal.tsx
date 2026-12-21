@@ -3,15 +3,26 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, Wallet, CheckCircle2, AlertTriangle, Link2, ShieldCheck, Unplug } from 'lucide-react';
+import { Loader2, CheckCircle2, AlertTriangle, ShieldCheck, Unplug } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAccount, useSignMessage, useConnect, useDisconnect } from 'wagmi';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
-import { callEdge } from '@/lib/supaInvoke';
 import { useIdentity } from '@/contexts/IdentityContext';
 import { setEvmLinking } from '@/contexts/WalletConnectContext';
 import type { VerifiableCredential } from '@/types/identity';
-import ethLogoDark from '@/assets/eth-logo-dark.png';
+const ETH_TOKEN_ICON_URL = 'https://cdn.zerion.io/eth.png';
+
+async function callEdge<T = unknown>(name: string, body: unknown): Promise<T> {
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${name}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}` },
+    body: JSON.stringify(body),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'The wallet link could not be saved. Please try again.');
+  return data as T;
+}
 
 interface LinkEthereumWalletModalProps {
   open: boolean;
@@ -24,7 +35,7 @@ type LinkStep = 'idle' | 'awaiting-wallet' | 'sign' | 'issuing' | 'done' | 'erro
 export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereumWalletModalProps) {
   const { address, isConnected } = useAccount();
   const { signMessageAsync } = useSignMessage();
-  const { openConnectModal } = useConnectModal();
+  const { openConnectModal, connectModalOpen } = useConnectModal();
   const { connectors, connectAsync } = useConnect();
   const { disconnect: disconnectEvm } = useDisconnect();
   const { holderDid, vcList, addExternalCredential, removeCredentialByType } = useIdentity();
@@ -36,6 +47,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
 
   // Track if we're waiting for wallet connection to auto-proceed
   const pendingSignRef = useRef(false);
+  const chooserWasOpen = useRef(false);
 
   const [isUnlinking, setIsUnlinking] = useState(false);
 
@@ -139,6 +151,16 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
     }
   }, [isConnected, address, step, performSignAndIssue]);
 
+  // Closing the chooser without an account must leave a retryable linking window.
+  useEffect(() => {
+    const wasOpen = chooserWasOpen.current;
+    chooserWasOpen.current = connectModalOpen;
+    if (wasOpen && !connectModalOpen && !isConnected && pendingSignRef.current) {
+      pendingSignRef.current = false;
+      setStep('idle');
+    }
+  }, [connectModalOpen, isConnected]);
+
   const handleSignAndLink = useCallback(async () => {
     if (!holderDid) {
       toast.error('Create a DID in the Identity tab first');
@@ -210,11 +232,11 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) handleClose(); }}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-[26rem] mx-auto p-4 sm:p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto">
+    <Dialog open={open && !connectModalOpen} onOpenChange={(o) => { if (!o && !connectModalOpen) handleClose(); }}>
+      <DialogContent onCloseAutoFocus={(event) => { if (connectModalOpen) event.preventDefault(); }} className="z-[10001] w-[calc(100vw-2rem)] max-w-[26rem] mx-auto p-4 sm:p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader className="space-y-1.5">
           <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
-            <img src={ethLogoDark} alt="ETH" className="w-5 h-5 shrink-0" />
+            <img src={ETH_TOKEN_ICON_URL} alt="ETH" className="w-5 h-5 shrink-0" />
             Link Ethereum Wallet
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm leading-relaxed">
@@ -269,7 +291,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
 
           {/* Connection status */}
           <div className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-lg bg-muted/50 border border-border">
-            <Wallet className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground shrink-0" />
+            <img src={ETH_TOKEN_ICON_URL} alt="ETH" className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 rounded-full" />
             <div className="flex-1 min-w-0">
               <p className="text-xs sm:text-sm font-medium">Ethereum Wallet</p>
               {isConnected && address ? (
@@ -382,7 +404,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
                   </>
                 ) : (
                   <>
-                    <Link2 className="h-4 w-4 mr-2" />
+                    <img src={ETH_TOKEN_ICON_URL} alt="" className="h-4 w-4 mr-2 rounded-full" />
                     {buttonLabel()}
                   </>
                 )}

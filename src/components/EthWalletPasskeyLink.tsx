@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccount, useDisconnect, useSignMessage } from 'wagmi';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
-import { CheckCircle2, Fingerprint, Loader2, Wallet } from 'lucide-react';
+import { CheckCircle2, Fingerprint, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { callEdge } from '@/lib/supaInvoke';
 import { setEvmLinking } from '@/contexts/WalletConnectContext';
@@ -18,6 +18,8 @@ interface EthWalletPasskeyLinkProps {
   onFinished: (iotaAddress: string, linked: boolean) => void;
   onError: (message: string | null) => void;
 }
+
+const ETH_TOKEN_ICON_URL = 'https://cdn.zerion.io/eth.png';
 
 const shorten = (value: string) => `${value.slice(0, 6)}…${value.slice(-4)}`;
 
@@ -110,7 +112,7 @@ export function EthWalletPasskeyLink({
           className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl"
         >
           <span className="flex items-center gap-2">
-            <Wallet className="w-4 h-4" />
+            <img src={ETH_TOKEN_ICON_URL} alt="" className="w-4 h-4 rounded-full" />
             Connect Ethereum Wallet
           </span>
         </Button>
@@ -142,7 +144,7 @@ export function EthWalletPasskeyLink({
             {isLinking ? (
               <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Waiting for signature…</span>
             ) : (
-              <span className="flex items-center gap-2"><Wallet className="w-4 h-4" />Sign &amp; Link</span>
+              <span className="flex items-center gap-2"><img src={ETH_TOKEN_ICON_URL} alt="" className="w-4 h-4 rounded-full" />Sign &amp; Link</span>
             )}
           </Button>
           <Button

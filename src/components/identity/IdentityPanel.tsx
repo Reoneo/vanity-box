@@ -30,7 +30,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { usePetraWallet } from '@/hooks/use-petra-wallet';
 import type { VerifiableCredential } from '@/types/identity';
-import ethLogoDark from '@/assets/eth-logo-dark.svg';
+const ETH_TOKEN_ICON_URL = 'https://cdn.zerion.io/eth.png';
 import tonIconBlue from '@/assets/ton-icon-blue.png';
 import aptosLogo from '@/assets/aptos-logo.png';
 import suiLogo from '@/assets/sui-logo.png';
@@ -61,7 +61,6 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
     currentStep,
     isInitialized,
     createDid,
-    requestOwnershipCredential,
     clearIdentity,
     addExternalCredential,
     removeCredentialByType,
@@ -114,7 +113,6 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
 
   const steps: { key: StepKey; label: string; num: number }[] = [
     { key: 'did', label: 'Create DID', num: 1 },
-    { key: 'vc', label: 'Request Credential', num: 2 },
   ];
 
   return (
@@ -183,35 +181,9 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
         )}
       </StepRow>
 
-      {/* Step 2: VC */}
-      <StepRow
-        label="Request Credential"
-        complete={isStepComplete('vc')}
-        active={isStepActive('vc')}
-        expanded={expandedStep === 'vc'}
-        onToggle={() => setExpandedStep(expandedStep === 'vc' ? null : 'vc')}
-      >
-        {holderDid && !vcList.some(vc => vc.claims.name === iotaName) && (
-          <Button
-            onClick={() => requestOwnershipCredential(iotaName)}
-            disabled={isLoading || !holderDid}
-            size="sm"
-            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
-          >
-            {isLoading && currentStep === 'vc' ? (
-              <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Requesting...</>
-            ) : (
-              <>Request for {iotaName} <ChevronRight className="w-3.5 h-3.5 ml-1" /></>
-            )}
-          </Button>
-        )}
-        {vcList.length > 0 && (
-          <CredentialList
-            credentials={vcList}
-            isLoading={isLoading}
-          />
-        )}
-      </StepRow>
+      {vcList.length > 0 && (
+        <CredentialList credentials={vcList} isLoading={isLoading} />
+      )}
 
       {/* ── Wallet Linking Sections ── */}
       {holderDid && (
@@ -220,7 +192,7 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
           <WalletLinkSection
             label="Link Ethereum Wallet"
             subtitle="Bind an EVM address via VC"
-            icon={<img src={ethLogoDark} alt="ETH" className="w-4 h-4 shrink-0" />}
+            icon={<img src={ETH_TOKEN_ICON_URL} alt="ETH" className="w-4 h-4 shrink-0" />}
             expanded={expandedWallet === 'eth'}
             onToggle={() => setExpandedWallet(expandedWallet === 'eth' ? null : 'eth')}
             linkedVcs={ethVcs}
@@ -231,7 +203,7 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
               onClick={() => setShowLinkEthModal(true)}
               className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
             >
-              <Link2 className="w-3.5 h-3.5 mr-1.5" />
+              <img src={ETH_TOKEN_ICON_URL} alt="" className="w-3.5 h-3.5 mr-1.5 rounded-full" />
               Link Ethereum Wallet
             </Button>
           </WalletLinkSection>
