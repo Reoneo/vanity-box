@@ -16,6 +16,9 @@ import smithCashAvatar from '@/assets/smith-cash-avatar.png';
 import { DomainEditPanel } from './DomainEditPanel';
 import { useVanityVerification } from '@/hooks/useVanityVerification';
 import { useAccount } from 'wagmi';
+import { useWalletConnect } from '@/contexts/WalletConnectContext';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ProfileDnsPanel } from './VanityBlueskyPanel';
 
 
 
@@ -36,6 +39,19 @@ interface UserDomainsDisplayProps {
 }
 
 export const UserDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAddress }) => {
+  const wallet = useWalletConnect();
+  if (!walletAddress) return null;
+  return <Tabs defaultValue="ids" className="mx-auto max-w-2xl px-3 py-4">
+    <TabsList className="grid w-full grid-cols-2">
+      <TabsTrigger value="ids">My IDs</TabsTrigger>
+      <TabsTrigger value="dns">DNS</TabsTrigger>
+    </TabsList>
+    <TabsContent value="ids">{wallet.isReady ? <OwnedDomainsDisplay walletAddress={walletAddress} /> : <p role="status" className="p-4 text-sm text-muted-foreground">Preparing wallet connection…</p>}</TabsContent>
+    <TabsContent value="dns" className="p-3"><ProfileDnsPanel /></TabsContent>
+  </Tabs>;
+};
+
+const OwnedDomainsDisplay: React.FC<UserDomainsDisplayProps> = ({ walletAddress }) => {
   const { theme } = useTheme();
   const { t } = useLanguage();
   const { signForOperation } = useWalletSign();

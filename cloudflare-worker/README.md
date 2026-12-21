@@ -86,3 +86,29 @@ The Worker then:
 - Returns the apex SPA shell for any other path on `<sub>.vanity.box`. The
   SPA's `main.tsx` then redirects to `vanity.box/<sub>.vanity` so the
   matching profile loads.
+
+
+## Pending .vanity Bluesky handles (not activated)
+
+`bluesky-handle.js` adds signed name links with `HandleStore`. The app calls
+`id.vanity.box/bluesky/*` and verifies the public
+`<name>.vanity.box/.well-known/atproto-did` before suggesting a Bluesky change.
+It reports unavailable until the storage binding is present.
+
+Activation is **on hold for the owner's Cloudflare connection and approval**.
+Do not run the existing generic deploy as activation: it does not supply the
+`HANDLES` Durable Object binding or the SQLite class migration. Deployment must
+preserve the image renderer's WASM modules, existing account settings and bindings.
+Use a SQLite-backed `HandleStore`, not a legacy KV-backed namespace, so the
+Workers Free plan is supported. Do not upgrade the account plan automatically.
+
+The current `*.vanity.box/*` redirect worker must dispatch the exact
+`/.well-known/atproto-did` path to the handle service before applying its existing
+profile redirects. Read its current source and settings before deployment;
+retain all other redirects and the more-specific apex, www and id routes.
+Never replace the broad wildcard with the image renderer's route.
+
+After activation, check a holder-signed real name through the public HTTPS path,
+check unlinked names return 404 without a redirect, check ordinary name URLs
+still reach their profiles, and complete Bluesky's bidirectional handle check.
+The app alone cannot change an account's handle: its owner finishes in Bluesky.

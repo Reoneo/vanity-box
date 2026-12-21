@@ -113,7 +113,9 @@
 - [ ] "How this works" and "Integrations" lead nowhere yet — waiting on Reon for their content.
 
 # Vanity Bluesky handles
-- [ ] Expose DNS with a Bluesky tab in both pencil edit paths.
-- [ ] Select an owned .vanity domain, resolve a Bluesky account, sign and securely save its handle.
-- [ ] Serve each name's Bluesky verification check without redirecting; deploy after Cloudflare approval.
-- [ ] Test collection selection, ownership/signature rules, verification and phone/desktop UI.
+- [x] Expose DNS with a Bluesky tab in both pencil edit paths; verified the My IDs pencil path on phone and desktop.
+- [x] Add collection selection, account resolution, signing and link removal; verified real Mrs.vanity/Maleek.vanity selection. Saving remains gated on live service availability.
+- [ ] Activate the prepared name verification service and storage: waiting for Cloudflare connection and explicit approval. Wildcard verification must precede the existing profile redirect; retain apex/www/id routes and current redirects. No paid plan upgrade approved.
+- [x] Six app tests and eight name-service tests pass, including signed holder-only writes, expired/replayed signatures, transfers and removal. Phone/desktop picker verified. Real Bluesky verification and the IOTA edit path await further end-to-end checking after activation.
+
+- [x] Explained API token versus IDs, required permissions, Free allowances and Paid $5/month minimum; account plan/usage not verified.

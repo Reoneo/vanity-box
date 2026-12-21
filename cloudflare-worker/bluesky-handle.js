@@ -52,8 +52,13 @@ export class HandleStore {
   }
   async fetch(request) {
     const label = new URL(request.url).searchParams.get("label") ?? "";
-    if (request.method === "PUT") await this.storage.put(label, await request.json());
-    else if (request.method === "DELETE") await this.storage.delete(label);
+    if (request.method === "PUT") {
+      const next = await request.json();
+      const saved = await this.storage.get(label);
+      if (saved && next.signedAt <= saved.signedAt) return Response.json({ error: "replayed" });
+      // Keep a tombstone on removal so the old link cannot be replayed.
+      await this.storage.put(label, next);
+    }
     return Response.json((await this.storage.get(label)) ?? null);
   }
 }
@@ -69,7 +74,11 @@ const text = (body, status = 200) =>
   new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", ...CORS } });
 
 async function link(request, env, deps) {
-  const body = await request.json().catch(() => null);
+  const raw = await request.text();
+  if (raw.length > 8192) return json({ ok: false, error: "too_large" }, 413);
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({ ok: false, error: "invalid_input" }, 400); }
+  if (!body || typeof body !== "object" || !("did" in body)) return json({ ok: false, error: "invalid_input" }, 400);
   const label = vanityLabel(body?.name);
   const address = String(body?.address ?? "").toLowerCase();
   const did = body?.did == null || body.did === "" ? null : String(body.did);
@@ -94,9 +103,9 @@ async function link(request, env, deps) {
   }
   if (owner !== address) return json({ ok: false, error: "not_owner" }, 403);
 
-  if (did === null) await store(env, label, { method: "DELETE" });
-  else await store(env, label, { method: "PUT", body: JSON.stringify({ did, owner: address, at: new Date().toISOString() }) });
-  return json({ ok: true, name: `${label}.vanity`, handle: handleFor(label), did });
+  const saved = await store(env, label, { method: "PUT", body: JSON.stringify({ did, owner: address, signedAt, at: new Date().toISOString() }) });
+  if (saved?.error === "replayed") return json({ ok: false, error: "replayed" }, 409);
+  return json({ ok: true, enabled: true, name: `${label}.vanity`, handle: handleFor(label), did });
 }
 
 /** Answers the Bluesky handle addresses; null for everything else. */
@@ -104,22 +113,31 @@ export async function blueskyRoute(request, env, deps = chain) {
   const url = new URL(request.url);
   const host = url.hostname.toLowerCase();
 
+  if (url.pathname === "/.well-known/atproto-did" && request.method !== "GET" && request.method !== "HEAD" && request.method !== "OPTIONS") return text("Method not allowed", 405);
   if (url.pathname === "/.well-known/atproto-did") {
     if (host === "vanity.box" || host === "www.vanity.box") return text(APEX_DID);
     const label = labelFromHost(host);
-    const saved = label ? await store(env, label) : null;
-    return saved?.did ? text(saved.did) : text("No Bluesky account is linked to this name", 404);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    const saved = label && env?.HANDLES ? await store(env, label) : null;
+    if (!saved?.did) return text("No Bluesky account is linked to this name", 404);
+    // A transferred domain must not continue verifying its previous holder's account.
+    try {
+      if (await deps.ownerOf(label) !== saved.owner) return text("This name has changed holder", 404);
+    } catch { return text("Name ownership cannot be verified right now", 503); }
+    return text(request.method === "HEAD" ? null : saved.did);
   }
 
   if (host !== "id.vanity.box" || !url.pathname.startsWith("/bluesky/")) return null;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
   const segs = url.pathname.split("/").filter(Boolean);
+  if (!env?.HANDLES) return json({ ok: true, enabled: false, did: null }, 503);
+  if (request.method === "GET" && url.pathname === "/bluesky/status") return json({ ok: true, enabled: true });
   if (request.method === "GET" && segs.length === 3 && segs[1] === "handle") {
     const label = vanityLabel(decodeURIComponent(segs[2]));
     if (!label) return json({ ok: false, error: "invalid_name" }, 400);
     const saved = await store(env, label);
-    return json({ ok: true, name: `${label}.vanity`, handle: handleFor(label), did: saved?.did ?? null });
+    return json({ ok: true, enabled: true, name: `${label}.vanity`, handle: handleFor(label), did: saved?.did ?? null });
   }
   if (request.method === "POST" && segs.length === 2 && segs[1] === "link") return link(request, env, deps);
   return json({ ok: false, error: "not_found" }, 404);

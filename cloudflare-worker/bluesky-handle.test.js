@@ -74,6 +74,22 @@ describe(".vanity names as Bluesky handles", () => {
     expect((await check(env)).status).toBe(404);
   });
 
+  it("rejects replaying an already saved signature and a stale link after transfer", async () => {
+    const env = fakeEnv();
+    const issuedAt = new Date().toISOString();
+    expect((await send(env, holder, { issuedAt })).status).toBe(200);
+    expect((await send(env, holder, { issuedAt })).status).toBe(409);
+    const answer = await blueskyRoute(new Request("https://mrs.vanity.box/.well-known/atproto-did"), env, { ...deps, ownerOf: async () => stranger.address.toLowerCase() });
+    expect(answer.status).toBe(404);
+  });
+
+  it("reports availability honestly when its storage is not configured", async () => {
+    const answer = await blueskyRoute(new Request("https://id.vanity.box/bluesky/status"), {});
+    expect(answer.status).toBe(503);
+    expect(await answer.json()).toMatchObject({ enabled: false });
+    expect(await (await blueskyRoute(new Request("https://id.vanity.box/bluesky/status"), fakeEnv())).json()).toMatchObject({ enabled: true });
+  });
+
   it("leaves other addresses to the rest of the worker", async () => {
     expect(await blueskyRoute(new Request("https://id.vanity.box/card/mrs.vanity.jpg"), fakeEnv(), deps)).toBeNull();
   });

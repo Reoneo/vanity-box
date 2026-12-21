@@ -10,6 +10,8 @@ import jpeg from "jpeg-js";
 import decodeWebp, { init as initWebp } from "@jsquash/webp/decode";
 import webpWasm from "@jsquash/webp/codec/dec/webp_dec.wasm";
 import { handle, setImageConverter } from "./share-preview.js";
+import { blueskyRoute } from "./bluesky-handle.js";
+export { HandleStore } from "./bluesky-handle.js";
 
 // The WebP decoder hands its result to ImageData, which workers do not have.
 globalThis.ImageData ??= class ImageData {
@@ -56,5 +58,13 @@ async function rasterize(svg) {
 }
 
 export default {
-  fetch: (request, _env, ctx) => handle(request, ctx, rasterize),
+  async fetch(request, env, ctx) {
+    try {
+      const answer = await blueskyRoute(request, env);
+      return answer ?? handle(request, ctx, rasterize);
+    } catch (error) {
+      console.error("Bluesky handle service failed", String(error));
+      return Response.json({ ok: false, enabled: false, error: "unavailable" }, { status: 503, headers: { "access-control-allow-origin": "*", "cache-control": "no-store" } });
+    }
+  },
 };

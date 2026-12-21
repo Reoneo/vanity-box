@@ -32,6 +32,7 @@ import {
 import { IdentityPanel } from '@/components/identity/IdentityPanel';
 import { useIotaWallet } from '@/contexts/IotaWalletContext';
 import { useVanityVerification } from '@/hooks/useVanityVerification';
+import { ProfileDnsPanel } from '@/components/VanityBlueskyPanel';
 
 interface IotaProfileEditModalProps {
   open: boolean;
@@ -289,7 +290,7 @@ export function IotaProfileEditModal({
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
           <div className="px-6 shrink-0">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="profile" className="flex items-center gap-2">
                 <User className="h-4 w-4" />
                 Profile
@@ -297,6 +298,9 @@ export function IotaProfileEditModal({
               <TabsTrigger value="identity" className="flex items-center gap-2">
                 <Fingerprint className="h-4 w-4" />
                 Identity
+              </TabsTrigger>
+              <TabsTrigger value="dns" className="flex items-center gap-2">
+                <Globe className="h-4 w-4" />DNS
               </TabsTrigger>
             </TabsList>
           </div>
@@ -631,6 +635,9 @@ export function IotaProfileEditModal({
                 walletAddress={iotaWalletAddress || ''} 
               />
             </div>
+          </TabsContent>
+          <TabsContent value="dns" className="mt-0 flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
+            <ProfileDnsPanel />
           </TabsContent>
         </Tabs>
       </div>
