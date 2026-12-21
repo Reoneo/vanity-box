@@ -765,6 +765,10 @@ export type Database = {
         }
         Returns: Json
       }
+      passkey_get_binding_by_credential: {
+        Args: { p_credential_id: string }
+        Returns: Json
+      }
       passkey_get_bindings: {
         Args: { p_iota_wallet_address: string }
         Returns: Json
