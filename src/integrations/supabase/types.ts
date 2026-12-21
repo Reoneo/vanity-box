@@ -810,6 +810,10 @@ export type Database = {
         Args: { p_credential_id: string; p_new_sign_count: number }
         Returns: Json
       }
+      passkey_wallet_proof_exists: {
+        Args: { p_bind_session_id: string; p_iota_wallet_address: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
