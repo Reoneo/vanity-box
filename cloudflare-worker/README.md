@@ -88,27 +88,23 @@ The Worker then:
   matching profile loads.
 
 
-## Pending .vanity Bluesky handles (not activated)
+## .vanity Bluesky handles (live since 21 Dec 2026)
 
-`bluesky-handle.js` adds signed name links with `HandleStore`. The app calls
-`id.vanity.box/bluesky/*` and verifies the public
-`<name>.vanity.box/.well-known/atproto-did` before suggesting a Bluesky change.
-It reports unavailable until the storage binding is present.
+`bluesky-handle.js` is part of the `vanity-box-share` worker. `bun run deploy`
+(deploy-share.mjs) uploads it with the `HANDLES` binding, a SQLite-backed
+`HandleStore` (Workers Free plan), creates the store's class once
+(`handles-v1`), and keeps the route `*.vanity.box/.well-known/atproto-did`
+bound to this worker. That route is more specific than `*.vanity.box/*`, so the
+`vanity-box-redirect` worker still forwards every other name address to its
+profile and was not changed. Never deploy this worker with the generic
+`wrangler deploy`: it would drop the binding and the picture renderer's WASM.
 
-Activation is **on hold for the owner's Cloudflare connection and approval**.
-Do not run the existing generic deploy as activation: it does not supply the
-`HANDLES` Durable Object binding or the SQLite class migration. Deployment must
-preserve the image renderer's WASM modules, existing account settings and bindings.
-Use a SQLite-backed `HandleStore`, not a legacy KV-backed namespace, so the
-Workers Free plan is supported. Do not upgrade the account plan automatically.
+The deploy uses the project's linked Cloudflare connection (or
+`CLOUDFLARE_API_TOKEN`) and needs `CLOUDFLARE_ACCOUNT_ID`. The connection's
+token covers workers and routes only: it cannot read or write DNS records, and
+the zone is at its record limit, so handles are verified over HTTPS
+(Bluesky's "No DNS Panel" option), never with `_atproto` TXT records.
 
-The current `*.vanity.box/*` redirect worker must dispatch the exact
-`/.well-known/atproto-did` path to the handle service before applying its existing
-profile redirects. Read its current source and settings before deployment;
-retain all other redirects and the more-specific apex, www and id routes.
-Never replace the broad wildcard with the image renderer's route.
-
-After activation, check a holder-signed real name through the public HTTPS path,
-check unlinked names return 404 without a redirect, check ordinary name URLs
-still reach their profiles, and complete Bluesky's bidirectional handle check.
-The app alone cannot change an account's handle: its owner finishes in Bluesky.
+A name answers only after its holder signs the link in the app; unlinked names
+return 404 without a redirect, and a name that changed holder stops answering.
+The app cannot change an account's handle: its owner finishes in Bluesky.

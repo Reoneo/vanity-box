@@ -115,7 +115,10 @@
 # Vanity Bluesky handles
 - [x] Expose DNS with a Bluesky tab in both pencil edit paths; verified the My IDs pencil path on phone and desktop.
 - [x] Add collection selection, account resolution, signing and link removal; verified real Mrs.vanity/Maleek.vanity selection. Saving remains gated on live service availability.
-- [ ] Activate the prepared name verification service and storage: waiting for Cloudflare connection and explicit approval. Wildcard verification must precede the existing profile redirect; retain apex/www/id routes and current redirects. No paid plan upgrade approved.
+- [x] Name verification service and storage are live (21 Dec 2026): unlinked name addresses answer 404 without forwarding, ordinary name addresses still open their profiles, a wallet that does not hold the name is refused, and the phone Bluesky tab offers signing. No paid plan needed.
+- [ ] Mrs.vanity's holder wallet signs the link in DNS → Bluesky, then Bluesky → Change Handle → "No DNS Panel" → Verify Text File; only the owner can do both. The "DNS Panel" option in Bluesky cannot work for these names.
+- [x] Spydansr.Base.Eth's preview picture now shows the avatar instead of a black square on the picture service (card version 13).
+- [ ] Publish so shared links ask for card version 13; waits on the owner.
 - [x] Six app tests and eight name-service tests pass, including signed holder-only writes, expired/replayed signatures, transfers and removal. Phone/desktop picker verified. Real Bluesky verification and the IOTA edit path await further end-to-end checking after activation.
 
 - [x] Explained API token versus IDs, required permissions, Free allowances and Paid $5/month minimum; account plan/usage not verified.
