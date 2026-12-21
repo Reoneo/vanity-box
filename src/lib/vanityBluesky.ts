@@ -38,5 +38,5 @@ export async function saveVanityHandle(input: { name: string; did: string | null
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), signal: AbortSignal.timeout(30000),
   });
   const body = await response.json().catch(() => null);
-  if (!response.ok || body?.ok !== true) throw new Error(ERRORS[String(body?.error)] ?? 'The name could not be linked. Name verification must be enabled first.');
+  if (!response.ok || body?.ok !== true) throw new Error(ERRORS[String(body?.error)] ?? 'The name could not be linked. Please try again.');
 }

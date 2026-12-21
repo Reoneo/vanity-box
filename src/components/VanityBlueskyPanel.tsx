@@ -119,6 +119,7 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
     <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-2">
       <h3 className="font-semibold">Your .vanity name, your Bluesky handle</h3>
       <p className="text-muted-foreground text-xs leading-relaxed">Choose a name held by your connected wallet, enter your current Bluesky account, then sign to link it. Your posts and followers stay with your account.</p>
+      <p className="text-muted-foreground text-xs leading-relaxed">Link the name here first. Then in Bluesky choose <b className="text-foreground">No DNS Panel</b>, not DNS Panel: these names are verified without a DNS record.</p>
       <p className="text-xs text-muted-foreground font-mono">Holder: {address.slice(0, 6)}…{address.slice(-4)}</p>
       {isLinked ? <p className="text-xs text-muted-foreground">Linked Ethereum wallet detected. Your passkey or IOTA wallet stays connected.</p> : null}
     </div>
