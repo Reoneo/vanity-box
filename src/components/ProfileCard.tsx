@@ -2328,6 +2328,29 @@ export const ProfileCard = ({
     return null; // NFTs are handled separately due to complexity
   };
 
+  const renderProfileFeed = () => {
+    const linkedHandle = (platform: string) => {
+      const entry = mergedSocialLinks.find((l) => l.platform?.toLowerCase() === platform);
+      const linked = entry ? extractRawHandle(entry.linkData) : null;
+      return String(linked || (web3BioProfile?.links as any)?.[platform]?.handle || '').replace(/^@/, '').trim();
+    };
+    const handle = linkedHandle('farcaster');
+    // The record as written, not a lowercased handle: channel IDs are case-sensitive.
+    const youtubeLink = mergedSocialLinks.find((l) => l.platform?.toLowerCase() === 'youtube')?.linkData as any;
+    const youtubeChannel = typeof youtubeLink === 'string' ? youtubeLink : String(youtubeLink?.link || youtubeLink?.handle || '');
+    return (
+      <div className={isMobile ? "px-4 pt-4" : "desktop-profile-feed"}>
+        <ProfileFeed
+          name={profileName || undefined}
+          blueskyHandle={linkedHandle('bluesky') || undefined}
+          youtubeChannel={youtubeChannel.trim() || undefined}
+          username={handle || undefined}
+          walletAddress={handle ? undefined : effectiveEvmWallet}
+        />
+      </div>
+    );
+  };
+
   return (
     <>
       <div className={`relative w-full h-full flex flex-col ${activeSection === 'profile' ? '' : 'pt-[38px]'}`}>
@@ -2336,7 +2359,7 @@ export const ProfileCard = ({
           <div className="flex-1 overflow-y-auto">
             {/* Desktop: 50:50 split layout */}
             {!isMobile ? (
-              <div className="desktop-profile fixed inset-0 bottom-[38px] flex flex-col overflow-hidden z-10">
+              <div className="desktop-profile fixed inset-0 bottom-[38px] overflow-y-auto z-10">
                 {/* Full-width Header spanning both sides - with avatar overlay */}
                 <div className="desktop-profile-cover relative shrink-0 w-full">
                   <div 
@@ -2392,11 +2415,12 @@ export const ProfileCard = ({
                 </div>
 
                 {/* 50:50 Split Content Area - extends to footer */}
-                <div className="desktop-profile-workspace flex-1 min-h-0">
+                <div className="desktop-profile-workspace">
                   {/* Left side - 50% - Profile info: white in light mode, black+gold gradient in dark */}
-                  <div className="desktop-profile-identity flex flex-col min-h-0 bg-background">
+                  <div className="desktop-profile-left">
+                  <div className="desktop-profile-identity flex flex-col bg-background">
                     {/* Left panel content - with top padding for avatar overlap */}
-                    <div className="desktop-profile-identity-scroll overflow-y-auto pt-16 pb-8">
+                    <div className="desktop-profile-identity-scroll pt-16 pb-8">
                       <div className="px-7 space-y-5">
                       {/* Name */}
                       <h2 className="text-2xl font-semibold tracking-tight text-center text-foreground break-words">
@@ -2477,15 +2501,11 @@ export const ProfileCard = ({
                     </div>
                   </div>
 
+                  {renderProfileFeed()}
+                  </div>
+
                   {/* Right side - 50% - Content panels with themed background - extends to footer */}
                   <div className="desktop-profile-explorer flex flex-col min-h-0 bg-background">
-                    <div className="desktop-profile-explorer-heading">
-                      <div>
-                        <p className="desktop-profile-eyebrow">Explore profile</p>
-                        <h2 className="text-xl font-semibold tracking-tight text-foreground">{desktopActivePanel ? ({ social: 'Social connections', tokens: 'Token portfolio', activity: 'On-chain activity', nfts: 'NFT collections', reputation: 'Reputation', wallets: 'Linked wallets' }[desktopActivePanel]) : 'Profile overview'}</h2>
-                      </div>
-                      <span className="desktop-profile-name-chip">{getDisplayName()}</span>
-                    </div>
                     <PillNav
                       items={[
                         { label: 'Activity', value: 'activity' },
@@ -2593,7 +2613,7 @@ export const ProfileCard = ({
                     
                     )}
                     {/* Panel content */}
-                    <div className="desktop-profile-panel flex-1 overflow-y-auto min-h-0">
+                    <div className="desktop-profile-panel">
                     {desktopActivePanel === 'social' && renderDesktopPanelContent('social')}
                     {desktopActivePanel === 'tokens' && renderDesktopPanelContent('tokens')}
                     {desktopActivePanel === 'activity' && renderDesktopPanelContent('activity')}
@@ -3390,28 +3410,7 @@ export const ProfileCard = ({
                 </div>
 
                 {/* Farcaster and Bluesky posts and YouTube uploads under the profile details; more load as the visitor scrolls */}
-                {(() => {
-                  const linkedHandle = (platform: string) => {
-                    const entry = mergedSocialLinks.find((l) => l.platform?.toLowerCase() === platform);
-                    const linked = entry ? extractRawHandle(entry.linkData) : null;
-                    return String(linked || (web3BioProfile?.links as any)?.[platform]?.handle || '').replace(/^@/, '').trim();
-                  };
-                  const handle = linkedHandle('farcaster');
-                  // The record as written, not a lowercased handle: channel IDs are case-sensitive.
-                  const youtubeLink = mergedSocialLinks.find((l) => l.platform?.toLowerCase() === 'youtube')?.linkData as any;
-                  const youtubeChannel = typeof youtubeLink === 'string' ? youtubeLink : String(youtubeLink?.link || youtubeLink?.handle || '');
-                  return (
-                    <div className="px-4 pt-4">
-                      <ProfileFeed
-                        name={profileName || undefined}
-                        blueskyHandle={linkedHandle('bluesky') || undefined}
-                        youtubeChannel={youtubeChannel.trim() || undefined}
-                        username={handle || undefined}
-                        walletAddress={handle ? undefined : effectiveEvmWallet}
-                      />
-                    </div>
-                  );
-                })()}
+                {renderProfileFeed()}
               </div>
             )}
 

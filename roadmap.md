@@ -143,3 +143,8 @@
 - [x] Refine desktop identity card, content panels, section headings and gold navigation without changing phone profiles.
 - [x] Check all six desktop sections in both themes and preserve the phone layout.
 - [x] Keep the existing header, footer and gold outer border unchanged.
+
+# Desktop scrolling and feed
+- [x] Remove the extra right-panel heading and domain chip; place the existing feed below the left identity card.
+- [x] Replace nested desktop scrolling with one page scroll; preserve phone layout and page frame.
+- [x] Verify desktop scrolling, all six sections, feed filtering, both themes and unchanged phone layout; all 69 tests pass.

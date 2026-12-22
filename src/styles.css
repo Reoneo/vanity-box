@@ -88,14 +88,15 @@
     );
   }
   /* Desktop profile workspace; phone profiles retain their own layout. */
-  .desktop-profile { background: hsl(var(--muted) / 0.28); }
+  .desktop-profile { background: hsl(var(--muted) / 0.28); scrollbar-width: thin; scrollbar-color: hsl(var(--primary) / 0.3) transparent; }
   .desktop-profile-cover { border-bottom: 1px solid hsl(var(--primary) / 0.18); }
   .desktop-profile-avatar { left: calc(24px + (100% - 72px) * 0.18); }
   .desktop-profile-workspace {
     display: grid;
     grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
     gap: 24px;
-    padding: 24px 24px 100px;
+    align-items: start;
+    padding: 24px 24px 140px;
   }
   .desktop-profile-identity, .desktop-profile-explorer {
     min-width: 0;
@@ -103,7 +104,11 @@
     border-radius: 24px;
     box-shadow: 0 8px 32px hsl(var(--foreground) / 0.035);
   }
-  .desktop-profile-identity { align-self: start; max-height: 100%; }
+  .desktop-profile-left { min-width: 0; display: grid; gap: 24px; }
+  .desktop-profile-identity { align-self: start; }
+  .desktop-profile-feed { min-width: 0; border-radius: 24px; border: 1px solid hsl(var(--border) / 0.22); background: hsl(var(--background)); padding: 20px 16px; box-shadow: 0 8px 32px hsl(var(--foreground) / 0.035); }
+  .desktop-profile-feed section[aria-label="Feed"] { gap: 14px; display: flex; flex-direction: column; }
+  .desktop-profile-panel .overflow-y-auto { overflow-y: visible; height: auto; }
   .desktop-profile-identity-scroll, .desktop-profile-panel {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--primary) / 0.3) transparent;
@@ -119,7 +124,7 @@
     border-radius: 10px;
     background: hsl(var(--muted) / 0.35);
   }
-  .desktop-profile-explorer { overflow: hidden; }
+  .desktop-profile-explorer { overflow: hidden; padding-top: 18px; min-height: 300px; }
   .desktop-profile-explorer-heading {
     display: flex;
     align-items: center;
