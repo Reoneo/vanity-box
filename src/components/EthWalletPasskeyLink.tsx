@@ -105,7 +105,7 @@ export function EthWalletPasskeyLink({
     return (
       <div className="pt-3 space-y-3">
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Connect the Ethereum wallet you already use. You can then create a passkey that links it to a new IOTA wallet.
+          Connect the Ethereum wallet you already use. You can then create a passkey wallet and link the two.
         </p>
         <Button
           onClick={() => openConnectModal?.()}
@@ -160,7 +160,7 @@ export function EthWalletPasskeyLink({
       ) : (
         <>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Optional: create a passkey to link this Ethereum wallet to a new IOTA wallet secured by your device biometric.
+            Optional: create a passkey wallet secured by your device and link it to this Ethereum wallet.
           </p>
           <Button
             onClick={handleCreateAndLink}

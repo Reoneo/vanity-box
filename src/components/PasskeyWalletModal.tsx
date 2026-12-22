@@ -399,7 +399,7 @@ export function PasskeyWalletModal({
   const handleBindWallet = async () => {
     setTabError(null);
     if (!wallet.connectedAddress && !walletAddress) {
-      setTabError('Connect your IOTA wallet extension first');
+      setTabError('Connect your wallet extension first');
       return;
     }
     if (!onSignPersonalMessage) {
@@ -428,7 +428,11 @@ export function PasskeyWalletModal({
   if (!isAvailable) {
     return (
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent className="sm:max-w-[420px] mx-auto max-h-[85vh] p-0 gap-0 rounded-2xl border-border/50 bg-background/95 backdrop-blur-xl">
+        <DialogContent className="w-[calc(100%-32px)] sm:max-w-[420px] mx-auto max-h-[85vh] p-0 gap-0 rounded-3xl border-primary/20 bg-background shadow-xl">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Connect Wallet</DialogTitle>
+            <DialogDescription>Choose how to connect your wallet.</DialogDescription>
+          </DialogHeader>
           <div className="p-6 text-center space-y-4">
             <div className="w-14 h-14 rounded-2xl bg-muted/50 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-7 h-7 text-muted-foreground" />
@@ -451,23 +455,23 @@ export function PasskeyWalletModal({
     <>
     {evmReady && open && <ConnectModalWatcher onChange={setWalletChooserOpen} />}
     <Dialog open={open && !walletChooserOpen} onOpenChange={(v) => { if (!isBusy) onClose(); }}>
-      <DialogContent className="sm:max-w-[440px] mx-auto max-h-[85vh] p-0 gap-0 rounded-2xl border-border/50 bg-background/95 backdrop-blur-xl overflow-hidden">
+      <DialogContent className="w-[calc(100%-32px)] sm:max-w-[440px] mx-auto max-h-[calc(100dvh-112px)] p-0 gap-0 rounded-3xl border-primary/20 bg-background shadow-xl overflow-hidden">
         {/* Header */}
-        <div className="px-5 pt-5 pb-3">
-          <DialogHeader className="space-y-1">
-            <DialogTitle className="flex items-center gap-2.5 text-lg">
-              <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Fingerprint className="w-5 h-5 text-primary" />
+        <div className="px-5 pt-6 pb-5 border-b border-border/50">
+          <DialogHeader className="space-y-2 text-left">
+            <DialogTitle className="flex items-center gap-3 pr-5 text-xl tracking-tight">
+              <div className="w-11 h-11 rounded-2xl border border-primary/20 bg-primary/10 flex items-center justify-center shrink-0">
+                <Wallet className="w-5 h-5 text-primary" />
               </div>
-              Passkey Wallet
+              Connect Wallet
             </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              Secure IOTA wallet backed by your device biometric
+            <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+              Create a wallet with a passkey or connect one you already use.
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <div className="px-5 pb-5 space-y-4 overflow-y-auto max-h-[calc(85vh-100px)]">
+        <div className="px-4 py-4 space-y-4 overflow-y-auto overscroll-contain max-h-[calc(100dvh-260px)]">
           {/* Error banner */}
           {tabError && (
             <div className="flex items-start gap-2.5 p-3 rounded-xl bg-destructive/8 border border-destructive/20">
@@ -502,14 +506,14 @@ export function PasskeyWalletModal({
               onClick={() => handleTabChange('create')}
               icon={<Plus className="w-4.5 h-4.5" />}
               title="Create New"
-              subtitle="Generate a new IOTA wallet with passkey"
+              subtitle="Set up a wallet with a passkey"
               disabled={isBusy}
             >
               {activeTab === 'create' && (
                 <div className="pt-3 space-y-3">
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    Your device's biometric (Face ID, fingerprint, PIN) becomes your private key. 
-                    No seed phrase or extension needed.
+                    Approve with Face ID, your fingerprint or device PIN.
+                    No seed phrase or browser extension needed.
                   </p>
                   {!hasPlatformAuth && (
                     <p className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
@@ -603,6 +607,11 @@ export function PasskeyWalletModal({
             {/* IOTA extension "Link Wallet" option intentionally removed per product decision. */}
           </div>
 
+          <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Passkey approvals are verified before access is granted.
+          </p>
+
           {/* Active bindings (collapsible) */}
           {bindings.length > 0 && (
             <div className="pt-1">
@@ -657,23 +666,24 @@ function ActionCard({
   return (
     <div
       className={cn(
-        'rounded-xl border transition-all duration-200',
+        'rounded-2xl border motion-safe:transition-all motion-safe:duration-200 overflow-hidden',
         active
-          ? 'border-primary/30 bg-primary/5 shadow-xs'
-          : 'border-border/40 bg-muted/10 hover:border-border/60 hover:bg-muted/20 cursor-pointer',
+          ? 'border-primary/40 bg-primary/5 shadow-xs'
+          : 'border-border/60 bg-muted/20 hover:border-primary/30 hover:bg-muted/40 cursor-pointer',
         disabled && !active && 'opacity-50 pointer-events-none'
       )}
     >
       <button
         onClick={onClick}
+        aria-expanded={active}
         disabled={disabled && !active}
         className={cn(
-          'flex items-center gap-3 w-full text-left p-3.5',
+          'flex items-center gap-3 w-full text-left p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
           active && 'pb-0'
         )}
       >
         <div className={cn(
-          'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors',
+          'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 motion-safe:transition-colors',
           active ? 'bg-primary/15 text-primary' : 'bg-muted/40 text-muted-foreground'
         )}>
           {icon}
@@ -682,9 +692,9 @@ function ActionCard({
           <p className={cn('text-sm font-semibold', active ? 'text-foreground' : 'text-foreground/80')}>
             {title}
           </p>
-          <p className="text-[11px] text-muted-foreground truncate">{subtitle}</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{subtitle}</p>
         </div>
-        {!active && <ChevronRight className="w-4 h-4 text-muted-foreground/50 shrink-0" />}
+        <ChevronRight className={cn("w-4 h-4 text-muted-foreground shrink-0 motion-safe:transition-transform", active && "rotate-90 text-primary")} />
       </button>
       {children && <div className="px-3.5 pb-3.5">{children}</div>}
     </div>
