@@ -21,10 +21,10 @@ import blueskyMark from '@/assets/bluesky-butterfly.png.asset.json';
 
 /** DNS is reachable from both edit windows, regardless of the collection loader's state. */
 export function ProfileDnsPanel({ preferredName }: { preferredName?: string | undefined }) {
-  return <div className="space-y-4">
-    <div><h2 className="text-base font-semibold">DNS</h2><p className="text-xs text-muted-foreground mt-1">Use your domain with connected services.</p></div>
+  return <div className="space-y-4 min-w-0">
+    <div><h2 className="text-base font-semibold">DNS</h2><p className="text-xs text-muted-foreground mt-1 leading-relaxed">Use your domain with connected services.</p></div>
     <Tabs defaultValue="bluesky">
-      <TabsList><TabsTrigger value="bluesky" className="gap-2"><img src={blueskyMark.url} width={16} height={16} alt="" />Bluesky</TabsTrigger></TabsList>
+      <TabsList className="h-10 rounded-xl bg-muted/50 p-1"><TabsTrigger value="bluesky" className="gap-2 rounded-lg"><img src={blueskyMark.url} width={16} height={16} alt="" />Bluesky</TabsTrigger></TabsList>
       <TabsContent value="bluesky" className="mt-4"><VanityBlueskyPanel preferredName={preferredName} /></TabsContent>
     </Tabs>
   </div>;
@@ -126,11 +126,11 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
     finally { setPending(false); }
   };
 
-  return <div className="space-y-4 text-sm">
-    <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-2">
-      <h3 className="font-semibold">Your .vanity name, your Bluesky handle</h3>
+  return <div className="space-y-4 text-sm min-w-0">
+    <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-3">
+      <h3 className="flex items-start gap-2 font-semibold leading-snug"><img src={blueskyMark.url} alt="" className="mt-0.5 h-5 w-5 shrink-0" />Your .vanity name, your Bluesky handle</h3>
       <p className="text-muted-foreground text-xs leading-relaxed">Choose a name, paste the value Bluesky gives you, press Verify here, then verify in Bluesky. Your posts and followers stay with your account.</p>
-      <p className="text-xs text-muted-foreground font-mono">Holder: {address.slice(0, 6)}…{address.slice(-4)}</p>
+      <p className="inline-flex rounded-lg border border-border/50 bg-background/50 px-2 py-1 text-[11px] text-muted-foreground font-mono">Holder: {address.slice(0, 6)}…{address.slice(-4)}</p>
       {isLinked ? <p className="text-xs text-muted-foreground">Linked Ethereum wallet detected. {passkey ? 'Your passkey approves changes, so no other wallet has to connect.' : 'Your IOTA wallet approves changes, so no other wallet has to connect.'}</p> : null}
     </div>
     <div className="space-y-2">
@@ -143,7 +143,7 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
       </Select> : !collection.isPending && !collection.isError ? <p className="text-xs text-muted-foreground">No usable .vanity names found in this wallet{collection.hasNextPage ? ' on this page. Load more to continue.' : '.'}</p> : null}
       {collection.hasNextPage ? <Button size="sm" variant="outline" disabled={collection.isFetching || pending} onClick={() => void collection.fetchNextPage()}>Load more domains</Button> : null}
     </div>
-    {handle ? <div className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3">
+    {handle ? <div className="flex items-center gap-2 rounded-2xl border border-primary/20 bg-muted/20 p-3">
       <div className="flex-1 min-w-0"><p className="text-xs text-muted-foreground">Your new handle</p><p className="font-medium break-all">{handle}</p></div>
       <Button variant="ghost" size="icon" aria-label="Copy Bluesky handle" onClick={() => void navigator.clipboard.writeText(handle).then(() => toast.success('Handle copied')).catch(() => toast.error('Could not copy the handle.'))}><Copy className="h-4 w-4" /></Button>
     </div> : null}
@@ -152,7 +152,7 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
       <p>The site's name service must be enabled before any handle can be saved. Do not change your Bluesky handle yet.</p>
       <Button variant="outline" size="sm" onClick={() => void status.refetch()}>Check availability</Button>
     </div> : null}
-    <div className="space-y-3 rounded-xl border border-border p-4">
+    <div className="space-y-3 rounded-2xl border border-border/60 bg-muted/15 p-4">
       <p className="font-medium">Bluesky record for your name</p>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
         <dt className="text-muted-foreground">Host</dt><dd className="font-mono">_atproto</dd>
@@ -163,7 +163,7 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
     </div>
     {error ? <p role="alert" className="text-sm text-destructive break-words">{error}</p> : null}
     {!canSign ? <p className="text-xs text-muted-foreground">{passkey ? 'Verify asks for your passkey on this device. No wallet needs to connect.' : iotaAddress ? 'Verify asks your connected IOTA wallet to approve. No other wallet needs to connect.' : 'Verify asks your connected wallet to approve.'}</p> : null}
-    <Button className="w-full bg-primary text-primary-foreground" disabled={!enabled || !name || !account.trim() || pending || collection.isError} onClick={() => void act()}>{pending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Verify</Button>
+    <Button className="h-11 w-full rounded-xl bg-primary text-primary-foreground font-semibold" disabled={!enabled || !name || !account.trim() || pending || collection.isError} onClick={() => void act()}>{pending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Verify</Button>
     {(savedDid || verified) && enabled ? <div className="space-y-3 rounded-xl border border-border p-4">
       <p className="font-medium">{verified ? <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" />Public verification passed</span> : 'This name has a saved Bluesky account'}</p>
       <p className="text-xs text-muted-foreground break-all">{verified ?? savedDid}</p>

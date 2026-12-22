@@ -132,3 +132,9 @@
 - [x] Let WalletConnect receive taps from Ethereum linking and recover after dismissal.
 - [x] Use the Tokens Ethereum icon across wallet linking and remove Request Credential from Identity.
 - [x] Check phone/desktop QR screens, cancellation recovery, preserved IOTA session, and wallet-flow regression tests.
+
+# Edit window visual refinement (22 Dec 2026)
+- [x] Refine Profile fields, header, tabs and fixed Save/Cancel area without changing saving.
+- [x] Refine Identity rows and contain long credential addresses.
+- [x] Refine DNS/Bluesky cards and Verify control; four existing verification tests pass.
+- [x] Check all three tabs at 411×801; a linked credential and populated DNS collection were not available in this preview session.

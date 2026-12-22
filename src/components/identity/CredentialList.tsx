@@ -35,25 +35,25 @@ export function CredentialList({
   }
 
   return (
-    <ScrollArea className="max-h-[240px]">
+    <div className="min-w-0">
       <div className="space-y-3">
         {credentials.map((vc, index) => (
           <Card 
             key={index} 
-            className={`transition-all ${selectedVcJwt === vc.vcJwt ? 'ring-2 ring-[#D4AF37]' : ''}`}
+            className={`min-w-0 rounded-2xl border-border/60 bg-muted/20 shadow-none transition-all ${selectedVcJwt === vc.vcJwt ? 'ring-2 ring-primary' : ''}`}
           >
             <CardContent className="p-4">
-              <div className="flex items-start justify-between gap-3">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                 <div className="flex items-start gap-3 flex-1 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-[#D4AF37]/20 flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-5 h-5 text-[#D4AF37]" />
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4 text-primary" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-sm truncate">
+                    <div className="min-w-0 space-y-1.5">
+                      <span className="block font-semibold text-sm truncate" title={vc.claims.name || vc.claims.address}>
                         {vc.claims.name || vc.claims.address}
                       </span>
-                      <Badge variant="outline" className="text-xs bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/30">
+                      <Badge variant="outline" className="rounded-full text-[10px] bg-primary/10 text-primary border-primary/20">
                         {vc.claims.chain}
                       </Badge>
                     </div>
@@ -75,7 +75,7 @@ export function CredentialList({
                     variant="outline"
                     onClick={() => onPresentCredential(vc.vcJwt)}
                     disabled={isLoading}
-                    className="shrink-0 border-[#D4AF37]/50 text-[#D4AF37] hover:bg-[#D4AF37]/10"
+                    className="shrink-0 rounded-xl border-primary/30 text-primary hover:bg-primary/10"
                   >
                     Present
                     <ChevronRight className="w-3 h-3 ml-1" />
@@ -86,6 +86,6 @@ export function CredentialList({
           </Card>
         ))}
       </div>
-    </ScrollArea>
+    </div>
   );
 }

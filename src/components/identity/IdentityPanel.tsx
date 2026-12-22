@@ -312,13 +312,13 @@ function ComingSoonWalletSection({
   badgeLabel: string;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-muted/5 opacity-60">
+    <div className="rounded-2xl border border-border/60 bg-muted/20 overflow-hidden opacity-60">
       <div className="w-full flex items-center justify-between px-3 py-2.5 text-left cursor-not-allowed">
         <div className="flex items-center gap-2.5 min-w-0">
-          {icon}
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">{icon}</div>
           <div className="min-w-0">
             <p className="text-sm font-medium">{label}</p>
-            <p className="text-[11px] text-muted-foreground">{subtitle}</p>
+            <p className="text-[11px] leading-relaxed mt-0.5 text-muted-foreground">{subtitle}</p>
           </div>
         </div>
         <Badge variant="outline" className="text-[10px] bg-muted/40 text-muted-foreground border-border">
@@ -358,16 +358,17 @@ function WalletLinkSection({
 }) {
   const totalCount = linkedVcs.length + (unverifiedAddresses?.length || 0);
   return (
-    <div className="rounded-lg border border-border bg-muted/5">
+    <div className="rounded-2xl border border-border/60 bg-muted/20 overflow-hidden">
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between px-3 py-2.5 text-left"
+        aria-expanded={expanded}
+        className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3.5 text-left hover:bg-muted/30 transition-colors"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          {icon}
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">{icon}</div>
           <div className="min-w-0">
             <p className="text-sm font-medium">{label}</p>
-            <p className="text-[11px] text-muted-foreground">{subtitle}</p>
+            <p className="text-[11px] leading-relaxed mt-0.5 text-muted-foreground">{subtitle}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -922,16 +923,17 @@ function StepRow({
 
   return (
     <div className={cn(
-      'rounded-lg border transition-all',
+      'rounded-2xl border overflow-hidden transition-all',
       complete ? 'border-emerald-500/30 bg-emerald-500/5' :
       active ? 'border-primary/50 bg-primary/5' :
       'border-border bg-muted/5 opacity-60'
     )}>
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between px-3 py-2.5 text-left"
+        aria-expanded={expanded}
+        className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3.5 text-left hover:bg-muted/30 transition-colors"
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className={cn(
             'w-5 h-5 rounded-full flex items-center justify-center shrink-0',
             complete ? 'bg-emerald-500/20' : active ? 'bg-primary/20' : 'bg-muted/30'

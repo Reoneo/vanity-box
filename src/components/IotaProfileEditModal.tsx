@@ -245,6 +245,7 @@ export function IotaProfileEditModal({
       className="fixed left-0 right-0 top-[38px] bottom-[120px] md:bottom-[140px] z-[9999] flex items-start justify-center px-3 pt-3 sm:pt-6 animate-fade-in pointer-events-none"
       role="dialog"
       aria-modal="true"
+      aria-label="Edit Profile"
     >
       {/* Backdrop confined to profile container area */}
       <div
@@ -252,19 +253,19 @@ export function IotaProfileEditModal({
         onClick={() => requestClose()}
       />
       {/* Panel — auto height, capped to container, leaving gold side borders + dock visible */}
-      <div className="relative w-full max-w-2xl max-h-full bg-background border border-[#D4AF37]/40 rounded-lg shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
+      <div className="profile-editor relative w-full max-w-2xl max-h-full bg-background border border-primary/20 rounded-3xl shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
         <button
           type="button"
           onClick={() => requestClose()}
-          className="absolute right-3 top-3 z-10 rounded-sm opacity-70 hover:opacity-100 transition-opacity"
+          className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
         </button>
-        <div className="p-6 pb-3 shrink-0 border-b border-border/50 bg-gradient-to-b from-[#D4AF37]/5 to-transparent">
+        <div className="p-5 pr-12 shrink-0 border-b border-border/50 bg-muted/15">
           <div className="flex items-center gap-2.5 text-base font-semibold">
-            <div className="w-9 h-9 rounded-lg bg-[#D4AF37]/15 flex items-center justify-center shrink-0">
-              <User className="h-4.5 w-4.5 text-[#D4AF37]" />
+            <div className="w-11 h-11 rounded-2xl border border-primary/20 bg-primary/10 flex items-center justify-center shrink-0">
+              <User className="h-4.5 w-4.5 text-primary" />
             </div>
             <div className="flex flex-col items-start min-w-0">
               <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Edit Profile</span>
@@ -274,7 +275,7 @@ export function IotaProfileEditModal({
                   navigator.clipboard.writeText(iotaName);
                   toast.success('Copied');
                 }}
-                className="font-mono text-sm text-foreground hover:text-[#D4AF37] transition-colors truncate max-w-[260px]"
+                className="font-mono text-sm text-foreground hover:text-primary transition-colors truncate max-w-full"
                 title={iotaName}
               >
                 {iotaName.startsWith('0x') && iotaName.length > 20
@@ -283,23 +284,23 @@ export function IotaProfileEditModal({
               </button>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground pt-1">
+          <p className="text-xs text-muted-foreground pt-3 leading-relaxed">
             Profile stored on IPFS, integrity verified via IOTA notarization.
           </p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-          <div className="px-6 shrink-0">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="profile" className="flex items-center gap-2">
+          <div className="px-4 py-3 shrink-0">
+            <TabsList className="grid h-11 w-full grid-cols-3 rounded-xl bg-muted/50 p-1">
+              <TabsTrigger value="profile" className="flex items-center gap-1.5 rounded-lg text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-xs">
                 <User className="h-4 w-4" />
                 Profile
               </TabsTrigger>
-              <TabsTrigger value="identity" className="flex items-center gap-2">
+              <TabsTrigger value="identity" className="flex items-center gap-1.5 rounded-lg text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-xs">
                 <Fingerprint className="h-4 w-4" />
                 Identity
               </TabsTrigger>
-              <TabsTrigger value="dns" className="flex items-center gap-2">
+              <TabsTrigger value="dns" className="flex items-center gap-1.5 rounded-lg text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-xs">
                 <Globe className="h-4 w-4" />DNS
               </TabsTrigger>
             </TabsList>
@@ -308,7 +309,7 @@ export function IotaProfileEditModal({
           {/* Profile Tab */}
           <TabsContent value="profile" className="mt-0 flex-1 flex flex-col min-h-0">
             <div className="flex-1 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
-              <div className="p-6 pt-4 space-y-4">
+              <div className="px-4 pb-5 pt-1 sm:px-5 space-y-5">
                 {/* Last save result */}
                 {lastSaveResult && (
                   <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
@@ -331,7 +332,7 @@ export function IotaProfileEditModal({
                 <div className="space-y-1.5">
                   <Label htmlFor="avatar" className="text-xs font-medium text-muted-foreground">Avatar URL</Label>
                   <div className="flex gap-3 items-center">
-                    <Avatar className="h-12 w-12 shrink-0 border border-border">
+                    <Avatar className="h-12 w-12 shrink-0 rounded-xl border border-primary/20">
                       <AvatarImage src={avatarUrl} alt="Avatar" />
                       <AvatarFallback className="text-xs">?</AvatarFallback>
                     </Avatar>
@@ -340,7 +341,7 @@ export function IotaProfileEditModal({
                       value={avatarUrl}
                       onChange={(e) => setAvatarUrl(e.target.value)}
                       placeholder="https://example.com/avatar.png"
-                      className="flex-1 h-9 text-sm"
+                      className="min-w-0 flex-1 h-10 text-sm"
                     />
                   </div>
                 </div>
@@ -353,7 +354,7 @@ export function IotaProfileEditModal({
                     value={headerUrl}
                     onChange={(e) => setHeaderUrl(e.target.value)}
                     placeholder="https://example.com/header.png"
-                    className="h-9 text-sm"
+                    className="h-10 text-sm"
                   />
                 </div>
                 
@@ -383,7 +384,7 @@ export function IotaProfileEditModal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="h-9 text-sm"
+                    className="h-10 text-sm"
                   />
                   <p className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-1">
                     <AlertTriangle className="h-3 w-3 shrink-0" />
@@ -399,7 +400,7 @@ export function IotaProfileEditModal({
                     value={website}
                     onChange={(e) => setWebsite(e.target.value)}
                     placeholder="https://yoursite.com"
-                    className="h-9 text-sm"
+                    className="h-10 text-sm"
                   />
                 </div>
                 
@@ -413,7 +414,7 @@ export function IotaProfileEditModal({
                       size="sm"
                       onClick={handleAddLink}
                       disabled={links.length >= PLATFORM_OPTIONS.length}
-                      className="h-7 text-xs px-2 text-[#D4AF37] hover:text-[#D4AF37]"
+                      className="h-7 text-xs px-2 text-primary hover:text-primary"
                     >
                       <Plus className="h-3.5 w-3.5 mr-1" />
                       Add
@@ -447,7 +448,7 @@ export function IotaProfileEditModal({
                             value={link.url}
                             onChange={(e) => handleLinkChange(index, 'url', e.target.value)}
                             placeholder={PLATFORM_OPTIONS.find(p => p.code === link.platform)?.placeholder}
-                            className="flex-1 h-9 text-sm"
+                            className="min-w-0 flex-1 h-10 text-sm"
                           />
                           <Button
                             type="button"
@@ -470,7 +471,7 @@ export function IotaProfileEditModal({
                     <Separator />
                     <div className="space-y-2">
                       <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                        <ShieldCheck className="h-3.5 w-3.5 text-[#D4AF37]" />
+                        <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                         Unstoppable .vanity Domain
                       </Label>
                       <p className="text-[10px] text-muted-foreground">
@@ -481,7 +482,7 @@ export function IotaProfileEditModal({
                         <Button
                           variant="outline"
                           size="sm"
-                          className="w-full h-9 text-xs border-[#D4AF37]/30 text-[#D4AF37] hover:bg-[#D4AF37]/10"
+                          className="w-full h-9 text-xs border-[#D4AF37]/30 text-primary hover:bg-[#D4AF37]/10"
                           onClick={() => vanityVerification.verifyOwnership(linkedEvmAddress!)}
                         >
                           <ShieldCheck className="h-3.5 w-3.5 mr-1.5" />
@@ -491,7 +492,7 @@ export function IotaProfileEditModal({
 
                       {vanityVerification.step === 'verifying' && (
                         <div className="flex items-center gap-2 p-2.5 rounded-lg bg-muted/50">
-                          <Loader2 className="h-4 w-4 animate-spin text-[#D4AF37]" />
+                          <Loader2 className="h-4 w-4 animate-spin text-primary" />
                           <span className="text-xs text-muted-foreground">Checking .vanity domains...</span>
                         </div>
                       )}
@@ -506,7 +507,7 @@ export function IotaProfileEditModal({
                             <Button
                               variant="outline"
                               size="sm"
-                              className="flex-1 h-8 text-xs border-[#D4AF37]/30 text-[#D4AF37] hover:bg-[#D4AF37]/10"
+                              className="flex-1 h-8 text-xs border-[#D4AF37]/30 text-primary hover:bg-[#D4AF37]/10"
                               onClick={() => window.open('https://get.unstoppabledomains.com/vanity/', '_blank')}
                             >
                               <ExternalLink className="h-3 w-3 mr-1" />
@@ -556,7 +557,7 @@ export function IotaProfileEditModal({
 
                       {vanityVerification.step === 'minting' && (
                         <div className="flex items-center gap-2 p-2.5 rounded-lg bg-muted/50">
-                          <Loader2 className="h-4 w-4 animate-spin text-[#D4AF37]" />
+                          <Loader2 className="h-4 w-4 animate-spin text-primary" />
                           <span className="text-xs text-muted-foreground">Minting .vanity.iota subdomain (gas-free)...</span>
                         </div>
                       )}
@@ -574,7 +575,7 @@ export function IotaProfileEditModal({
                             <Button
                               variant="outline"
                               size="sm"
-                              className="w-full h-8 text-xs border-[#D4AF37]/30 text-[#D4AF37] hover:bg-[#D4AF37]/10"
+                              className="w-full h-8 text-xs border-[#D4AF37]/30 text-primary hover:bg-[#D4AF37]/10"
                               onClick={() => window.open(vanityVerification.mintedDomain!.profileUrl, '_blank')}
                             >
                               <ExternalLink className="h-3 w-3 mr-1" />
@@ -607,7 +608,7 @@ export function IotaProfileEditModal({
             </div>
             
             {/* Sticky Profile Footer */}
-            <div className="flex justify-end gap-3 p-6 pt-4 border-t bg-background shrink-0">
+            <div className="flex justify-end gap-2 px-4 py-3 border-t border-border/50 bg-muted/15 shrink-0">
               <Button variant="outline" onClick={() => requestClose()} disabled={isPending}>
                 Cancel
               </Button>
@@ -629,14 +630,14 @@ export function IotaProfileEditModal({
           
           {/* Identity Tab */}
           <TabsContent value="identity" className="mt-0 flex-1 flex flex-col min-h-0">
-            <div className="flex-1 overflow-y-auto overscroll-contain p-6 pt-4" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 sm:px-5" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
               <IdentityPanel 
                 iotaName={iotaName} 
                 walletAddress={iotaWalletAddress || ''} 
               />
             </div>
           </TabsContent>
-          <TabsContent value="dns" className="mt-0 flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
+          <TabsContent value="dns" className="mt-0 flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 sm:px-5">
             <ProfileDnsPanel />
           </TabsContent>
         </Tabs>

@@ -79,6 +79,19 @@
   .site-glass-header {
     background-color: var(--header-glass-surface);
   }
+  .profile-editor input,
+  .profile-editor textarea,
+  .profile-editor [role="combobox"] {
+    min-width: 0;
+    border-radius: 12px;
+    border-color: hsl(var(--border) / 0.6);
+    background-color: hsl(var(--muted) / 0.2);
+  }
+  .profile-editor input:focus-visible,
+  .profile-editor textarea:focus-visible {
+    border-color: hsl(var(--primary) / 0.6);
+  }
+  .profile-editor textarea { min-height: 104px; }
   .site-menu-toggle {
     display: inline-flex;
     align-items: center;
