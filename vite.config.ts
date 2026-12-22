@@ -16,11 +16,15 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 // ("EventEmitter is not a constructor"). Point the browser build at the npm versions instead.
 const eventsForBrowser = path.resolve(__dirname, "node_modules/events/events.js");
 const bufferForBrowser = path.resolve(__dirname, "node_modules/buffer/index.js");
+const stringDecoderForBrowser = path.resolve(__dirname, "node_modules/string_decoder/lib/string_decoder.js");
 const browserNodeModules: Record<string, string> = {
   events: eventsForBrowser,
   "node:events": eventsForBrowser,
   buffer: bufferForBrowser,
   "node:buffer": bufferForBrowser,
+  // Used by the MetaMask connector's streams when one is given a text encoding.
+  string_decoder: stringDecoderForBrowser,
+  "node:string_decoder": stringDecoderForBrowser,
 };
 const browserNodeModulesPlugin = {
   name: "vanity-browser-node-modules",

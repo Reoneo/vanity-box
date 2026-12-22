@@ -107,6 +107,7 @@
     "recharts": "2.15.4",
     "simple-icons": "15.22.0",
     "sonner": "^2.0.7",
+    "string_decoder": "1.1.1",
     "tailwind-merge": "^3.5.0",
     "tailwindcss": "^4.3.5",
     "three": "0.170.0",
