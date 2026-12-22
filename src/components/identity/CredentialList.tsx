@@ -4,7 +4,6 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { ShieldCheck, Clock, FileText, ChevronRight } from 'lucide-react';
 import type { VerifiableCredential } from '@/types/identity';
 import { formatDistanceToNow } from 'date-fns';
@@ -35,12 +34,19 @@ export function CredentialList({
   }
 
   return (
-    <div className="min-w-0">
-      <div className="space-y-3">
+    <section className="min-w-0 space-y-2.5">
+      <div className="flex items-center justify-between gap-3 px-1">
+        <div>
+          <p className="profile-editor-group-label">Saved credentials</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">Verified records attached to your identity.</p>
+        </div>
+        <Badge variant="outline" className="rounded-full border-primary/20 bg-primary/5 px-2.5 text-[10px] text-primary">{credentials.length}</Badge>
+      </div>
+      <div className="space-y-2.5">
         {credentials.map((vc, index) => (
           <Card 
             key={index} 
-            className={`min-w-0 rounded-2xl border-border/60 bg-muted/20 shadow-none transition-all ${selectedVcJwt === vc.vcJwt ? 'ring-2 ring-primary' : ''}`}
+            className={`profile-editor-section min-w-0 shadow-none transition-all ${selectedVcJwt === vc.vcJwt ? 'ring-2 ring-primary' : ''}`}
           >
             <CardContent className="p-4">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
@@ -86,6 +92,6 @@ export function CredentialList({
           </Card>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

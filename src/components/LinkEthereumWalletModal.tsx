@@ -238,9 +238,9 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
 
   return (
     <Dialog open={open && !steppedAside} onOpenChange={(o) => { if (!o && !steppedAside) handleClose(); }}>
-      <DialogContent onCloseAutoFocus={(event) => { if (steppedAside) event.preventDefault(); }} className="z-[10001] w-[calc(100vw-2rem)] max-w-[26rem] mx-auto p-4 sm:p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto">
-        <DialogHeader className="space-y-1.5">
-          <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
+      <DialogContent onCloseAutoFocus={(event) => { if (steppedAside) event.preventDefault(); }} className="profile-editor profile-editor-panel profile-editor-scroll z-[10001] mx-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-[26rem] gap-0 overflow-y-auto rounded-3xl p-0">
+        <DialogHeader className="space-y-2 border-b border-border/15 bg-muted/20 p-5 pr-12 text-left">
+          <DialogTitle className="flex items-center gap-2.5 text-base sm:text-lg">
             <img src={ETH_TOKEN_ICON_URL} alt="ETH" className="w-5 h-5 shrink-0" />
             Link Ethereum Wallet
           </DialogTitle>
@@ -249,13 +249,13 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3 sm:space-y-4 mt-2 min-w-0">
+        <div className="min-w-0 space-y-3 p-4 sm:space-y-4 sm:p-5">
           {/* Already linked */}
           {existingEvmVc && (
-            <div className="flex items-start gap-2.5 p-2.5 sm:p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-              <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-500 shrink-0 mt-0.5" />
+            <div className="profile-editor-status" data-tone="success">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success sm:h-5 sm:w-5" />
               <div className="min-w-0 flex-1">
-                <p className="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                <p className="text-xs font-medium text-success sm:text-sm">
                   Wallet already linked
                 </p>
                 <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 font-mono break-all leading-relaxed">
@@ -295,7 +295,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
           )}
 
           {/* Connection status */}
-          <div className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-lg bg-muted/50 border border-border">
+          <div className="profile-editor-subtle flex items-center gap-2.5 p-3">
             <img src={ETH_TOKEN_ICON_URL} alt="ETH" className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 rounded-full" />
             <div className="flex-1 min-w-0">
               <p className="text-xs sm:text-sm font-medium">Ethereum Wallet</p>
@@ -308,7 +308,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
             <div className="flex items-center gap-1.5 shrink-0">
               {isConnected && (
                 <>
-                  <Badge variant="outline" className="text-[10px] sm:text-xs whitespace-nowrap bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+                  <Badge variant="outline" className="whitespace-nowrap border-success/30 bg-success/10 text-[10px] text-success sm:text-xs">
                     Connected
                   </Badge>
                   <Button
@@ -326,52 +326,52 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
           </div>
 
           {/* DID status */}
-          <div className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-lg bg-muted/50 border border-border">
+          <div className="profile-editor-subtle flex items-center gap-2.5 p-3">
             <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="text-xs sm:text-sm font-medium">IOTA DID</p>
               {holderDid ? (
                 <p className="text-[10px] sm:text-xs text-muted-foreground font-mono break-all leading-relaxed">{holderDid}</p>
               ) : (
-                <p className="text-[10px] sm:text-xs text-amber-500">Create a DID in the Identity tab first</p>
+                <p className="text-[10px] text-primary sm:text-xs">Create a DID in the Identity tab first</p>
               )}
             </div>
           </div>
 
-          <Separator />
+          <Separator className="bg-border/15" />
 
           {/* Step info */}
           {(step === 'idle' || step === 'awaiting-wallet') && !existingEvmVc && (
-            <div className="text-xs sm:text-sm text-muted-foreground">
+            <div className="profile-editor-subtle p-3 text-xs text-muted-foreground sm:text-sm">
               <p>Clicking <strong>{isConnected ? 'Sign & Link' : 'Connect & Sign'}</strong> will:</p>
               <ol className="list-decimal list-inside mt-1.5 sm:mt-2 space-y-1 text-[11px] sm:text-xs">
                 {!isConnected && <li>Open a wallet selector to connect your Ethereum wallet</li>}
                 <li>Ask your wallet to sign a proof-of-ownership message</li>
                 <li>Send the signature to Vanity.box for verification</li>
-                <li>Issue an <code className="text-[#D4AF37]">EthereumWalletOwnershipCredential</code> VC</li>
+                <li>Issue an <code className="text-primary">EthereumWalletOwnershipCredential</code> VC</li>
               </ol>
             </div>
           )}
 
           {step === 'sign' && (
-            <div className="flex items-center gap-2.5 p-3 sm:p-4 rounded-lg bg-amber-500/10 border border-amber-500/30">
-              <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-amber-500 shrink-0" />
+            <div className="profile-editor-status items-center" data-tone="warning">
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary sm:h-5 sm:w-5" />
               <p className="text-xs sm:text-sm">Waiting for wallet signature…</p>
             </div>
           )}
 
           {step === 'issuing' && (
-            <div className="flex items-center gap-2.5 p-3 sm:p-4 rounded-lg bg-[#D4AF37]/10 border border-[#D4AF37]/30">
-              <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-[#D4AF37] shrink-0" />
+            <div className="profile-editor-status items-center" data-tone="warning">
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary sm:h-5 sm:w-5" />
               <p className="text-xs sm:text-sm">Verifying signature & issuing credential…</p>
             </div>
           )}
 
           {step === 'done' && (
-            <div className="flex items-start gap-2.5 p-3 sm:p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-              <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-500 shrink-0 mt-0.5" />
+            <div className="profile-editor-status" data-tone="success">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success sm:h-5 sm:w-5" />
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                <p className="text-xs font-medium text-success sm:text-sm">
                   Credential issued & EVM wallet disconnected
                 </p>
                 <p className="text-[10px] sm:text-xs text-muted-foreground mt-1 break-all">
@@ -382,7 +382,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
           )}
 
           {step === 'error' && (
-            <div className="flex items-start gap-2.5 p-3 sm:p-4 rounded-lg bg-destructive/10 border border-destructive/30">
+            <div className="profile-editor-status" data-tone="error">
               <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-destructive shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <p className="text-xs sm:text-sm font-medium text-destructive">Failed</p>
@@ -392,15 +392,15 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
           )}
 
           {/* Actions — sticky at bottom */}
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-2 sticky bottom-0 bg-background pb-1">
-            <Button variant="outline" onClick={handleClose} className="w-full sm:w-auto">
+          <div className="sticky bottom-0 -mx-4 mt-1 flex flex-col-reverse gap-2 border-t border-border/15 bg-background/95 p-4 backdrop-blur-sm sm:-mx-5 sm:flex-row sm:justify-end sm:gap-3 sm:px-5">
+            <Button variant="outline" onClick={handleClose} className="h-10 w-full rounded-xl sm:w-auto">
               {step === 'done' ? 'Close' : 'Cancel'}
             </Button>
             {showButton && (
               <Button
                 onClick={handleSignAndLink}
                 disabled={!canSign || buttonLoading || !!existingEvmVc}
-                className="w-full sm:w-auto bg-[#D4AF37] hover:bg-[#C4A030] text-black"
+                className="h-10 w-full rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary/90 sm:w-auto"
               >
                 {buttonLoading ? (
                   <>

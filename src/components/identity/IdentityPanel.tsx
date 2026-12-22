@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useIdentity, IdentityProvider } from '@/contexts/IdentityContext';
 import { CredentialList } from './CredentialList';
+import { ProfileEditorSection } from '@/components/ProfileEditorSection';
 import { LinkEthereumWalletModal } from '@/components/LinkEthereumWalletModal';
 import { PasskeyWalletModal } from '@/components/PasskeyWalletModal';
 import { setLinkedDomain } from '@/lib/messaging/linkDomain';
@@ -111,48 +112,20 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
     );
   }
 
-  const steps: { key: StepKey; label: string; num: number }[] = [
-    { key: 'did', label: 'Create DID', num: 1 },
-  ];
-
   return (
     <div className="space-y-4">
-      {/* Compact status bar */}
       {verificationResult?.valid && (
-        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-          <ShieldCheck className="w-4 h-4 text-emerald-500" />
-          <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">Identity Verified</span>
+        <div className="profile-editor-status items-center" data-tone="success">
+          <ShieldCheck className="h-4 w-4 shrink-0" />
+          <span className="text-sm font-medium">Identity Verified</span>
         </div>
       )}
 
-      {/* Progress dots */}
-      <div className="flex items-center gap-1 justify-center py-1">
-        {steps.map((step, i) => (
-          <React.Fragment key={step.key}>
-            <div
-              className={cn(
-                'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer',
-                isStepComplete(step.key)
-                  ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/50'
-                  : isStepActive(step.key)
-                  ? 'bg-primary/20 text-primary border border-primary/50 ring-2 ring-primary/20'
-                  : 'bg-muted/30 text-muted-foreground border border-muted/50'
-              )}
-              onClick={() => setExpandedStep(expandedStep === step.key ? null : step.key)}
-            >
-              {isStepComplete(step.key) ? <Check className="w-3.5 h-3.5" /> : step.num}
-            </div>
-            {i < steps.length - 1 && (
-              <div className={cn(
-                'h-px w-6 transition-colors',
-                isStepComplete(step.key) ? 'bg-emerald-500/50' : 'bg-muted/30'
-              )} />
-            )}
-          </React.Fragment>
-        ))}
-      </div>
-
-      {/* Step 1: DID */}
+      <ProfileEditorSection
+        title="Identity setup"
+        description="Create your identifier, then connect the wallets you want to verify."
+        icon={<Fingerprint className="h-4 w-4" />}
+      >
       <StepRow
         label="Create Holder DID"
         complete={isStepComplete('did')}
@@ -165,7 +138,7 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
             onClick={createDid}
             disabled={isLoading}
             size="sm"
-            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+            className="h-10 w-full rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
           >
             {isLoading && currentStep === 'did' ? (
               <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Creating...</>
@@ -180,6 +153,7 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
           </div>
         )}
       </StepRow>
+      </ProfileEditorSection>
 
       {vcList.length > 0 && (
         <CredentialList credentials={vcList} isLoading={isLoading} />
@@ -187,8 +161,12 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
 
       {/* ── Wallet Linking Sections ── */}
       {holderDid && (
-        <>
-          {/* Link Ethereum Wallet */}
+        <section className="space-y-2.5">
+          <div className="px-1">
+            <p className="profile-editor-group-label">Wallet connections</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Expand a wallet to link it or review its verified addresses.</p>
+          </div>
+          <div className="space-y-2.5">
           <WalletLinkSection
             label="Link Ethereum Wallet"
             subtitle="Bind an EVM address via VC"
@@ -201,7 +179,7 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
             <Button
               size="sm"
               onClick={() => setShowLinkEthModal(true)}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              className="h-10 w-full rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
             >
               <img src={ETH_TOKEN_ICON_URL} alt="" className="w-3.5 h-3.5 mr-1.5 rounded-full" />
               Link Ethereum Wallet
@@ -261,17 +239,17 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
             <Button
               size="sm"
               onClick={() => setShowPasskeyModal(true)}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              className="h-10 w-full rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
             >
               <Fingerprint className="w-3.5 h-3.5 mr-1.5" />
               Manage Passkeys
             </Button>
           </WalletLinkSection>
-        </>
+          </div>
+        </section>
       )}
 
-      {/* Clear vault — minimal */}
-      <div className="flex justify-end pt-1">
+      <div className="flex justify-end border-t border-border/15 pt-3">
         <Button
           variant="ghost"
           size="sm"
@@ -312,8 +290,8 @@ function ComingSoonWalletSection({
   badgeLabel: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border/60 bg-muted/20 overflow-hidden opacity-60">
-      <div className="w-full flex items-center justify-between px-3 py-2.5 text-left cursor-not-allowed">
+    <div className="profile-editor-wallet opacity-65">
+      <div className="profile-editor-wallet-trigger cursor-not-allowed">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">{icon}</div>
           <div className="min-w-0">
@@ -358,11 +336,12 @@ function WalletLinkSection({
 }) {
   const totalCount = linkedVcs.length + (unverifiedAddresses?.length || 0);
   return (
-    <div className="rounded-2xl border border-border/60 bg-muted/20 overflow-hidden">
+    <div className="profile-editor-wallet" data-expanded={expanded}>
       <button
+        type="button"
         onClick={onToggle}
         aria-expanded={expanded}
-        className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3.5 text-left hover:bg-muted/30 transition-colors"
+        className="profile-editor-wallet-trigger"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">{icon}</div>
@@ -373,7 +352,7 @@ function WalletLinkSection({
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {totalCount > 0 && (
-            <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+            <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-success border-success/30">
               {totalCount} linked
             </Badge>
           )}
@@ -384,11 +363,11 @@ function WalletLinkSection({
         </div>
       </button>
       {expanded && (
-        <div className="px-3 pb-3 space-y-2">
+        <div className="profile-editor-wallet-content">
           {/* Verified linked addresses */}
           {linkedVcs.map((vc, i) => (
-            <div key={`v-${i}`} className="flex items-center gap-2 px-2.5 py-2 rounded-md bg-muted/30 border border-border">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+            <div key={`v-${i}`} className="profile-editor-subtle flex items-center gap-2 px-2.5 py-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
               <span className="text-xs font-mono truncate flex-1">{vc.claims.address}</span>
               <Badge variant="outline" className="text-[10px]">{badgeLabel}</Badge>
             </div>
@@ -554,9 +533,9 @@ function TonWalletLinkSection({
       onRemoveUnverified={onRemoveUnverified}
     >
       {step === 'done' ? (
-        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-          <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">TON wallet linked & disconnected</p>
+        <div className="flex items-center gap-2 p-2.5 rounded-lg border border-success/30 bg-success/10">
+          <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+          <p className="text-xs text-success font-medium">TON wallet linked & disconnected</p>
         </div>
       ) : step === 'error' ? (
         <div className="space-y-2">
@@ -573,7 +552,7 @@ function TonWalletLinkSection({
           size="sm"
           onClick={handleLinkTon}
           disabled={isLinking}
-          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+          className="h-10 w-full rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
         >
           {isLinking ? (
             <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> {step === 'connecting' ? 'Connecting…' : step === 'signing' ? 'Signing…' : 'Issuing…'}</>
@@ -844,9 +823,9 @@ function AptosWalletLinkSection({
       onRemoveUnverified={onRemoveUnverified}
     >
       {step === 'done' ? (
-        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-          <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Aptos wallet linked & disconnected</p>
+        <div className="flex items-center gap-2 p-2.5 rounded-lg border border-success/30 bg-success/10">
+          <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+          <p className="text-xs text-success font-medium">Aptos wallet linked & disconnected</p>
         </div>
       ) : step === 'error' ? (
         <div className="space-y-2">
@@ -922,24 +901,26 @@ function StepRow({
   const hasContent = React.Children.toArray(children).some(Boolean);
 
   return (
-    <div className={cn(
-      'rounded-2xl border overflow-hidden transition-all',
-      complete ? 'border-emerald-500/30 bg-emerald-500/5' :
-      active ? 'border-primary/50 bg-primary/5' :
-      'border-border bg-muted/5 opacity-60'
-    )}>
+    <div
+      className={cn(
+        'profile-editor-wallet',
+        complete ? 'border-success/30 bg-success/5' : active ? 'border-primary/40 bg-primary/5' : 'opacity-70'
+      )}
+      data-expanded={expanded}
+    >
       <button
+        type="button"
         onClick={onToggle}
         aria-expanded={expanded}
-        className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3.5 text-left hover:bg-muted/30 transition-colors"
+        className="profile-editor-wallet-trigger"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div className={cn(
             'w-5 h-5 rounded-full flex items-center justify-center shrink-0',
-            complete ? 'bg-emerald-500/20' : active ? 'bg-primary/20' : 'bg-muted/30'
+            complete ? 'bg-success/20' : active ? 'bg-primary/20' : 'bg-muted/30'
           )}>
             {complete ? (
-              <Check className="w-3 h-3 text-emerald-500" />
+              <Check className="w-3 h-3 text-success" />
             ) : (
               <div className={cn(
                 'w-1.5 h-1.5 rounded-full',
@@ -957,7 +938,7 @@ function StepRow({
         )}
       </button>
       {expanded && hasContent && (
-        <div className="px-3 pb-3 space-y-2">
+        <div className="profile-editor-wallet-content">
           {children}
         </div>
       )}
@@ -973,9 +954,10 @@ interface IdentityPanelProps {
 export function IdentityPanel({ iotaName, walletAddress }: IdentityPanelProps) {
   if (!walletAddress || !iotaName) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <Fingerprint className="w-10 h-10 text-muted-foreground mb-3" />
-        <p className="text-sm text-muted-foreground">Connect your IOTA wallet to access Identity</p>
+      <div className="profile-editor-section flex flex-col items-center justify-center px-5 py-10 text-center">
+        <div className="profile-editor-section-icon mb-3 h-11 w-11 rounded-2xl"><Fingerprint className="h-5 w-5" /></div>
+        <p className="text-sm font-medium">Connect your wallet to access Identity</p>
+        <p className="mt-1 text-xs text-muted-foreground">Your credentials and wallet connections will appear here.</p>
       </div>
     );
   }
@@ -1111,9 +1093,9 @@ function SuiWalletLinkSection({
       onRemoveUnverified={onRemoveUnverified}
     >
       {step === 'done' ? (
-        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-          <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Sui wallet linked</p>
+        <div className="flex items-center gap-2 p-2.5 rounded-lg border border-success/30 bg-success/10">
+          <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+          <p className="text-xs text-success font-medium">Sui wallet linked</p>
         </div>
       ) : step === 'error' ? (
         <div className="space-y-2">
@@ -1129,7 +1111,7 @@ function SuiWalletLinkSection({
             size="sm"
             onClick={handleLink}
             disabled={isLinking}
-            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+            className="h-10 w-full rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
           >
             {isLinking ? (
               <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> {step === 'connecting' ? 'Connecting…' : step === 'signing' ? 'Signing…' : 'Issuing…'}</>

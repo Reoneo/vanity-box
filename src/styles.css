@@ -89,17 +89,161 @@
   }
   .profile-editor input,
   .profile-editor textarea,
+  .profile-editor select,
   .profile-editor [role="combobox"] {
     min-width: 0;
     border-radius: 12px;
-    border-color: hsl(var(--border) / 0.6);
-    background-color: hsl(var(--muted) / 0.2);
+    border-color: hsl(var(--border) / 0.22);
+    background-color: hsl(var(--background) / 0.72);
+    box-shadow: 0 1px 2px hsl(var(--foreground) / 0.025);
   }
   .profile-editor input:focus-visible,
-  .profile-editor textarea:focus-visible {
-    border-color: hsl(var(--primary) / 0.6);
+  .profile-editor textarea:focus-visible,
+  .profile-editor select:focus-visible,
+  .profile-editor [role="combobox"]:focus-visible {
+    border-color: hsl(var(--primary) / 0.65);
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.1);
   }
   .profile-editor textarea { min-height: 104px; }
+  .profile-editor-panel {
+    border-color: hsl(var(--primary) / 0.24);
+    background: hsl(var(--background) / 0.98);
+    box-shadow: 0 24px 70px hsl(var(--foreground) / 0.16), 0 0 0 1px hsl(var(--primary) / 0.04);
+  }
+  .profile-editor-section {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid hsl(var(--border) / 0.18);
+    border-radius: 18px;
+    background: linear-gradient(145deg, hsl(var(--card) / 0.82), hsl(var(--muted) / 0.16));
+    box-shadow: 0 1px 2px hsl(var(--foreground) / 0.025);
+  }
+  .profile-editor-section-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 14px 0;
+  }
+  .profile-editor-section-heading {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+  }
+  .profile-editor-section-icon {
+    display: flex;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid hsl(var(--primary) / 0.16);
+    border-radius: 11px;
+    background: hsl(var(--primary) / 0.09);
+    color: hsl(var(--primary));
+  }
+  .profile-editor-section-title {
+    color: hsl(var(--foreground));
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  .profile-editor-section-description {
+    margin-top: 3px;
+    color: hsl(var(--muted-foreground));
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .profile-editor-section-content {
+    min-width: 0;
+    padding: 14px;
+  }
+  .profile-editor-field {
+    display: grid;
+    min-width: 0;
+    gap: 7px;
+  }
+  .profile-editor-subtle {
+    min-width: 0;
+    border: 1px solid hsl(var(--border) / 0.14);
+    border-radius: 13px;
+    background: hsl(var(--muted) / 0.2);
+  }
+  .profile-editor-status {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px 12px;
+    border: 1px solid hsl(var(--border) / 0.2);
+    border-radius: 13px;
+    background: hsl(var(--muted) / 0.24);
+    color: hsl(var(--foreground));
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .profile-editor-status[data-tone='success'] {
+    border-color: hsl(var(--success) / 0.28);
+    background: hsl(var(--success) / 0.08);
+    color: hsl(var(--success));
+  }
+  .profile-editor-status[data-tone='warning'] {
+    border-color: hsl(var(--primary) / 0.28);
+    background: hsl(var(--primary) / 0.08);
+  }
+  .profile-editor-status[data-tone='error'] {
+    border-color: hsl(var(--destructive) / 0.3);
+    background: hsl(var(--destructive) / 0.08);
+    color: hsl(var(--destructive));
+  }
+  .profile-editor-group-label {
+    color: hsl(var(--muted-foreground));
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.11em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .profile-editor-wallet {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid hsl(var(--border) / 0.18);
+    border-radius: 16px;
+    background: hsl(var(--card) / 0.58);
+    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  }
+  .profile-editor-wallet[data-expanded='true'] {
+    border-color: hsl(var(--primary) / 0.36);
+    background: hsl(var(--card) / 0.9);
+    box-shadow: 0 5px 18px hsl(var(--primary) / 0.06);
+  }
+  .profile-editor-wallet-trigger {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    text-align: left;
+    transition: background-color 180ms ease;
+  }
+  .profile-editor-wallet-trigger:hover { background: hsl(var(--muted) / 0.28); }
+  .profile-editor-wallet-content {
+    display: grid;
+    gap: 9px;
+    padding: 12px;
+    border-top: 1px solid hsl(var(--border) / 0.12);
+    background: hsl(var(--muted) / 0.12);
+  }
+  .profile-editor-scroll {
+    scrollbar-color: hsl(var(--primary) / 0.25) transparent;
+    scrollbar-width: thin;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .profile-editor-wallet,
+    .profile-editor-wallet-trigger { transition: none; }
+  }
   .site-menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -150,6 +294,13 @@
 .profile-road-screen {
   background: var(--profile-road-background);
 }
+
+/* Keep secondary actions inside Edit Profile on the same gold accent as the editor. */
+.profile-editor button[data-variant='outline']:hover {
+  background-color: hsl(var(--primary) / 0.1);
+  color: hsl(var(--foreground));
+}
+
 
 .profile-road-error-text {
   color: var(--profile-road-error);

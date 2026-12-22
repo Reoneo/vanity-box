@@ -52,10 +52,10 @@ export function PresentationModal({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
+      <DialogContent className="profile-editor profile-editor-panel max-w-lg gap-0 overflow-hidden rounded-3xl p-0">
+        <DialogHeader className="border-b border-border/15 bg-muted/20 p-5 pr-12 text-left">
           <DialogTitle className="flex items-center gap-2">
-            <FileCode2 className="w-5 h-5 text-[#D4AF37]" />
+            <FileCode2 className="w-5 h-5 text-primary" />
             Verifiable Presentation
           </DialogTitle>
           <DialogDescription>
@@ -63,10 +63,10 @@ export function PresentationModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="space-y-4 p-4 sm:p-5">
           {/* Status Badges */}
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="outline" className="bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/30">
+            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
               <Shield className="w-3 h-3 mr-1" />
               Signed
             </Badge>
@@ -82,7 +82,7 @@ export function PresentationModal({
           {nonce && (
             <div className="space-y-1">
               <label className="text-xs text-muted-foreground">Challenge Nonce</label>
-              <div className="p-2 rounded bg-muted/30 font-mono text-xs break-all">
+              <div className="profile-editor-subtle break-all p-3 font-mono text-xs">
                 {nonce.slice(0, 32)}...
               </div>
             </div>
@@ -112,7 +112,7 @@ export function PresentationModal({
               </Button>
             </div>
             <ScrollArea className="h-[180px]">
-              <div className="p-3 rounded-lg bg-black/50 font-mono text-xs">
+              <div className="profile-editor-subtle p-3 font-mono text-xs">
                 <pre className="whitespace-pre-wrap break-all text-muted-foreground">
                   {vpJwt}
                 </pre>
@@ -121,7 +121,7 @@ export function PresentationModal({
           </div>
 
           {/* QR Code Placeholder */}
-          <div className="flex items-center justify-center p-6 rounded-lg bg-muted/20 border border-dashed border-muted-foreground/30">
+          <div className="flex items-center justify-center rounded-xl border border-dashed border-border/30 bg-muted/20 p-6">
             <div className="text-center">
               <QrCode className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
               <p className="text-xs text-muted-foreground">QR Code (coming soon)</p>
@@ -143,7 +143,7 @@ export function PresentationModal({
                   onClose();
                   onVerify();
                 }}
-                className="flex-1 bg-[#D4AF37] hover:bg-[#D4AF37]/90 text-black font-semibold"
+                className="flex-1 bg-primary hover:bg-primary/90 font-semibold text-primary-foreground"
               >
                 Verify Now
               </Button>

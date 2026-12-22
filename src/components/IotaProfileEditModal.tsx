@@ -15,9 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
 import { AlertTriangle, Plus, Trash2, Loader2, Image, Globe, Mail, User, Link2, Fingerprint, ShieldCheck, ExternalLink, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -33,6 +31,7 @@ import { IdentityPanel } from '@/components/identity/IdentityPanel';
 import { useIotaWallet } from '@/contexts/IotaWalletContext';
 import { useVanityVerification } from '@/hooks/useVanityVerification';
 import { ProfileDnsPanel } from '@/components/VanityBlueskyPanel';
+import { ProfileEditorSection } from '@/components/ProfileEditorSection';
 
 interface IotaProfileEditModalProps {
   open: boolean;
@@ -247,35 +246,33 @@ export function IotaProfileEditModal({
       aria-modal="true"
       aria-label="Edit Profile"
     >
-      {/* Backdrop confined to profile container area */}
       <div
-        className="absolute inset-0 bg-background/80 backdrop-blur-xs pointer-events-auto"
+        className="absolute inset-0 bg-background/75 backdrop-blur-sm pointer-events-auto"
         onClick={() => requestClose()}
       />
-      {/* Panel — auto height, capped to container, leaving gold side borders + dock visible */}
-      <div className="profile-editor relative w-full max-w-2xl max-h-full bg-background border border-primary/20 rounded-3xl shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
+      <div className="profile-editor profile-editor-panel relative w-full max-w-2xl max-h-full rounded-3xl border flex flex-col overflow-hidden pointer-events-auto">
         <button
           type="button"
           onClick={() => requestClose()}
-          className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-border/15 bg-background/60 text-muted-foreground shadow-xs transition-colors hover:bg-muted hover:text-foreground"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
         </button>
-        <div className="p-5 pr-12 shrink-0 border-b border-border/50 bg-muted/15">
-          <div className="flex items-center gap-2.5 text-base font-semibold">
-            <div className="w-11 h-11 rounded-2xl border border-primary/20 bg-primary/10 flex items-center justify-center shrink-0">
-              <User className="h-4.5 w-4.5 text-primary" />
+        <div className="shrink-0 border-b border-border/15 bg-muted/20 px-4 py-4 pr-12 sm:px-5">
+          <div className="flex items-center gap-3 text-base font-semibold">
+            <div className="profile-editor-section-icon h-11 w-11 rounded-2xl">
+              <User className="h-5 w-5" />
             </div>
-            <div className="flex flex-col items-start min-w-0">
-              <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Edit Profile</span>
+            <div className="flex min-w-0 flex-col items-start">
+              <span className="profile-editor-group-label">Edit Profile</span>
               <button
                 type="button"
                 onClick={() => {
                   navigator.clipboard.writeText(iotaName);
                   toast.success('Copied');
                 }}
-                className="font-mono text-sm text-foreground hover:text-primary transition-colors truncate max-w-full"
+                className="max-w-full truncate font-mono text-sm text-foreground transition-colors hover:text-primary"
                 title={iotaName}
               >
                 {iotaName.startsWith('0x') && iotaName.length > 20
@@ -284,159 +281,175 @@ export function IotaProfileEditModal({
               </button>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground pt-3 leading-relaxed">
+          <p className="pt-2.5 text-[11px] leading-relaxed text-muted-foreground">
             Profile stored on IPFS, integrity verified via IOTA notarization.
           </p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-          <div className="px-4 py-3 shrink-0">
-            <TabsList className="grid h-11 w-full grid-cols-3 rounded-xl bg-muted/50 p-1">
-              <TabsTrigger value="profile" className="flex items-center gap-1.5 rounded-lg text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-xs">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col">
+          <div className="shrink-0 px-4 pb-2 pt-3 sm:px-5">
+            <TabsList className="grid h-11 w-full grid-cols-3 rounded-xl border border-border/10 bg-muted/40 p-1">
+              <TabsTrigger value="profile" className="flex items-center gap-1.5 rounded-lg text-xs data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-xs sm:text-sm">
                 <User className="h-4 w-4" />
                 Profile
               </TabsTrigger>
-              <TabsTrigger value="identity" className="flex items-center gap-1.5 rounded-lg text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-xs">
+              <TabsTrigger value="identity" className="flex items-center gap-1.5 rounded-lg text-xs data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-xs sm:text-sm">
                 <Fingerprint className="h-4 w-4" />
                 Identity
               </TabsTrigger>
-              <TabsTrigger value="dns" className="flex items-center gap-1.5 rounded-lg text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-xs">
+              <TabsTrigger value="dns" className="flex items-center gap-1.5 rounded-lg text-xs data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-xs sm:text-sm">
                 <Globe className="h-4 w-4" />DNS
               </TabsTrigger>
             </TabsList>
           </div>
-          
-          {/* Profile Tab */}
-          <TabsContent value="profile" className="mt-0 flex-1 flex flex-col min-h-0">
-            <div className="flex-1 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
-              <div className="px-4 pb-5 pt-1 sm:px-5 space-y-5">
-                {/* Last save result */}
+
+          <TabsContent value="profile" className="mt-0 flex min-h-0 flex-1 flex-col">
+            <div className="profile-editor-scroll flex-1 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
+              <div className="space-y-4 px-4 pb-5 pt-1 sm:px-5">
                 {lastSaveResult && (
-                  <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                    <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span className="text-xs text-muted-foreground truncate flex-1">
-                      CID: {lastSaveResult.ipfsCid.slice(0, 20)}...
+                  <div className="profile-editor-status items-center" data-tone="success">
+                    <ShieldCheck className="h-4 w-4 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                      Saved · CID {lastSaveResult.ipfsCid.slice(0, 20)}...
                     </span>
-                    <a 
+                    <a
                       href={lastSaveResult.gatewayUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs text-primary hover:underline flex items-center gap-1"
+                      className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline"
                     >
-                      View <ExternalLink className="w-3 h-3" />
+                      View <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
                 )}
-                
-                {/* Avatar */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="avatar" className="text-xs font-medium text-muted-foreground">Avatar URL</Label>
-                  <div className="flex gap-3 items-center">
-                    <Avatar className="h-12 w-12 shrink-0 rounded-xl border border-primary/20">
-                      <AvatarImage src={avatarUrl} alt="Avatar" />
-                      <AvatarFallback className="text-xs">?</AvatarFallback>
-                    </Avatar>
-                    <Input
-                      id="avatar"
-                      value={avatarUrl}
-                      onChange={(e) => setAvatarUrl(e.target.value)}
-                      placeholder="https://example.com/avatar.png"
-                      className="min-w-0 flex-1 h-10 text-sm"
+
+                <ProfileEditorSection
+                  title="Profile images"
+                  description="Your avatar and cover shown across your public profile."
+                  icon={<Image className="h-4 w-4" />}
+                >
+                  <div className="space-y-4">
+                    <div className="profile-editor-field">
+                      <Label htmlFor="avatar" className="text-xs font-medium">Avatar URL</Label>
+                      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                        <Avatar className="h-12 w-12 shrink-0 rounded-xl border border-primary/20 bg-muted/30">
+                          <AvatarImage src={avatarUrl} alt="Avatar" />
+                          <AvatarFallback className="rounded-xl text-xs text-muted-foreground">?</AvatarFallback>
+                        </Avatar>
+                        <Input
+                          id="avatar"
+                          value={avatarUrl}
+                          onChange={(e) => setAvatarUrl(e.target.value)}
+                          placeholder="https://example.com/avatar.png"
+                          className="h-11 min-w-0 flex-1 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div className="profile-editor-field">
+                      <Label htmlFor="header" className="text-xs font-medium">Header Image URL</Label>
+                      <Input
+                        id="header"
+                        value={headerUrl}
+                        onChange={(e) => setHeaderUrl(e.target.value)}
+                        placeholder="https://example.com/header.png"
+                        className="h-11 text-sm"
+                      />
+                    </div>
+                  </div>
+                </ProfileEditorSection>
+
+                <ProfileEditorSection
+                  title="About you"
+                  description="A short introduction for people visiting your profile."
+                  icon={<User className="h-4 w-4" />}
+                >
+                  <div className="profile-editor-field">
+                    <div className="flex items-center justify-between gap-3">
+                      <Label htmlFor="bio" className="text-xs font-medium">Bio</Label>
+                      <span className="rounded-md bg-muted/40 px-1.5 py-0.5 text-[10px] tabular-nums text-muted-foreground">{bio.length}/1000</span>
+                    </div>
+                    <Textarea
+                      id="bio"
+                      value={bio}
+                      onChange={(e) => setBio(e.target.value)}
+                      placeholder="Tell the world about yourself..."
+                      rows={3}
+                      maxLength={1000}
+                      className="resize-none text-sm"
                     />
                   </div>
-                </div>
-                
-                {/* Header */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="header" className="text-xs font-medium text-muted-foreground">Header Image URL</Label>
-                  <Input
-                    id="header"
-                    value={headerUrl}
-                    onChange={(e) => setHeaderUrl(e.target.value)}
-                    placeholder="https://example.com/header.png"
-                    className="h-10 text-sm"
-                  />
-                </div>
-                
-                {/* Bio */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="bio" className="text-xs font-medium text-muted-foreground">Bio</Label>
-                    <span className="text-[10px] text-muted-foreground">{bio.length}/1000</span>
+                </ProfileEditorSection>
+
+                <ProfileEditorSection
+                  title="Contact & website"
+                  description="Optional ways for people to reach you or learn more."
+                  icon={<Mail className="h-4 w-4" />}
+                >
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="profile-editor-field">
+                      <Label htmlFor="email" className="text-xs font-medium">Email</Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        className="h-11 text-sm"
+                      />
+                    </div>
+                    <div className="profile-editor-field">
+                      <Label htmlFor="website" className="text-xs font-medium">Website</Label>
+                      <Input
+                        id="website"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                        placeholder="https://yoursite.com"
+                        className="h-11 text-sm"
+                      />
+                    </div>
+                    <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground sm:col-span-2">
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      Your email is stored on IPFS and publicly visible.
+                    </p>
                   </div>
-                  <Textarea
-                    id="bio"
-                    value={bio}
-                    onChange={(e) => setBio(e.target.value)}
-                    placeholder="Tell the world about yourself..."
-                    rows={2}
-                    maxLength={1000}
-                    className="text-sm resize-none"
-                  />
-                </div>
-                
-                {/* Email */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-xs font-medium text-muted-foreground">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="h-10 text-sm"
-                  />
-                  <p className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                    <AlertTriangle className="h-3 w-3 shrink-0" />
-                    Stored on IPFS — publicly visible
-                  </p>
-                </div>
-                
-                {/* Website */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="website" className="text-xs font-medium text-muted-foreground">Website</Label>
-                  <Input
-                    id="website"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                    placeholder="https://yoursite.com"
-                    className="h-10 text-sm"
-                  />
-                </div>
-                
-                {/* Social Links */}
-                <div className="space-y-2 pt-1">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-xs font-medium text-muted-foreground">Social Links</Label>
+                </ProfileEditorSection>
+
+                <ProfileEditorSection
+                  title="Social links"
+                  description="Connect the accounts you want visitors to find."
+                  icon={<Link2 className="h-4 w-4" />}
+                  action={(
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       onClick={handleAddLink}
                       disabled={links.length >= PLATFORM_OPTIONS.length}
-                      className="h-7 text-xs px-2 text-primary hover:text-primary"
+                      className="h-8 rounded-lg px-2.5 text-xs text-primary hover:bg-primary/10 hover:text-primary"
                     >
-                      <Plus className="h-3.5 w-3.5 mr-1" />
+                      <Plus className="mr-1 h-3.5 w-3.5" />
                       Add
                     </Button>
-                  </div>
-                  
+                  )}
+                >
                   {links.length === 0 ? (
-                    <p className="text-xs text-muted-foreground text-center py-3">
-                      No social links added yet
-                    </p>
+                    <div className="flex flex-col items-center rounded-xl border border-dashed border-border/25 bg-muted/10 px-4 py-5 text-center">
+                      <Link2 className="mb-2 h-5 w-5 text-muted-foreground/60" />
+                      <p className="text-xs text-muted-foreground">No social links added yet</p>
+                    </div>
                   ) : (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       {links.map((link, index) => (
-                        <div key={index} className="flex items-center gap-1.5">
+                        <div key={index} className="profile-editor-subtle grid grid-cols-[minmax(0,1fr)_auto] gap-2 p-2.5 sm:grid-cols-[132px_minmax(0,1fr)_auto]">
                           <select
+                            aria-label={`Social platform ${index + 1}`}
                             value={link.platform}
                             onChange={(e) => handleLinkChange(index, 'platform', parseInt(e.target.value))}
-                            className="h-9 rounded-md border border-input bg-background px-2 py-1 text-xs ring-offset-background focus:outline-hidden focus:ring-1 focus:ring-ring min-w-[90px]"
+                            className="h-10 min-w-0 rounded-xl border border-input bg-background px-2.5 py-1 text-xs ring-offset-background focus:outline-hidden focus:ring-2 focus:ring-ring"
                           >
                             {PLATFORM_OPTIONS.map((p) => (
-                              <option 
-                                key={p.code} 
+                              <option
+                                key={p.code}
                                 value={p.code}
                                 disabled={links.some((l, i) => i !== index && l.platform === p.code)}
                               >
@@ -445,78 +458,74 @@ export function IotaProfileEditModal({
                             ))}
                           </select>
                           <Input
+                            aria-label={`Social link ${index + 1}`}
                             value={link.url}
                             onChange={(e) => handleLinkChange(index, 'url', e.target.value)}
                             placeholder={PLATFORM_OPTIONS.find(p => p.code === link.platform)?.placeholder}
-                            className="min-w-0 flex-1 h-10 text-sm"
+                            className="col-span-2 h-10 min-w-0 text-sm sm:col-span-1"
                           />
                           <Button
                             type="button"
                             variant="ghost"
                             size="icon"
+                            aria-label={`Remove social link ${index + 1}`}
                             onClick={() => handleRemoveLink(index)}
-                            className="shrink-0 h-8 w-8 text-destructive hover:text-destructive"
+                            className="col-start-2 row-start-1 h-10 w-10 shrink-0 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive sm:col-start-3 sm:row-start-1"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       ))}
                     </div>
                   )}
-                </div>
+                </ProfileEditorSection>
 
-                {/* Verify Unstoppable .vanity Section */}
                 {showVanitySection && (
-                  <div className="space-y-3 pt-2">
-                    <Separator />
-                    <div className="space-y-2">
-                      <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                        <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                        Unstoppable .vanity Domain
-                      </Label>
-                      <p className="text-[10px] text-muted-foreground">
-                        Verify your .vanity domain to claim a matching .vanity.iota subdomain — gasless and free.
-                      </p>
-
+                  <ProfileEditorSection
+                    title="Unstoppable .vanity"
+                    description="Verify your .vanity domain to claim a matching .vanity.iota subdomain — gasless and free."
+                    icon={<ShieldCheck className="h-4 w-4" />}
+                  >
+                    <div className="space-y-2.5">
                       {vanityVerification.step === 'idle' && (
                         <Button
                           variant="outline"
                           size="sm"
-                          className="w-full h-9 text-xs border-[#D4AF37]/30 text-primary hover:bg-[#D4AF37]/10"
+                          className="h-10 w-full rounded-xl border-primary/30 text-xs text-primary hover:bg-primary/10"
                           onClick={() => vanityVerification.verifyOwnership(linkedEvmAddress!)}
                         >
-                          <ShieldCheck className="h-3.5 w-3.5 mr-1.5" />
+                          <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
                           Verify .vanity
                         </Button>
                       )}
 
                       {vanityVerification.step === 'verifying' && (
-                        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-muted/50">
-                          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                        <div className="profile-editor-status items-center" data-tone="warning">
+                          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
                           <span className="text-xs text-muted-foreground">Checking .vanity domains...</span>
                         </div>
                       )}
 
                       {vanityVerification.step === 'verified' && vanityVerification.vanityDomains.length === 0 && (
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30">
-                            <XCircle className="h-4 w-4 text-amber-500 shrink-0" />
+                        <div className="space-y-2.5">
+                          <div className="profile-editor-status" data-tone="warning">
+                            <XCircle className="h-4 w-4 shrink-0 text-primary" />
                             <span className="text-xs text-muted-foreground">No .vanity domain found for your linked wallet</span>
                           </div>
-                          <div className="flex gap-2">
+                          <div className="grid grid-cols-2 gap-2">
                             <Button
                               variant="outline"
                               size="sm"
-                              className="flex-1 h-8 text-xs border-[#D4AF37]/30 text-primary hover:bg-[#D4AF37]/10"
+                              className="h-9 rounded-xl border-primary/30 text-xs text-primary hover:bg-primary/10"
                               onClick={() => window.open('https://get.unstoppabledomains.com/vanity/', '_blank')}
                             >
-                              <ExternalLink className="h-3 w-3 mr-1" />
+                              <ExternalLink className="mr-1 h-3 w-3" />
                               Get .vanity
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
-                              className="flex-1 h-8 text-xs"
+                              className="h-9 rounded-xl text-xs"
                               onClick={() => vanityVerification.verifyOwnership(linkedEvmAddress!)}
                             >
                               Verify Again
@@ -526,19 +535,19 @@ export function IotaProfileEditModal({
                       )}
 
                       {vanityVerification.step === 'verified' && vanityVerification.vanityDomains.length > 0 && (
-                        <div className="space-y-2">
+                        <div className="space-y-2.5">
                           {vanityVerification.vanityDomains.map((domain) => {
                             const prefix = domain.replace(/\.vanity$/i, '');
                             return (
-                              <div key={domain} className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-xs font-medium truncate">{domain}</p>
+                              <div key={domain} className="profile-editor-status items-center" data-tone="success">
+                                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-xs font-medium text-foreground">{domain}</p>
                                   <p className="text-[10px] text-muted-foreground">→ {prefix}.vanity.iota</p>
                                 </div>
                                 <Button
                                   size="sm"
-                                  className="h-7 text-[10px] px-3 bg-[#D4AF37] text-black hover:bg-[#D4AF37]/90"
+                                  className="h-8 rounded-lg px-3 text-xs"
                                   onClick={() => {
                                     if (iotaWalletAddress) {
                                       vanityVerification.mintSubdomain(domain, iotaWalletAddress, linkedEvmAddress!);
@@ -556,29 +565,29 @@ export function IotaProfileEditModal({
                       )}
 
                       {vanityVerification.step === 'minting' && (
-                        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-muted/50">
-                          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                        <div className="profile-editor-status items-center" data-tone="warning">
+                          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
                           <span className="text-xs text-muted-foreground">Minting .vanity.iota subdomain (gas-free)...</span>
                         </div>
                       )}
 
                       {vanityVerification.step === 'minted' && vanityVerification.mintedDomain && (
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
-                            <div className="flex-1 min-w-0">
+                        <div className="space-y-2.5">
+                          <div className="profile-editor-status" data-tone="success">
+                            <CheckCircle2 className="h-4 w-4 shrink-0" />
+                            <div className="min-w-0 flex-1">
                               <p className="text-xs font-medium">{vanityVerification.mintedDomain.fullName} claimed!</p>
-                              <p className="text-[10px] text-muted-foreground">Sponsored • Gas-free</p>
+                              <p className="text-[10px] text-muted-foreground">Sponsored · Gas-free</p>
                             </div>
                           </div>
                           {vanityVerification.mintedDomain.profileUrl && (
                             <Button
                               variant="outline"
                               size="sm"
-                              className="w-full h-8 text-xs border-[#D4AF37]/30 text-primary hover:bg-[#D4AF37]/10"
+                              className="h-9 w-full rounded-xl border-primary/30 text-xs text-primary hover:bg-primary/10"
                               onClick={() => window.open(vanityVerification.mintedDomain!.profileUrl, '_blank')}
                             >
-                              <ExternalLink className="h-3 w-3 mr-1" />
+                              <ExternalLink className="mr-1 h-3 w-3" />
                               View Profile
                             </Button>
                           )}
@@ -586,15 +595,15 @@ export function IotaProfileEditModal({
                       )}
 
                       {vanityVerification.step === 'error' && (
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2 p-2.5 rounded-lg bg-destructive/10 border border-destructive/30">
-                            <XCircle className="h-4 w-4 text-destructive shrink-0" />
-                            <span className="text-xs text-destructive">{vanityVerification.error}</span>
+                        <div className="space-y-2.5">
+                          <div className="profile-editor-status" data-tone="error">
+                            <XCircle className="h-4 w-4 shrink-0" />
+                            <span className="text-xs">{vanityVerification.error}</span>
                           </div>
                           <Button
                             variant="outline"
                             size="sm"
-                            className="w-full h-8 text-xs"
+                            className="h-9 w-full rounded-xl text-xs"
                             onClick={() => vanityVerification.reset()}
                           >
                             Try Again
@@ -602,23 +611,23 @@ export function IotaProfileEditModal({
                         </div>
                       )}
                     </div>
-                  </div>
+                  </ProfileEditorSection>
                 )}
               </div>
             </div>
-            
-            {/* Sticky Profile Footer */}
-            <div className="flex justify-end gap-2 px-4 py-3 border-t border-border/50 bg-muted/15 shrink-0">
-              <Button variant="outline" onClick={() => requestClose()} disabled={isPending}>
+
+            <div className="flex shrink-0 justify-end gap-2 border-t border-border/15 bg-muted/20 px-4 py-3 sm:px-5">
+              <Button variant="outline" onClick={() => requestClose()} disabled={isPending} className="h-10 min-w-20 rounded-xl">
                 Cancel
               </Button>
-              <Button 
-                onClick={handleSave} 
+              <Button
+                onClick={handleSave}
                 disabled={isPending || !iotaWalletAddress}
+                className="h-10 min-w-24 rounded-xl font-semibold"
               >
                 {isPending ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Saving to IPFS...
                   </>
                 ) : (
@@ -627,25 +636,23 @@ export function IotaProfileEditModal({
               </Button>
             </div>
           </TabsContent>
-          
-          {/* Identity Tab */}
-          <TabsContent value="identity" className="mt-0 flex-1 flex flex-col min-h-0">
-            <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 sm:px-5" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
-              <IdentityPanel 
-                iotaName={iotaName} 
-                walletAddress={iotaWalletAddress || ''} 
+
+          <TabsContent value="identity" className="mt-0 flex min-h-0 flex-1 flex-col">
+            <div className="profile-editor-scroll flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 sm:px-5" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
+              <IdentityPanel
+                iotaName={iotaName}
+                walletAddress={iotaWalletAddress || ''}
               />
             </div>
           </TabsContent>
-          <TabsContent value="dns" className="mt-0 flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 sm:px-5">
+          <TabsContent value="dns" className="profile-editor-scroll mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 sm:px-5">
             <ProfileDnsPanel />
           </TabsContent>
         </Tabs>
       </div>
 
-      {/* Unsaved changes prompt */}
       <AlertDialog open={!!pendingClose} onOpenChange={(o) => { if (!o) setPendingClose(null); }}>
-        <AlertDialogContent className="z-[10000]">
+        <AlertDialogContent className="profile-editor profile-editor-panel z-[10000] rounded-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Save changes before closing?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -653,9 +660,10 @@ export function IotaProfileEditModal({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2 sm:gap-2">
-            <AlertDialogCancel onClick={() => setPendingClose(null)}>Keep editing</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setPendingClose(null)} className="rounded-xl">Keep editing</AlertDialogCancel>
             <Button
               variant="outline"
+              className="rounded-xl"
               onClick={() => {
                 const after = pendingClose;
                 setPendingClose(null);
@@ -666,6 +674,7 @@ export function IotaProfileEditModal({
               Discard
             </Button>
             <AlertDialogAction
+              className="rounded-xl"
               onClick={async (e) => {
                 e.preventDefault();
                 const after = pendingClose;
@@ -685,4 +694,5 @@ export function IotaProfileEditModal({
       </AlertDialog>
     </div>
   );
+
 }
