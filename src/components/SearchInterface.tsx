@@ -315,7 +315,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     recordStep(historyStep, location.pathname);
     setBackProfile(previousProfile(historyStep, location.pathname));
   }, [historyStep, location.pathname]);
-  // Phones: the open profile reports when its section buttons have scrolled out of view.
+  // The open phone or desktop profile reports when its section buttons have scrolled out of view.
   const [profileScrolled, setProfileScrolled] = useState(false);
   useEffect(() => {
     const onScrolled = (event: Event) => setProfileScrolled(!!(event as CustomEvent).detail?.scrolled);

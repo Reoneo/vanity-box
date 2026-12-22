@@ -413,19 +413,19 @@ export const ProfileCard = ({
   // Snapshot governance history (votes, proposals, spaces) for the Reputation section.
   const snapshot = useSnapshot(effectiveEvmWallet);
 
-  // Phones: tell the dock when the section buttons have scrolled out of view, and scroll back up on request.
-  const [mobileActionsEl, setMobileActionsEl] = useState<HTMLDivElement | null>(null);
+  // Report section navigation visibility to the dock on phones and desktop.
+  const [profileActionsEl, setProfileActionsEl] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
-    if (!mobileActionsEl) return undefined;
+    if (!profileActionsEl) return undefined;
     const announce = (scrolled: boolean) =>
       window.dispatchEvent(new CustomEvent('vanity-profile-scrolled', { detail: { scrolled } }));
     const observer = new IntersectionObserver((entries) => {
       const entry = entries[entries.length - 1];
       if (entry) announce(!entry.isIntersecting);
     });
-    observer.observe(mobileActionsEl);
+    observer.observe(profileActionsEl);
     const toTop = () => {
-      for (let node: HTMLElement | null = mobileActionsEl; node; node = node.parentElement) {
+      for (let node: HTMLElement | null = profileActionsEl; node; node = node.parentElement) {
         if (node.scrollTop > 0) node.scrollTo({ top: 0, behavior: 'smooth' });
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -436,7 +436,7 @@ export const ProfileCard = ({
       window.removeEventListener('vanity-scroll-top', toTop);
       announce(false);
     };
-  }, [mobileActionsEl]);
+  }, [profileActionsEl]);
 
   // Re-fetch Talent Protocol for IOTA profiles once linkedEvmAddress resolves
   useEffect(() => {
@@ -2506,6 +2506,7 @@ export const ProfileCard = ({
 
                   {/* Right side - 50% - Content panels with themed background - extends to footer */}
                   <div className="desktop-profile-explorer flex flex-col min-h-0 bg-background">
+                    <div ref={setProfileActionsEl}>
                     <PillNav
                       items={[
                         { label: 'Activity', value: 'activity' },
@@ -2522,6 +2523,7 @@ export const ProfileCard = ({
                         if (panel === 'reputation') setDesktopReputationCategory('main');
                       }}
                     />
+                    </div>
                     {/* Collection details retain their own back control below navigation. */}
                     {((desktopActivePanel === 'nfts' && nftCategory !== 'main') || (desktopActivePanel === 'reputation' && desktopReputationCategory !== 'main')) && (
                     <div className="shrink-0 border-b border-border px-4 py-2 bg-muted/20">
@@ -3371,7 +3373,7 @@ export const ProfileCard = ({
                   </div>
 
                   {/* Right column: action buttons stacked vertically (30%) */}
-                  <div ref={setMobileActionsEl} className="w-[30%] shrink-0 flex flex-col items-center gap-2">
+                  <div ref={setProfileActionsEl} className="w-[30%] shrink-0 flex flex-col items-center gap-2">
                     {(() => {
                       const hasWorldchainNfts = worldchainNftsLoading || worldchainNftCount > 0;
                       const hasTonNfts = tonNftsLoading || tonNftCount > 0;
