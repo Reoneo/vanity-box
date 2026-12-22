@@ -9,6 +9,7 @@ import { useAccount, useSignMessage, useConnect, useDisconnect } from 'wagmi';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { useIdentity } from '@/contexts/IdentityContext';
 import { setEvmLinking } from '@/contexts/WalletConnectContext';
+import { useWalletChooserActive } from '@/hooks/useWalletChooserActive';
 import type { VerifiableCredential } from '@/types/identity';
 const ETH_TOKEN_ICON_URL = 'https://cdn.zerion.io/eth.png';
 
@@ -35,7 +36,8 @@ type LinkStep = 'idle' | 'awaiting-wallet' | 'sign' | 'issuing' | 'done' | 'erro
 export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereumWalletModalProps) {
   const { address, isConnected } = useAccount();
   const { signMessageAsync } = useSignMessage();
-  const { openConnectModal, connectModalOpen } = useConnectModal();
+  const { openConnectModal } = useConnectModal();
+  const chooserActive = useWalletChooserActive();
   const { connectors, connectAsync } = useConnect();
   const { disconnect: disconnectEvm } = useDisconnect();
   const { holderDid, vcList, addExternalCredential, removeCredentialByType } = useIdentity();
@@ -47,7 +49,6 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
 
   // Track if we're waiting for wallet connection to auto-proceed
   const pendingSignRef = useRef(false);
-  const chooserWasOpen = useRef(false);
 
   const [isUnlinking, setIsUnlinking] = useState(false);
 
@@ -151,15 +152,17 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
     }
   }, [isConnected, address, step, performSignAndIssue]);
 
-  // Closing the chooser without an account must leave a retryable linking window.
+  // Giving up on the wallet (chooser and WalletConnect's wallet list both closed, nothing
+  // connected) must leave a retryable linking window. The short wait covers the hand-over
+  // from the chooser to WalletConnect's list.
   useEffect(() => {
-    const wasOpen = chooserWasOpen.current;
-    chooserWasOpen.current = connectModalOpen;
-    if (wasOpen && !connectModalOpen && !isConnected && pendingSignRef.current) {
+    if (step !== 'awaiting-wallet' || chooserActive || isConnected) return;
+    const timer = setTimeout(() => {
       pendingSignRef.current = false;
       setStep('idle');
-    }
-  }, [connectModalOpen, isConnected]);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [step, chooserActive, isConnected]);
 
   const handleSignAndLink = useCallback(async () => {
     if (!holderDid) {
@@ -220,6 +223,8 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
     onClose();
   };
 
+  // The wallet chooser and WalletConnect's wallet list need the screen and its taps to themselves.
+  const steppedAside = chooserActive || step === 'awaiting-wallet';
   const canSign = !!holderDid;
   const showButton = step !== 'done';
   const buttonLoading = isLoading || step === 'awaiting-wallet';
@@ -232,8 +237,8 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
   };
 
   return (
-    <Dialog open={open && !connectModalOpen} onOpenChange={(o) => { if (!o && !connectModalOpen) handleClose(); }}>
-      <DialogContent onCloseAutoFocus={(event) => { if (connectModalOpen) event.preventDefault(); }} className="z-[10001] w-[calc(100vw-2rem)] max-w-[26rem] mx-auto p-4 sm:p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto">
+    <Dialog open={open && !steppedAside} onOpenChange={(o) => { if (!o && !steppedAside) handleClose(); }}>
+      <DialogContent onCloseAutoFocus={(event) => { if (steppedAside) event.preventDefault(); }} className="z-[10001] w-[calc(100vw-2rem)] max-w-[26rem] mx-auto p-4 sm:p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader className="space-y-1.5">
           <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
             <img src={ETH_TOKEN_ICON_URL} alt="ETH" className="w-5 h-5 shrink-0" />
@@ -244,7 +249,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3 sm:space-y-4 mt-2">
+        <div className="space-y-3 sm:space-y-4 mt-2 min-w-0">
           {/* Already linked */}
           {existingEvmVc && (
             <div className="flex items-start gap-2.5 p-2.5 sm:p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
@@ -369,7 +374,7 @@ export function LinkEthereumWalletModal({ open, onClose, iotaName }: LinkEthereu
                 <p className="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">
                   Credential issued & EVM wallet disconnected
                 </p>
-                <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">
+                <p className="text-[10px] sm:text-xs text-muted-foreground mt-1 break-all">
                   Your Ethereum address is now linked to {iotaName} via a Verifiable Credential.
                 </p>
               </div>

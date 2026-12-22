@@ -8,6 +8,7 @@ import { CheckCircle2, Fingerprint, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { callEdge } from '@/lib/supaInvoke';
 import { setEvmLinking } from '@/contexts/WalletConnectContext';
+import { useWalletChooserActive } from '@/hooks/useWalletChooserActive';
 
 interface EthWalletPasskeyLinkProps {
   /** Passkey IOTA address that was created and is waiting to be linked. */
@@ -178,11 +179,11 @@ export function EthWalletPasskeyLink({
   );
 }
 
-/** Reports whether the wallet chooser is open, so the passkey window can step aside for it. */
+/** Reports whether a wallet is being chosen or approved, so the passkey window can step aside for it. */
 export function ConnectModalWatcher({ onChange }: { onChange: (open: boolean) => void }) {
-  const { connectModalOpen } = useConnectModal();
+  const active = useWalletChooserActive();
   useEffect(() => {
-    onChange(connectModalOpen);
-  }, [connectModalOpen, onChange]);
+    onChange(active);
+  }, [active, onChange]);
   return null;
 }

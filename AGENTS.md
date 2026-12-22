@@ -31,11 +31,11 @@
 
 # Dock and wallet linking
 - The dock's Back item follows `src/lib/profileTrail.ts`, fed with the router's history index: the browser's own entry is written late.
-- The dock and the open ProfileCard talk through window events (`vanity-profile-scrolled` shows the dock's Back to top item, `vanity-scroll-top` performs it), so the dock never needs the profile's scroll container.
-- Profile avatars render through `useFirstLoadableImage` (linked profile's picture, then the name's own), because a stored picture address can stop answering; never pass a single unverified avatar URL to the avatar or page icon.
-- Snapshot governance data is read in the browser from Snapshot's public hub (`src/lib/snapshot.ts`): it needs no key and its limit is per visitor.
-- The dock's Share item dispatches `vanity-share-profile` and the open ProfileCard performs the share, so share logic stays in one place.
-- Wagmi/RainbowKit hooks for the Passkey window live in `EthWalletPasskeyLink.tsx`, mounted only when the wallet config is ready; the Passkey dialog closes while the RainbowKit chooser is open because it would otherwise cover it.
+- Dock and open ProfileCard talk through window events (`vanity-profile-scrolled` shows the dock's Back to top item, `vanity-scroll-top` performs it), so the dock never needs the profile's scroll container.
+- Profile avatars render through `useFirstLoadableImage` (linked profile's picture, then the name's own): stored picture addresses can die; never pass a single unverified avatar URL to the avatar or page icon.
+- Snapshot data is read in-browser from its public hub (`src/lib/snapshot.ts`): keyless, limit per visitor.
+- The dock's Share item dispatches `vanity-share-profile`; the open ProfileCard performs the share.
+- Wagmi/RainbowKit hooks for the Passkey window live in `EthWalletPasskeyLink.tsx`, mounted only when the wallet config is ready; windows starting a wallet connection stay closed while `useWalletChooserActive` is true (phones swap the chooser for WalletConnect's list).
 
 # App structure (TanStack Start)
 - Routes in `src/routes/` are thin: they own `head()` and render a page from `src/app/clientPages.tsx`, which lazy-loads pages in the browser only (empty stand-in when `import.meta.env.SSR`), because the wallet kits cannot run on the server.
@@ -45,7 +45,7 @@
 - `SearchInterface` reads the profile name from the path, not the route params: the path updates before the params when leaving a profile, and a stale name would reload that profile.
 - `useProfileFavicon` swaps the root icon links to the open profile's avatar in the browser and restores them on leaving; keep the icon links in `__root.tsx` as the site default, since share sheets read the live page icon.
 - Farcaster reads use server functions with `NEYNAR_API_KEY`; missing accounts return empty feeds, not input errors.
-- ProfileFeed reads Bluesky in-browser; mergeFeeds gates unfinished pages to preserve date order.
+- ProfileFeed reads Bluesky in-browser; mergeFeeds gates unfinished pages (date order).
 
-- PostImages uses HTTPS and thumbnail fallbacks; post previews use network metadata, never arbitrary page fetches.
-- Header menu: `SiteMenu.tsx` (React Bits `FlowingMenu.jsx`), non-modal so the menu button closes it; theme-token colours.
+- PostImages: HTTPS and thumbnail fallbacks; post previews use network metadata, never page fetches.
+- Header menu: `SiteMenu.tsx` (`FlowingMenu.jsx`), non-modal so its button closes it; theme-token colours.
