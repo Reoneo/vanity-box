@@ -5,7 +5,7 @@ import { lazy, type ComponentType, type ReactNode } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 
 // The Buffer polyfill is installed before any browser-only module evaluates.
-const client = <T,>(load: () => Promise<T>) => () => import("@/app/bufferPolyfill").then(load);
+const client = <T,>(load: () => Promise<T>) => () => import("@/app/bufferPolyfill").then((polyfill) => { polyfill.installBuffer(); return load(); });
 
 const none = () => Promise.resolve({ default: (() => null) as ComponentType<any> });
 

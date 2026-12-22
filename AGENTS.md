@@ -21,7 +21,7 @@
 # Bundle weight
 - Load heavy rendering libraries (for example the 3D/WebGL stack behind animated backgrounds) through a lazy chunk so first paint and profile resolution never wait on them; the fallback UI must already be on screen.
 - Keep the profile-loading scene mounted on resolution failure, switch to the error palette and brake its shared motion delta to zero over 450ms (immediately for reduced motion), including camera easing; this preserves road position without an abrupt stop.
-- Lazy-load the React Bits FuzzyText canvas only for failed profile lookups; it overlays the stopped road without delaying successful profile loading.
+- Lazy-load the FuzzyText canvas only for failed profile lookups.
 # Hyperliquid Names
 - `.hl` names resolve in the browser through `src/lib/hlNames.ts` (one full-record request keyed by the standard namehash, using HL Names' published public key); keep `.hl` out of the Unstoppable Domains catch-all so missing names fail fast.
 
@@ -39,12 +39,12 @@
 
 # App structure (TanStack Start)
 - Routes in `src/routes/` are thin: they own `head()` and render a page from `src/app/clientPages.tsx`, which lazy-loads pages in the browser only (empty stand-in when `import.meta.env.SSR`), because the wallet kits cannot run on the server.
-- `clientPages.tsx` loads `src/app/bufferPolyfill.ts` before any page; do not reintroduce a build-time Node polyfill plugin, the dev bundler cannot resolve it.
+- `clientPages.tsx` calls `installBuffer()` before any page, and `vite.config.ts` points the client build's `events`/`buffer` at the npm versions (else the published bundle gets empty stand-ins). No build-time Node polyfill plugin: dev cannot resolve it.
 - Component CSS files sit inside `@layer components`, and `.container` spacing lives in that layer too, so Tailwind utilities on the same element keep winning as they did on v3.
 - New backend logic that needs no service-role key goes in `src/lib/*.functions.ts` server functions; `.lovable/migrate-to-tanstack/edge-function-classification.json` records which old edge functions moved and which remain.
 - `SearchInterface` reads the profile name from the path, not the route params: the path updates before the params when leaving a profile, and a stale name would reload that profile.
 - `useProfileFavicon` swaps the root icon links to the open profile's avatar in the browser and restores them on leaving; keep the icon links in `__root.tsx` as the site default, since share sheets read the live page icon.
-- Farcaster reads use server functions with `NEYNAR_API_KEY`; missing accounts return empty feeds, not input errors.
+- Farcaster reads: server functions with `NEYNAR_API_KEY`; missing accounts return empty feeds.
 - ProfileFeed reads Bluesky in-browser; mergeFeeds gates unfinished pages (date order).
 
 - PostImages: HTTPS and thumbnail fallbacks; post previews use network metadata, never page fetches.

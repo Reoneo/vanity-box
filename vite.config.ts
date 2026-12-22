@@ -10,6 +10,28 @@
 import path from "path";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// Wallet libraries (WalletConnect above all) import Node's `events` and `buffer`. The server
+// preset rewrites those names to `node:events` / `node:buffer` for every build, and the browser
+// build then swaps them for an empty stand-in, which only fails at runtime on the published site
+// ("EventEmitter is not a constructor"). Point the browser build at the npm versions instead.
+const eventsForBrowser = path.resolve(__dirname, "node_modules/events/events.js");
+const bufferForBrowser = path.resolve(__dirname, "node_modules/buffer/index.js");
+const browserNodeModules: Record<string, string> = {
+  events: eventsForBrowser,
+  "node:events": eventsForBrowser,
+  buffer: bufferForBrowser,
+  "node:buffer": bufferForBrowser,
+};
+const browserNodeModulesPlugin = {
+  name: "vanity-browser-node-modules",
+  enforce: "pre" as const,
+  apply: "build" as const,
+  applyToEnvironment: (environment: { name: string }) => environment.name === "client",
+  resolveId(source: string) {
+    return browserNodeModules[source] ?? null;
+  },
+};
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
@@ -17,6 +39,7 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    plugins: [browserNodeModulesPlugin],
     resolve: {
       alias: {
         // ---- Build shims ----

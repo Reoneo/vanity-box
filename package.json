@@ -87,6 +87,7 @@
     "date-fns": "^4.1.0",
     "embla-carousel-react": "8.6.0",
     "ethers": "5.8.0",
+    "events": "3.3.0",
     "framer-motion": "12.23.24",
     "gl-matrix": "3.4.4",
     "graz": "0.4.2",
