@@ -2336,9 +2336,9 @@ export const ProfileCard = ({
           <div className="flex-1 overflow-y-auto">
             {/* Desktop: 50:50 split layout */}
             {!isMobile ? (
-              <div className="fixed inset-0 bottom-[38px] flex flex-col overflow-hidden z-10">
+              <div className="desktop-profile fixed inset-0 bottom-[38px] flex flex-col overflow-hidden z-10">
                 {/* Full-width Header spanning both sides - with avatar overlay */}
-                <div className="relative shrink-0 w-full">
+                <div className="desktop-profile-cover relative shrink-0 w-full">
                   <div 
                     className="w-full aspect-[5.5/1] overflow-hidden cursor-pointer"
                     onClick={openHeaderGallery}
@@ -2352,20 +2352,20 @@ export const ProfileCard = ({
                   </div>
                   {/* Avatar positioned absolutely to overlay header - centered on left half */}
                   <div 
-                    className="absolute -bottom-16 left-[25%] transform -translate-x-1/2 z-30 cursor-pointer"
+                    className="desktop-profile-avatar absolute -bottom-16 transform -translate-x-1/2 z-30 cursor-pointer"
                     onClick={openAvatarGallery}
                   >
                     <div className="relative group">
                       {avatarPending || avatarImage.pending ? (
-                        <div className="h-32 w-32 rounded-lg shadow-xl bg-muted animate-pulse" />
+                        <div className="h-32 w-32 rounded-2xl shadow-xl ring-4 ring-background bg-muted animate-pulse" />
                       ) : (
-                        <Avatar className="h-32 w-32 rounded-lg shadow-xl">
+                        <Avatar className="h-32 w-32 rounded-2xl shadow-xl ring-4 ring-background">
                           <AvatarImage 
                             src={avatarImage.src ?? undefined} 
                             alt={web3BioProfile?.displayName || 'User'}
-                            className="object-cover rounded-lg"
+                            className="object-cover rounded-2xl"
                           />
-                          <AvatarFallback className="rounded-lg text-4xl bg-muted text-primary font-bold">
+                          <AvatarFallback className="rounded-2xl text-4xl bg-muted text-primary font-bold">
                             {(searchedIdentity?.split('.')[0]?.charAt(0) || web3BioProfile?.displayName?.charAt(0) || '?').toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -2392,14 +2392,14 @@ export const ProfileCard = ({
                 </div>
 
                 {/* 50:50 Split Content Area - extends to footer */}
-                <div className="flex flex-1 min-h-0">
+                <div className="desktop-profile-workspace flex-1 min-h-0">
                   {/* Left side - 50% - Profile info: white in light mode, black+gold gradient in dark */}
-                  <div className="w-1/2 flex flex-col min-h-0 border-r border-border bg-background">
+                  <div className="desktop-profile-identity flex flex-col min-h-0 bg-background">
                     {/* Left panel content - with top padding for avatar overlap */}
-                    <div className="flex-1 overflow-y-auto pt-20 pb-28">
-                      <div className="px-5 space-y-2">
+                    <div className="desktop-profile-identity-scroll overflow-y-auto pt-16 pb-8">
+                      <div className="px-7 space-y-5">
                       {/* Name */}
-                      <h2 className="text-xl font-semibold text-center text-foreground">
+                      <h2 className="text-2xl font-semibold tracking-tight text-center text-foreground break-words">
                         {getDisplayName()}
                       </h2>
 
@@ -2411,7 +2411,7 @@ export const ProfileCard = ({
                           <button
                             type="button"
                             onClick={() => { try { navigator.clipboard.writeText(addr); toast.success('Copied'); } catch {} }}
-                            className="mx-auto block text-xs font-mono text-black/70 dark:text-white/70 hover:text-[#D4AF37] transition-colors"
+                            className="mx-auto block rounded-lg border border-border/20 bg-muted/30 px-3 py-2 text-xs font-mono text-muted-foreground hover:text-primary transition-colors"
                             aria-label="Copy wallet address"
                           >
                             {shortenAddress(addr)}
@@ -2421,24 +2421,24 @@ export const ProfileCard = ({
 
                       {/* Bio - centered, full text, gold quotes at both ends */}
                       {web3BioProfile?.description && (
-                        <p className="max-w-[420px] mx-auto text-sm text-foreground dark:text-[#D4AF37] leading-relaxed text-center break-words">
-                          <span className="text-[#D4AF37] mr-1 font-serif">“</span>
+                        <p className="desktop-profile-bio mx-auto text-sm text-foreground leading-7 text-center break-words">
+                          <span className="text-primary mr-1 font-serif">“</span>
                           {web3BioProfile.description}
-                          <span className="text-[#D4AF37] ml-1 font-serif">”</span>
+                          <span className="text-primary ml-1 font-serif">”</span>
                         </p>
                       )}
 
                       {/* Following/Followers */}
                       {efpStats && (efpStats.following_count > 0 || efpStats.followers_count > 0) && (
-                        <div className="flex justify-center items-center gap-2 text-sm">
+                        <div className="desktop-profile-stats flex justify-center items-center gap-3 text-sm">
                           <button onClick={onFollowingClick} className="flex items-center gap-1.5 hover:opacity-80 transition-colors">
-                            <span className="font-bold text-[#D4AF37]">{efpStats.following_count || 0}</span>
+                            <span className="font-bold text-primary">{efpStats.following_count || 0}</span>
                             <span className="text-black dark:text-white">Following</span>
                           </button>
                           <img src={ethPlusGold} alt="" className="w-8 h-8 object-contain hidden dark:inline-block" />
                           <img src={ethPlusDark} alt="" className="w-8 h-8 object-contain dark:hidden inline-block" />
                           <button onClick={onFollowersClick} className="flex items-center gap-1.5 hover:opacity-80 transition-colors">
-                            <span className="font-bold text-[#D4AF37]">{efpStats.followers_count || 0}</span>
+                            <span className="font-bold text-primary">{efpStats.followers_count || 0}</span>
                             <span className="text-black dark:text-white">Followers</span>
                           </button>
                         </div>
@@ -2446,16 +2446,16 @@ export const ProfileCard = ({
 
                       {/* Email/Website */}
                       {web3BioProfile && (web3BioProfile?.email || web3BioProfile?.website || web3BioProfile?.url) && (
-                        <div className="flex items-center justify-center gap-4 flex-wrap text-sm">
+                        <div className="desktop-profile-contact flex items-center justify-center gap-3 flex-wrap text-sm">
                           {web3BioProfile?.email && (
-                            <a href={`mailto:${web3BioProfile.email}`} className="flex items-center gap-1.5 text-black dark:text-[#D4AF37] hover:underline">
-                              <Mail className="w-4 h-4 text-black/60 dark:text-white/60" />
+                            <a href={`mailto:${web3BioProfile.email}`} className="flex items-center gap-1.5 text-foreground hover:underline">
+                              <Mail className="w-4 h-4 text-muted-foreground" />
                               <span className="truncate max-w-[150px]">{web3BioProfile.email}</span>
                             </a>
                           )}
                           {(web3BioProfile?.website || web3BioProfile?.url) && (
-                            <a href={web3BioProfile.website || web3BioProfile.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-black dark:text-[#D4AF37] hover:underline">
-                              <Globe className="w-4 h-4 text-black/60 dark:text-white/60" />
+                            <a href={web3BioProfile.website || web3BioProfile.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-foreground hover:underline">
+                              <Globe className="w-4 h-4 text-muted-foreground" />
                               <span className="truncate max-w-[150px]">{(web3BioProfile.website || web3BioProfile.url)?.replace(/^https?:\/\//, '')}</span>
                             </a>
                           )}
@@ -2464,7 +2464,7 @@ export const ProfileCard = ({
 
                       {/* On-chain date */}
                       {firstTransactionDate && (
-                        <div className="flex items-center justify-center gap-2 text-sm text-black/60 dark:text-white/60 pt-1">
+                        <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground pt-1">
                           <Calendar className="w-4 h-4" />
                           <span>
                             On-chain since {new Date(firstTransactionDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric', day: 'numeric' })}
@@ -2478,7 +2478,14 @@ export const ProfileCard = ({
                   </div>
 
                   {/* Right side - 50% - Content panels with themed background - extends to footer */}
-                  <div className="w-1/2 flex flex-col min-h-0 bg-background">
+                  <div className="desktop-profile-explorer flex flex-col min-h-0 bg-background">
+                    <div className="desktop-profile-explorer-heading">
+                      <div>
+                        <p className="desktop-profile-eyebrow">Explore profile</p>
+                        <h2 className="text-xl font-semibold tracking-tight text-foreground">{desktopActivePanel ? ({ social: 'Social connections', tokens: 'Token portfolio', activity: 'On-chain activity', nfts: 'NFT collections', reputation: 'Reputation', wallets: 'Linked wallets' }[desktopActivePanel]) : 'Profile overview'}</h2>
+                      </div>
+                      <span className="desktop-profile-name-chip">{getDisplayName()}</span>
+                    </div>
                     <PillNav
                       items={[
                         { label: 'Activity', value: 'activity' },
@@ -2502,7 +2509,7 @@ export const ProfileCard = ({
                         {desktopActivePanel === 'nfts' && nftCategory !== 'main' && (
                           <button 
                             onClick={() => { setNftCategory('main'); setExpandedCollection(null); }} 
-                            className="absolute left-0 flex items-center gap-1 px-2 py-1 rounded-lg bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#D4AF37] transition-colors"
+                            className="absolute left-0 flex items-center gap-1 px-2 py-1 rounded-lg bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-primary transition-colors"
                           >
                             <ChevronDown className="w-4 h-4 rotate-90" />
                             <span className="text-sm font-medium">Back</span>
@@ -2511,7 +2518,7 @@ export const ProfileCard = ({
                         {desktopActivePanel === 'reputation' && desktopReputationCategory !== 'main' && (
                           <button 
                             onClick={() => setDesktopReputationCategory('main')} 
-                            className="absolute left-0 flex items-center gap-1 px-2 py-1 rounded-lg bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#D4AF37] transition-colors"
+                            className="absolute left-0 flex items-center gap-1 px-2 py-1 rounded-lg bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-primary transition-colors"
                           >
                             <ChevronDown className="w-4 h-4 rotate-90" />
                             <span className="text-sm font-medium">Back</span>
@@ -2586,7 +2593,7 @@ export const ProfileCard = ({
                     
                     )}
                     {/* Panel content */}
-                    <div className="flex-1 overflow-y-auto min-h-0">
+                    <div className="desktop-profile-panel flex-1 overflow-y-auto min-h-0">
                     {desktopActivePanel === 'social' && renderDesktopPanelContent('social')}
                     {desktopActivePanel === 'tokens' && renderDesktopPanelContent('tokens')}
                     {desktopActivePanel === 'activity' && renderDesktopPanelContent('activity')}
@@ -2701,7 +2708,7 @@ export const ProfileCard = ({
                                       onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                                     />
                                   ) : (
-                                    <Award className="w-7 h-7 text-[#D4AF37]" />
+                                    <Award className="w-7 h-7 text-primary" />
                                   )}
                                 </div>
                                 <div className="text-xs font-medium text-foreground text-center leading-tight line-clamp-2">
@@ -2989,7 +2996,7 @@ export const ProfileCard = ({
                                 ))}
                                 {isWrapperEnsProfile && (displayedEnsDomains.length < sortedEnsDomains.length || ensDomainsHasMore) && (
                                   <div ref={ensLoadMoreRef} className="col-span-full flex justify-center py-4">
-                                    <Loader2 className="w-5 h-5 animate-spin text-[#D4AF37]" />
+                                    <Loader2 className="w-5 h-5 animate-spin text-primary" />
                                   </div>
                                 )}
                               </div>
@@ -3096,7 +3103,7 @@ export const ProfileCard = ({
                                     ))}
                                   </div>
                                   {(openSeaGroupedNfts[expandedCollection]?.length || 0) > displayLimit && (
-                                    <Button onClick={() => setDisplayLimit(d => d + 25)} className="w-full bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#D4AF37] border border-[#D4AF37]/30">Load 25 more</Button>
+                                    <Button onClick={() => setDisplayLimit(d => d + 25)} className="w-full bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-primary border border-[#D4AF37]/30">Load 25 more</Button>
                                   )}
                                 </div>
                               ) : (
@@ -3127,7 +3134,7 @@ export const ProfileCard = ({
                                     ))}
                                   </div>
                                   {(magicEdenGroupedNfts[expandedCollection]?.length || 0) > displayLimit && (
-                                    <Button onClick={() => setDisplayLimit(d => d + 25)} className="w-full bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#D4AF37] border border-[#D4AF37]/30">Load 25 more</Button>
+                                    <Button onClick={() => setDisplayLimit(d => d + 25)} className="w-full bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-primary border border-[#D4AF37]/30">Load 25 more</Button>
                                   )}
                                 </div>
                               ) : (
@@ -3164,7 +3171,7 @@ export const ProfileCard = ({
                                   })}
                                 </div>
                                 {hlNfts.length > displayLimit && (
-                                  <Button onClick={() => setDisplayLimit(d => d + 25)} className="w-full bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#D4AF37] border border-[#D4AF37]/30">Load 25 more</Button>
+                                  <Button onClick={() => setDisplayLimit(d => d + 25)} className="w-full bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-primary border border-[#D4AF37]/30">Load 25 more</Button>
                                 )}
                               </div>
                             )}

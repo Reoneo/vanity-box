@@ -138,3 +138,8 @@
 - [x] Refine Identity rows and contain long credential addresses.
 - [x] Refine DNS/Bluesky cards and Verify control; four existing verification tests pass.
 - [x] Check all three tabs at 411×801; a linked credential and populated DNS collection were not available in this preview session.
+
+# Desktop profile workspace (22 Dec 2026)
+- [x] Refine desktop identity card, content panels, section headings and gold navigation without changing phone profiles.
+- [x] Check all six desktop sections in both themes and preserve the phone layout.
+- [x] Keep the existing header, footer and gold outer border unchanged.

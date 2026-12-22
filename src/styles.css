@@ -87,6 +87,66 @@
       var(--header-accent) 100%
     );
   }
+  /* Desktop profile workspace; phone profiles retain their own layout. */
+  .desktop-profile { background: hsl(var(--muted) / 0.28); }
+  .desktop-profile-cover { border-bottom: 1px solid hsl(var(--primary) / 0.18); }
+  .desktop-profile-avatar { left: calc(24px + (100% - 72px) * 0.18); }
+  .desktop-profile-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+    gap: 24px;
+    padding: 24px 24px 100px;
+  }
+  .desktop-profile-identity, .desktop-profile-explorer {
+    min-width: 0;
+    border: 1px solid hsl(var(--border) / 0.22);
+    border-radius: 24px;
+    box-shadow: 0 8px 32px hsl(var(--foreground) / 0.035);
+  }
+  .desktop-profile-identity { align-self: start; max-height: 100%; }
+  .desktop-profile-identity-scroll, .desktop-profile-panel {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--primary) / 0.3) transparent;
+    overscroll-behavior: contain;
+  }
+  .desktop-profile-bio { padding-block: 4px; }
+  .desktop-profile-stats {
+    padding: 16px 8px;
+    border-block: 1px solid hsl(var(--border) / 0.18);
+  }
+  .desktop-profile-contact a {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: hsl(var(--muted) / 0.35);
+  }
+  .desktop-profile-explorer { overflow: hidden; }
+  .desktop-profile-explorer-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px 18px;
+  }
+  .desktop-profile-eyebrow {
+    color: hsl(var(--muted-foreground));
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .desktop-profile-name-chip {
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: 1px solid hsl(var(--primary) / 0.22);
+    border-radius: 999px;
+    padding: 6px 10px;
+    color: hsl(var(--muted-foreground));
+    font-size: 11px;
+  }
+  .desktop-profile-panel { padding: 8px 8px 24px; }
   .profile-editor input,
   .profile-editor textarea,
   .profile-editor select,
@@ -358,6 +418,23 @@
 .profile-pill-nav-button[aria-pressed='true'] .profile-pill-nav-dot {
   opacity: 1;
 }
+
+.desktop-profile .profile-pill-nav {
+  margin: 0 20px 12px;
+  padding: 6px;
+  border-radius: 16px;
+  gap: 5px;
+}
+.desktop-profile .profile-pill-nav .profile-pill-nav-button {
+  height: 40px;
+  border-radius: 11px;
+  font-size: 11px;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.desktop-profile .profile-pill-nav-button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px hsl(var(--profile-nav-gold) / 0.8);
+}
+.desktop-profile .profile-pill-nav-button:hover { transform: translateY(-1px); }
 
 @media (prefers-reduced-motion: reduce) {
   .profile-pill-nav .profile-pill-nav-button {
