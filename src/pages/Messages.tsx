@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "@/lib/router-compat";
-import { ArrowLeft, Home, MessageSquare, MessageSquarePlus, Search, Shield, Lock, User } from "lucide-react";
+import { ArrowLeft, Home, MessageSquarePlus, Search, Shield, Lock, User } from "lucide-react";
 import { ConversationList } from "@/components/chat/ConversationList";
 import { ChatThread } from "@/components/chat/ChatThread";
 import { NewConversationModal } from "@/components/chat/NewConversationModal";
@@ -95,8 +95,7 @@ export default function Messages() {
     }
   };
 
-  // Dock items — always include Search; hide Messages on /messages
-  const isMessagesRoute = /^\/(messages|chat)\b/.test(pathname);
+  // Dock items
   const dockItems = [
     {
       icon: <Home className="w-6 h-6 text-[#D4AF37]" />,
@@ -113,12 +112,6 @@ export default function Messages() {
         else navigate("/");
       },
       isActive: false,
-    },
-    {
-      icon: <MessageSquare className="w-6 h-6 text-[#D4AF37]" />,
-      label: "Messages",
-      onClick: () => { setActiveConversation(null); navigate("/messages"); },
-      isActive: isMessagesRoute,
     },
     {
       icon: <Search className="w-6 h-6 text-[#D4AF37]" />,

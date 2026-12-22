@@ -36,7 +36,7 @@ const MenuToggle = React.forwardRef<HTMLButtonElement, React.ComponentPropsWitho
 );
 MenuToggle.displayName = "MenuToggle";
 
-export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = ({ accentColor }) => {
+export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = ({ accentColor, accentLight }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const lastSyncClickRef = React.useRef<number>(0);
@@ -155,9 +155,18 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
   };
 
   const TriggerOrClose = menuOpen ? SheetClose : SheetTrigger;
+  const headerStyle = accentColor || accentLight
+    ? ({
+        ...(accentColor ? { "--header-accent": accentColor } : {}),
+        ...(accentLight ? { "--header-accent-light": accentLight } : {}),
+      } as React.CSSProperties)
+    : undefined;
   return (
     <Sheet open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
-      <header className="site-glass-header fixed top-0 left-0 right-0 z-[100] w-full pt-safe-area-inset-top backdrop-blur-[6px]">
+      <header
+        className="site-glass-header fixed top-0 left-0 right-0 z-[100] w-full pt-safe-area-inset-top backdrop-blur-[6px]"
+        style={headerStyle}
+      >
         {/* Preload the logo */}
         <link rel="preload" as="image" href={vanityLogo} />
 
@@ -192,106 +201,8 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
               </button>
             </div>
           ) : (<>
-          {/* Mobile: Show left-aligned controls when wallet is connected */}
-          {isWalletConnected && (
-            <div className="flex items-center gap-1 md:hidden">
-              {/* Logo - positioned at far left, moved slightly left - NO CLICK */}
-              <div
-                className={cn(
-                  "flex items-center -ml-2 transition-all duration-500",
-                  isPetraConnected && "animate-[wiggle_0.5s_ease-in-out]",
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={handleLogoSync}
-                  aria-label="Vanity.box"
-                  className="relative flex items-center justify-center h-10 bg-transparent"
-                >
-                  <img
-                    src={vanityLogo}
-                    alt="Vanity.box Logo"
-                    className="h-8 w-8 object-contain"
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                </button>
-
-              </div>
-
-              {/* Menu Button */}
-              <TriggerOrClose asChild>
-                <MenuToggle expanded={menuOpen} />
-              </TriggerOrClose>
-
-              {/* Spotify Pause & Search Icon - only show when scrolled, NOT on mint or my ids pages */}
-              {showSearchIcon && !isMintWindowOpen && !showMyIds && !hasProfile && (
-                <>
-                  <SpotifyPauseButton />
-                  <button
-                    type="button"
-                    aria-label="Scroll to search"
-                    onClick={scrollToSearch}
-                    className="w-10 h-10 flex items-center justify-center bg-transparent hover:bg-black/10 rounded-md transition-all duration-300"
-                  >
-                    <Search className="w-5 h-5 text-black" />
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-
-          {/* Mobile: Show centered logo when wallet is NOT connected (desktop/tablet mode) */}
-          {!isWalletConnected && (
-            <>
-              {/* Left Side Controls */}
-              <div className="flex items-center gap-2 md:hidden">
-                <TriggerOrClose asChild>
-                  <MenuToggle expanded={menuOpen} />
-                </TriggerOrClose>
-
-                {/* Spotify Pause & Search Icon - only show when scrolled, NOT on mint or my ids pages */}
-                {showSearchIcon && !isMintWindowOpen && !showMyIds && !hasProfile && (
-                  <>
-                    <SpotifyPauseButton />
-                    <button
-                      type="button"
-                      aria-label="Scroll to search"
-                      onClick={scrollToSearch}
-                      className="w-10 h-10 flex items-center justify-center bg-transparent hover:bg-black/10 rounded-md transition-all duration-300"
-                    >
-                      <Search className="w-5 h-5 text-black" />
-                    </button>
-                  </>
-                )}
-
-                {/* Spotify Pause when search icon is not visible */}
-                {!showSearchIcon && <SpotifyPauseButton />}
-              </div>
-
-              {/* Centered Logo (Mobile when wallet disconnected) */}
-              <div className="flex items-center absolute left-1/2 transform -translate-x-1/2 md:hidden">
-                <button
-                  type="button"
-                  onClick={handleLogoSync}
-                  aria-label="Vanity.box"
-                  className="relative flex items-center justify-center h-10 bg-transparent"
-                >
-                  <img
-                    src={vanityLogo}
-                    alt="Vanity.box Logo"
-                    className="h-8 w-8 object-contain"
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                </button>
-              </div>
-
-            </>
-          )}
-
-          {/* Desktop/Tablet: Left Side Controls */}
-          <div className="hidden md:flex items-center gap-2">
+          {/* Left Side Controls (stays fixed whether wallet is connected or not) */}
+          <div className="flex items-center gap-2">
             <TriggerOrClose asChild>
               <MenuToggle expanded={menuOpen} />
             </TriggerOrClose>
@@ -315,8 +226,13 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
             {!showSearchIcon && <SpotifyPauseButton />}
           </div>
 
-          {/* Desktop/Tablet: Centered Logo */}
-          <div className="hidden md:flex items-center absolute left-1/2 transform -translate-x-1/2">
+          {/* Centered Logo (stays centered whether wallet is connected or not) */}
+          <div
+            className={cn(
+              "flex items-center absolute left-1/2 transform -translate-x-1/2",
+              isPetraConnected && "animate-[wiggle_0.5s_ease-in-out]",
+            )}
+          >
             <button
               type="button"
               onClick={handleLogoSync}

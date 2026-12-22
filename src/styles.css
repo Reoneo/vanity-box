@@ -77,7 +77,15 @@
 @layer components {
   .container { margin-inline: auto; padding-inline: 2rem; }
   .site-glass-header {
-    background-color: var(--header-glass-surface);
+    background: linear-gradient(
+      to right,
+      var(--header-accent) 0%,
+      color-mix(in srgb, var(--header-accent-light) 45%, transparent) 26%,
+      var(--header-glass-surface) 44%,
+      var(--header-glass-surface) 56%,
+      color-mix(in srgb, var(--header-accent-light) 45%, transparent) 74%,
+      var(--header-accent) 100%
+    );
   }
   .profile-editor input,
   .profile-editor textarea,
@@ -99,13 +107,13 @@
     width: 36px;
     height: 34px;
     border-radius: 10px;
-    color: hsl(var(--foreground));
+    color: hsl(0 0% 0%);
     background: transparent;
     transition: background 200ms ease, color 200ms ease, transform 200ms ease;
   }
   .site-menu-toggle:hover,
   .site-menu-toggle[data-open="true"] {
-    background: hsl(var(--primary) / 0.14);
+    background: hsl(0 0% 0% / 0.1);
   }
   .site-menu-toggle:active { transform: scale(0.9); }
   .site-menu-toggle:focus-visible {
@@ -249,6 +257,8 @@ All colors MUST be HSL. */
 @layer base {
   :root {
     --header-glass-surface: hsl(0 0% 100% / 0.08);
+    --header-accent: hsl(46 65% 52%);
+    --header-accent-light: hsl(43 72% 85%);
     --profile-nav-gold: 46 65% 52%;
     --profile-nav-pill: 0 0% 0%;
     --profile-nav-label: 0 0% 100%;

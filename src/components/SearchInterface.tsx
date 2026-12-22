@@ -95,7 +95,7 @@ import whatsappIcon from "@/assets/whatsapp-icon.png";
 import { formatDistanceToNow } from "date-fns";
 import type { FarcasterCast } from "@/types/farcaster";
 import { callEdge } from "@/lib/supaInvoke";
-import { User, Link2, Image, MessageSquare, ArrowUp } from "lucide-react";
+import { User, Link2, Image, ArrowUp } from "lucide-react";
 import { previousProfile, recordStep } from "@/lib/profileTrail";
 import { useRouterState } from "@tanstack/react-router";
 import ensV2Logo from "@/assets/ens-v2-logo.png";
@@ -2711,16 +2711,6 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                      },
                      isActive: false,
                    }] : []),
-                   // Messages icon — for users connected with a .iota subdomain OR any IOTA wallet (passkey)
-                   ...((connectedUsername && isIotaName(connectedUsername)) ||
-                       (connectedWalletType === 'iota' && walletAddress) ? [{
-                    icon: <MessageSquare className="w-6 h-6 text-[#D4AF37]" />,
-                    label: 'Messages',
-                    onClick: () => {
-                      navigate('/messages');
-                    },
-                    isActive: false,
-                  }] : []),
                   // Passkey icon — show when no wallet is connected, or when prompting to create a Vanity wallet
                   ...((!walletAddress || connectedWalletType === 'walletconnect' || vanityWalletPromptActive) ? [{
                     icon: <Fingerprint className={`w-6 h-6 text-[#D4AF37] ${vanityWalletPromptActive ? 'animate-pulse drop-shadow-[0_0_12px_#D4AF37]' : ''}`} />,
