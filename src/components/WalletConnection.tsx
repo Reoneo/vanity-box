@@ -614,28 +614,38 @@ export const WalletConnection: React.FC<WalletConnectionProps> = ({ className })
           </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg mt-2 z-[10000]">
+      <DropdownMenuContent align="end" sideOffset={8} collisionPadding={12} style={{ zIndex: 10000 }} className="w-72 max-w-[calc(100vw-24px)] rounded-2xl border border-primary/20 bg-popover p-2 text-popover-foreground shadow-xl z-[10000]">
+        <div className="flex items-center gap-3 px-2 py-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
+            <img src={headerWalletIcon} alt="" className="h-7 w-7 rounded-full object-contain" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Connected wallet</p>
+            <p className="mt-1 truncate text-sm font-semibold" title={displayAddress}>{displayUsername}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{walletType === 'iota' ? (iotaConnectionSource === 'passkey' ? 'IOTA · Passkey' : 'IOTA wallet') : walletType === 'walletconnect' ? 'Ethereum wallet' : walletType === 'petra' ? 'Aptos wallet' : 'World wallet'}</p>
+          </div>
+        </div>
         
         {/* Show balance for Petra wallet */}
         {walletType === 'petra' && (
           <>
             <DropdownMenuSeparator />
             <div className="px-2 py-3 text-sm">
-              <div className="text-gray-500 dark:text-gray-400 mb-2">Wallet Balance</div>
+              <div className="text-muted-foreground mb-2">Wallet Balance</div>
               {balanceLoading ? (
                 <div className="flex items-center gap-2">
                   <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                  <span className="text-gray-700 dark:text-white">Loading...</span>
+                  <span className="text-foreground">Loading...</span>
                 </div>
               ) : (
                 <div className="space-y-1">
                   <div className="flex justify-between items-center">
-                    <span className="text-gray-700 dark:text-white font-medium">APT</span>
-                    <span className="text-gray-900 dark:text-white font-bold">{formatBalance(aptBalance, 5)}</span>
+                    <span className="text-foreground font-medium">APT</span>
+                    <span className="text-foreground font-bold">{formatBalance(aptBalance, 5)}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-gray-700 dark:text-white font-medium">USDC</span>
-                    <span className="text-gray-900 dark:text-white font-bold">{formatBalance(usdcBalance, 5)}</span>
+                    <span className="text-foreground font-medium">USDC</span>
+                    <span className="text-foreground font-bold">{formatBalance(usdcBalance, 5)}</span>
                   </div>
                 </div>
               )}
@@ -644,14 +654,14 @@ export const WalletConnection: React.FC<WalletConnectionProps> = ({ className })
         )}
 
         <DropdownMenuSeparator />
-        <div className="p-2">
+        <div className="pt-1">
           <Button
-            variant="destructive"
-            className="w-full justify-center gap-2 h-9"
+            variant="ghost"
+            className="h-11 w-full justify-start gap-3 rounded-xl bg-destructive/10 px-3 text-destructive hover:bg-destructive/20 hover:text-destructive motion-safe:transition-colors"
             onClick={handleDisconnect}
           >
             <LogOut className="h-4 w-4" />
-            {t('disconnect')}
+            <span className="capitalize">{t('disconnect')}</span>
           </Button>
         </div>
       </DropdownMenuContent>

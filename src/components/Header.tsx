@@ -17,6 +17,25 @@ import { isTelegramWebView } from "@/lib/telegram";
 import { toast } from "sonner";
 import { syncVanityDns } from "@/lib/vanityDnsSync";
 
+const MenuToggle = React.forwardRef<HTMLButtonElement, React.ComponentPropsWithoutRef<"button"> & { expanded: boolean }>(
+  ({ expanded, className, ...props }, ref) => (
+    <button
+      {...props}
+      ref={ref}
+      type="button"
+      aria-label="Toggle menu"
+      aria-expanded={expanded}
+      className={cn("site-menu-toggle", className)}
+      data-open={expanded}
+    >
+      <span className="site-menu-toggle-lines" aria-hidden="true">
+        <span /><span /><span />
+      </span>
+    </button>
+  ),
+);
+MenuToggle.displayName = "MenuToggle";
+
 export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = ({ accentColor }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -161,17 +180,7 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
                 />
               </button>
               <TriggerOrClose asChild>
-                <button
-                  type="button"
-                  aria-label="Toggle menu"
-                  className="w-10 h-10 flex items-center justify-center bg-transparent"
-                >
-                  <div className="relative w-5 h-5">
-                    <span className="absolute left-0 top-0 w-5 h-px bg-foreground" />
-                    <span className="absolute left-0 top-2 w-5 h-px bg-foreground" />
-                    <span className="absolute left-0 top-4 w-5 h-px bg-foreground" />
-                  </div>
-                </button>
+                <MenuToggle expanded={menuOpen} />
               </TriggerOrClose>
               <button
                 type="button"
@@ -212,17 +221,7 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
 
               {/* Menu Button */}
               <TriggerOrClose asChild>
-                <button
-                  type="button"
-                  aria-label="Toggle menu"
-                  className="w-10 h-10 flex items-center justify-center bg-transparent transition-all duration-300"
-                >
-                  <div className="relative w-5 h-5">
-                    <span className="absolute left-0 top-0 w-5 h-px bg-foreground" />
-                    <span className="absolute left-0 top-2 w-5 h-px bg-foreground" />
-                    <span className="absolute left-0 top-4 w-5 h-px bg-foreground" />
-                  </div>
-                </button>
+                <MenuToggle expanded={menuOpen} />
               </TriggerOrClose>
 
               {/* Spotify Pause & Search Icon - only show when scrolled, NOT on mint or my ids pages */}
@@ -248,17 +247,7 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
               {/* Left Side Controls */}
               <div className="flex items-center gap-2 md:hidden">
                 <TriggerOrClose asChild>
-                  <button
-                    type="button"
-                    aria-label="Toggle menu"
-                    className="w-10 h-10 flex items-center justify-center bg-transparent transition-all duration-300"
-                  >
-                    <div className="relative w-5 h-5">
-                      <span className="absolute left-0 top-0 w-5 h-px bg-foreground" />
-                      <span className="absolute left-0 top-2 w-5 h-px bg-foreground" />
-                      <span className="absolute left-0 top-4 w-5 h-px bg-foreground" />
-                    </div>
-                  </button>
+                  <MenuToggle expanded={menuOpen} />
                 </TriggerOrClose>
 
                 {/* Spotify Pause & Search Icon - only show when scrolled, NOT on mint or my ids pages */}
@@ -304,17 +293,7 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
           {/* Desktop/Tablet: Left Side Controls */}
           <div className="hidden md:flex items-center gap-2">
             <TriggerOrClose asChild>
-              <button
-                type="button"
-                aria-label="Toggle menu"
-                className="w-10 h-10 flex items-center justify-center bg-transparent transition-all duration-300"
-              >
-                <div className="relative w-5 h-5">
-                  <span className="absolute left-0 top-0 w-5 h-px bg-foreground" />
-                  <span className="absolute left-0 top-2 w-5 h-px bg-foreground" />
-                  <span className="absolute left-0 top-4 w-5 h-px bg-foreground" />
-                </div>
-              </button>
+              <MenuToggle expanded={menuOpen} />
             </TriggerOrClose>
 
             {/* Spotify Pause & Search Icon - only show when scrolled, NOT on mint or my ids pages */}
