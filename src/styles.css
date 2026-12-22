@@ -259,6 +259,10 @@ All colors MUST be HSL. */
     --header-glass-surface: hsl(0 0% 100% / 0.08);
     --header-accent: hsl(46 65% 52%);
     --header-accent-light: hsl(43 72% 85%);
+    --dock-glass-bg: linear-gradient(180deg, hsl(0 0% 100% / 0.42), hsl(0 0% 100% / 0.22));
+    --dock-glass-border: hsl(46 65% 52% / 0.38);
+    --dock-glass-highlight: inset 0 1px 0 hsl(0 0% 100% / 0.65), inset 0 -1px 0 hsl(0 0% 100% / 0.18);
+    --dock-glass-shadow: 0 12px 32px hsl(0 0% 0% / 0.18), 0 0 18px hsl(46 65% 52% / 0.12);
     --profile-nav-gold: 46 65% 52%;
     --profile-nav-pill: 0 0% 0%;
     --profile-nav-label: 0 0% 100%;
@@ -352,6 +356,10 @@ All colors MUST be HSL. */
   }
 
   .dark {
+    --dock-glass-bg: linear-gradient(180deg, hsl(0 0% 100% / 0.14), hsl(0 0% 100% / 0.05));
+    --dock-glass-border: hsl(46 65% 52% / 0.35);
+    --dock-glass-highlight: inset 0 1px 0 hsl(0 0% 100% / 0.26), inset 0 -1px 0 hsl(0 0% 100% / 0.06);
+    --dock-glass-shadow: 0 12px 36px hsl(0 0% 0% / 0.45), 0 0 20px hsl(46 65% 52% / 0.12);
     /* Ultra-luxurious dark theme - Maximum elegance */
     --background: 224 71% 4%;
     --foreground: 43 96% 90%;

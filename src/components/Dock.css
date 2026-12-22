@@ -18,12 +18,13 @@
   width: fit-content;
   gap: 1rem;
   border-radius: 1rem;
-  background-color: rgba(6, 0, 16, 0.95);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  background: var(--dock-glass-bg);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--dock-glass-border);
   padding: 0.75rem 1rem 0.75rem;
   z-index: 99999;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(212, 175, 55, 0.1);
+  box-shadow: var(--dock-glass-highlight), var(--dock-glass-shadow);
 }
 
 @media (max-width: 640px) {
@@ -63,7 +64,7 @@
 }
 
 .dock-item-active {
-  background-color: rgba(212, 175, 55, 0.15);
+  background: linear-gradient(rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.15)), rgb(6, 0, 16);
   border-color: rgba(212, 175, 55, 0.6);
   box-shadow:
     0 4px 0 0 rgba(212, 175, 55, 0.35),
