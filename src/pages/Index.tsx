@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { useWalletConnect } from "@/contexts/WalletConnectContext";
 import { NetworkIcon } from "@/components/NetworkIcon";
 import { syncVanityDns } from "@/lib/vanityDnsSync";
+import { DEFAULT_FRAME, useProfileFrame } from "@/lib/profileFrame";
 
 const Index = () => {
   const { theme, setTheme } = useTheme();
@@ -21,8 +22,12 @@ const Index = () => {
 
   // Profile-specific theme overrides
   const isPoap = username?.toLowerCase() === "poap.eth";
-  const accentColor = isPoap ? "#B8B8E8" : "#D4AF37";
-  const accentLight = isPoap ? "#D0D0F0" : "#F4E4BC";
+  // A profile owner's chosen colour replaces the site gold for everyone viewing that profile.
+  const frame = useProfileFrame();
+  const custom = frame.accent !== DEFAULT_FRAME.accent;
+  const accentColor = custom ? frame.accent : isPoap ? "#B8B8E8" : frame.accent;
+  const accentLight = custom ? frame.light : isPoap ? "#D0D0F0" : frame.light;
+  const frameInk = { "--frame-ink": frame.ink, "--frame-edge-ink": frame.edgeInk } as React.CSSProperties;
 
   // Listen for wallet connection events
   useEffect(() => {
@@ -45,7 +50,7 @@ const Index = () => {
   }, []);
 
   return (
-    <div className="min-h-screen h-full bg-background flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen h-full bg-background flex flex-col relative overflow-x-hidden" style={frameInk}>
       {/* Gold border wrapper (top and sides; the footer closes the bottom) - fixed position z-50 to appear over everything including infinite menu */}
       <div className="fixed inset-0 border-t-2 border-l-2 border-r-2 pointer-events-none z-50" style={{ borderColor: accentColor }} />
 
@@ -75,12 +80,12 @@ const Index = () => {
             </div>
 
             {/* Copyright Centered */}
-            <div className="text-black absolute left-1/2 transform -translate-x-1/2 font-normal whitespace-nowrap">
+            <div className="text-(--frame-ink) absolute left-1/2 transform -translate-x-1/2 font-normal whitespace-nowrap">
               © 2026 vanity.box. All rights reserved.
             </div>
 
             {/* Network Switch and Theme Toggle on Right */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 text-(--frame-edge-ink)">
               {/* Network Switch - only show when wallet is connected */}
               {walletConnected && (
                 <button
@@ -98,7 +103,7 @@ const Index = () => {
                 className="hover:opacity-70 transition-opacity"
                 aria-label="Toggle theme"
               >
-                {theme === "dark" ? <Sun className="w-6 h-6 text-black" /> : <Moon className="w-6 h-6 text-black" />}
+                {theme === "dark" ? <Sun className="w-6 h-6" /> : <Moon className="w-6 h-6" />}
               </button>
             </div>
           </div>

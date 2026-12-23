@@ -5,14 +5,27 @@ const UD_CONTRACTS = new Set([
   '0xc3c2bce847f56b7f8f9bd9ae8651b9b8f786af07',
 ]);
 
-/** Select only names from NFTs returned for the linked EVM owner. */
-export function firstOwnedUdName(nfts: Array<Record<string, any>>): string | null {
+/** Every UD name among the NFTs returned for the linked EVM owner, in wallet order. */
+export function ownedUdNames(nfts: Array<Record<string, any>>): string[] {
+  const names: string[] = [];
   for (const nft of nfts) {
     const contract = typeof nft["contract"] === 'string' ? nft["contract"] : nft["contract"]?.address;
     const collection = String(nft["collection"] || '').toLowerCase();
     if (!UD_CONTRACTS.has(String(contract || '').toLowerCase()) && !collection.includes('unstoppable')) continue;
     const name = String(nft["name"] || '').trim().toLowerCase();
-    if (/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(name)) return name;
+    if (/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(name) && !names.includes(name)) names.push(name);
   }
-  return null;
+  return names;
+}
+
+/** Select only names from NFTs returned for the linked EVM owner. */
+export function firstOwnedUdName(nfts: Array<Record<string, any>>): string | null {
+  return ownedUdNames(nfts)[0] ?? null;
+}
+
+/** The owner's chosen primary name while the wallet still holds it; otherwise the first owned name. */
+export function preferredOwnedUdName(nfts: Array<Record<string, any>>, primary?: string | null): string | null {
+  const names = ownedUdNames(nfts);
+  const wanted = String(primary || '').trim().toLowerCase();
+  return wanted && names.includes(wanted) ? wanted : names[0] ?? null;
 }

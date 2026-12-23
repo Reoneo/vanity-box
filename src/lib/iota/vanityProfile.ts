@@ -31,6 +31,10 @@ export interface OnchainProfileData {
   email: string;
   website: string;
   links: SocialLink[];
+  /** Colour of the header, footer and border shown to everyone viewing the profile; empty = site gold. */
+  frameColor?: string | undefined;
+  /** The .vanity name shown as the profile's ID when its wallet is searched; empty = first name held. */
+  primaryName?: string | undefined;
 }
 
 export interface ProfileNotarization {
@@ -90,6 +94,8 @@ export async function saveProfileToIPFS(
     email: profileData.email,
     website: profileData.website,
     links: profileData.links.filter(l => l.url.trim()),
+    frameColor: profileData.frameColor || '',
+    primaryName: profileData.primaryName || '',
   });
 
   if (!uploadResult?.success || !uploadResult.ipfsCid) {
@@ -169,6 +175,8 @@ export async function fetchProfileFromIPFS(
         platform: l.platform as PlatformCode,
         url: l.url || '',
       })),
+      frameColor: typeof result.profile.frameColor === 'string' ? result.profile.frameColor : '',
+      primaryName: typeof result.profile.primaryName === 'string' ? result.profile.primaryName : '',
     };
 
     const notarization: ProfileNotarization = {

@@ -110,7 +110,7 @@
 # Flowing menu (15 Dec 2026)
 - [x] Menu button opens the flowing menu (How this works, Integrations, Contact) with the V logo in the moving band; follows light and dark mode.
 - [x] Compact menu rows, reduce band images by 30%, remove the menu theme switch and verify the footer stays visible on phone and desktop in both themes.
-- [ ] "How this works" and "Integrations" lead nowhere yet — waiting on Reon for their content.
+- [x] "How this works" and "Integrations" removed for now; Contact is a plain email link with no address shown.
 
 # Vanity Bluesky handles
 - [x] Expose DNS with a Bluesky tab in both pencil edit paths; verified the My IDs pencil path on phone and desktop.
@@ -155,3 +155,9 @@
 - [x] Test editor on phone/desktop and redirect security, defaults and Bluesky coexistence.
 - [x] Activate updated Cloudflare name forwarding with Reon's approval; live default profile destinations, Mrs.vanity's Bluesky verification and unsigned-write rejection checked.
 - [ ] Complete a real owner-approved custom destination save; requires the owner's wallet approval in DNS → URL redirect.
+
+# Primary name, profile colour, DNS tabs (23 Dec 2026)
+- [x] Menu shows only Contact as an email link; DNS tabs use +/− with one open at a time (checked at phone size).
+- [x] Profile colour palette in Edit Profile recolours header, footer and border; a visitor sees a saved colour in light and dark mode (checked with a stand-in saved profile).
+- [x] Primary .vanity name picker; wallet searches show it while the wallet holds it (rule tested).
+- [ ] Save a real colour and primary name from the owner's wallet, then publish; only the owner can do both.

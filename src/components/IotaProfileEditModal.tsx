@@ -16,7 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AlertTriangle, Copy, Plus, Trash2, Loader2, Image, Globe, Mail, User, Link2, ShieldCheck, ExternalLink } from 'lucide-react';
+import { AlertTriangle, AtSign, Palette, Copy, Plus, Trash2, Loader2, Image, Globe, Mail, User, Link2, ShieldCheck, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   OnchainProfileData,
@@ -31,6 +31,8 @@ import { IdentityPanel } from '@/components/identity/IdentityPanel';
 import { useIotaWallet } from '@/contexts/IotaWalletContext';
 import { ProfileDnsPanel } from '@/components/VanityBlueskyPanel';
 import { ProfileEditorSection } from '@/components/ProfileEditorSection';
+import { PrimaryNameField, FrameColorField } from '@/components/ProfileIdentityFields';
+import { setFramePreview } from '@/lib/profileFrame';
 
 interface IotaProfileEditModalProps {
   open: boolean;
@@ -63,6 +65,7 @@ export function IotaProfileEditModal({
   onClose,
   iotaName,
   currentProfile,
+  linkedEvmAddress,
   onProfileUpdated,
 }: IotaProfileEditModalProps) {
   const [isPending, setIsPending] = useState(false);
@@ -77,6 +80,15 @@ export function IotaProfileEditModal({
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
   const [links, setLinks] = useState<SocialLink[]>([]);
+  const [frame, setFrame] = useState('');
+  const [primaryName, setPrimaryName] = useState('');
+
+  // Show the colour being chosen on the page frame while the editor is open; the saved colour returns on close.
+  useEffect(() => {
+    if (!open) return;
+    setFramePreview(frame || null);
+    return () => setFramePreview(undefined);
+  }, [open, frame]);
   
   // Initialize form from current profile
   useEffect(() => {
@@ -87,6 +99,8 @@ export function IotaProfileEditModal({
       setEmail(currentProfile.email || '');
       setWebsite(currentProfile.website || '');
       setLinks(currentProfile.links || []);
+      setFrame(currentProfile.frameColor || '');
+      setPrimaryName(currentProfile.primaryName || '');
     } else {
       setAvatarUrl('');
       setHeaderUrl('');
@@ -94,6 +108,8 @@ export function IotaProfileEditModal({
       setEmail('');
       setWebsite('');
       setLinks([]);
+      setFrame('');
+      setPrimaryName('');
     }
     setLastSaveResult(null);
   }, [currentProfile, open]);
@@ -106,8 +122,10 @@ export function IotaProfileEditModal({
     email: currentProfile?.email || '',
     website: currentProfile?.website || '',
     links: currentProfile?.links || [],
+    frame: currentProfile?.frameColor || '',
+    primaryName: currentProfile?.primaryName || '',
   }), [currentProfile]);
-  const current = JSON.stringify({ avatarUrl, headerUrl, bio, email, website, links });
+  const current = JSON.stringify({ avatarUrl, headerUrl, bio, email, website, links, frame, primaryName });
   const isDirty = baseline !== current;
 
   // Pending close action — when set, an unsaved-changes prompt is shown
@@ -184,6 +202,8 @@ export function IotaProfileEditModal({
       email,
       website,
       links: links.filter(l => l.url.trim()).map(normaliseLinkForSave),
+      frameColor: frame,
+      primaryName,
     };
     
     const validation = validateProfileData(profileData);
@@ -313,6 +333,14 @@ export function IotaProfileEditModal({
                 )}
 
                 <ProfileEditorSection
+                  title="Profile ID"
+                  description="Choose which .vanity name represents you."
+                  icon={<AtSign className="h-4 w-4" />}
+                >
+                  <PrimaryNameField address={linkedEvmAddress} value={primaryName} onChange={setPrimaryName} />
+                </ProfileEditorSection>
+
+                <ProfileEditorSection
                   title="Profile images"
                   description="Your avatar and cover shown across your public profile."
                   icon={<Image className="h-4 w-4" />}
@@ -401,6 +429,14 @@ export function IotaProfileEditModal({
                       Your email is stored on IPFS and publicly visible.
                     </p>
                   </div>
+                </ProfileEditorSection>
+
+                <ProfileEditorSection
+                  title="Profile colour"
+                  description="Colour the header, footer and border of your profile."
+                  icon={<Palette className="h-4 w-4" />}
+                >
+                  <FrameColorField value={frame} onChange={setFrame} />
                 </ProfileEditorSection>
 
                 <ProfileEditorSection

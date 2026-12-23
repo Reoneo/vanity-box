@@ -27,7 +27,8 @@ import { SiDiscord } from "react-icons/si";
 import { supabase } from "@/integrations/supabase/client";
 import { createPublicClient, http, isAddress, getAddress } from 'viem';
 import { isValidIotaAddress } from '@/lib/iota/client';
-import { firstOwnedUdName } from '@/lib/linkedProfile';
+import { preferredOwnedUdName } from '@/lib/linkedProfile';
+import { setProfileFrame } from '@/lib/profileFrame';
 import { mainnet } from 'viem/chains';
 import { normalize } from 'viem/ens';
 import { useParams, useLocation, useNavigate } from "@/lib/router-compat";
@@ -955,9 +956,12 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
   // Raw wallet entry points use the first owned UD NFT, not an unrelated reverse record.
   useEffect(() => {
-    if (!/^0x[a-f0-9]{64}$/i.test(activeSearchQueryRef.current || '') || !linkedEvmAddress || ensOverlay) return;
-    const domain = firstOwnedUdName(nfts);
-    if (!domain) return;
+    if (!/^0x[a-f0-9]{64}$/i.test(activeSearchQueryRef.current || '') || !linkedEvmAddress) return;
+    // The owner's primary name wins while the wallet holds it; wait for their saved profile before choosing.
+    const primary = String(iotaOnchainProfile?.primaryName || '').toLowerCase();
+    const domain = preferredOwnedUdName(nfts, primary);
+    if (!domain || iotaOnchainProfileLoading) return;
+    if (ensOverlay && (ensOverlay.identity === domain || domain !== primary)) return;
     let cancelled = false;
     const searchedWallet = activeSearchQueryRef.current;
     import('@/hooks/useProfileResolver').then(({ resolveProfileDirect }) => resolveProfileDirect(domain)).then(result => {
@@ -973,7 +977,13 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
       setIotaOwnerAddress(searchedWallet);
     }).catch(() => {});
     return () => { cancelled = true; };
-  }, [nfts, linkedEvmAddress, ensOverlay]);
+  }, [nfts, linkedEvmAddress, ensOverlay, iotaOnchainProfile?.primaryName, iotaOnchainProfileLoading]);
+
+  // The open profile's chosen colour tints the header, footer and border for every visitor.
+  useEffect(() => {
+    setProfileFrame(location.pathname !== '/' ? iotaOnchainProfile?.frameColor : null);
+    return () => setProfileFrame(null);
+  }, [iotaOnchainProfile?.frameColor, location.pathname]);
 
   // Fetch EFP stats for .iota profiles when linkedEvmAddress resolves
   useEffect(() => {

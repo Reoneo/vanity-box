@@ -512,7 +512,7 @@
     width: 36px;
     height: 34px;
     border-radius: 10px;
-    color: hsl(0 0% 0%);
+    color: var(--frame-edge-ink, hsl(0 0% 0%));
     background: transparent;
     transition: background 200ms ease, color 200ms ease, transform 200ms ease;
   }

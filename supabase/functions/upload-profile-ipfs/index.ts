@@ -16,6 +16,8 @@ interface ProfilePayload {
   email: string;
   website: string;
   links: { platform: number; url: string }[];
+  frameColor?: string;
+  primaryName?: string;
 }
 
 Deno.serve(async (req) => {
@@ -60,6 +62,11 @@ Deno.serve(async (req) => {
       email: body.email || "",
       website: body.website || "",
       links: (body.links || []).filter((l: any) => l.url?.trim()),
+      // Optional display choices; only well-formed values are stored.
+      ...(typeof body.frameColor === "string" && /^#[0-9a-f]{6}$/i.test(body.frameColor.trim())
+        ? { frameColor: body.frameColor.trim().toLowerCase() } : {}),
+      ...(typeof body.primaryName === "string" && /^[a-z0-9-]{1,63}\.vanity$/i.test(body.primaryName.trim())
+        ? { primaryName: body.primaryName.trim().toLowerCase() } : {}),
       updatedAt: new Date().toISOString(),
     };
 

@@ -49,3 +49,4 @@
 
 - PostImages: HTTPS and thumbnail fallbacks; post previews use network metadata, never page fetches.
 - Header menu: `SiteMenu.tsx` (`FlowingMenu.jsx`), non-modal so its button closes it; theme-token colours.
+- A profile's header/footer/border colour and primary name are fields of the saved IOTA profile (`frameColor`, `primaryName`); `src/lib/profileFrame.ts` holds the palette and the store `Index.tsx` reads, so the frame never needs the profile's state. The upload and read functions keep only well-formed values.

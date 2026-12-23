@@ -3,9 +3,8 @@ import FlowingMenu, { type FlowingMenuItem } from "./FlowingMenu";
 import logo from "@/assets/vanity-v-menu.png.asset.json";
 
 export const SITE_MENU_ITEMS: FlowingMenuItem[] = [
-  { text: "How this works", image: logo.url },
-  { text: "Integrations", image: logo.url },
-  { text: "Contact (r@vanity.box)", link: "mailto:r@vanity.box", marquee: "r@vanity.box", image: logo.url },
+  // The address stays out of sight: the row is simply a link that opens an email to it.
+  { text: "Contact", link: "mailto:r@vanity.box", marquee: "Contact", image: logo.url },
 ];
 
 /**

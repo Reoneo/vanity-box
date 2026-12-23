@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useSignMessage } from 'wagmi';
 import { useServerFn } from '@tanstack/react-start';
-import { ChevronDown, CheckCircle2, Copy, ExternalLink, Globe2, Link2, Loader2, RefreshCw, Wallet } from 'lucide-react';
+import { Minus, Plus, CheckCircle2, Copy, ExternalLink, Globe2, Link2, Loader2, RefreshCw, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,26 +21,27 @@ import { ProfileEditorSection } from '@/components/ProfileEditorSection';
 
 /** DNS is reachable from both edit windows, regardless of the collection loader's state. */
 export function ProfileDnsPanel({ preferredName }: { preferredName?: string | undefined }) {
-  const [handleOpen, setHandleOpen] = useState(false);
-  const [redirectOpen, setRedirectOpen] = useState(false);
+  // One tab open at a time: opening one closes the other.
+  const [open, setOpen] = useState<'handle' | 'redirect' | null>(null);
+  const tabs = [
+    { id: 'handle' as const, title: 'Bluesky', text: 'Turn a .vanity name into your Bluesky handle.', mark: <img src={blueskyMark.url} width={22} height={22} alt="" /> },
+    { id: 'redirect' as const, title: 'URL redirect', text: 'Send your name address to a website you choose.', mark: <ExternalLink className="h-5 w-5 text-primary" /> },
+  ];
   return <div className="min-w-0 space-y-4">
     <div className="px-1"><h2 className="text-sm font-semibold">Domain settings</h2><p className="mt-1 text-xs text-muted-foreground">Choose what your .vanity address does.</p></div>
-    <div className="profile-editor-section">
-      <button type="button" className="profile-editor-service w-full text-left" aria-expanded={handleOpen} aria-controls="dns-handle" onClick={() => setHandleOpen(!handleOpen)}>
-        <div className="profile-editor-service-mark"><img src={blueskyMark.url} width={22} height={22} alt="" /></div>
-        <div className="min-w-0"><p className="text-sm font-semibold">Bluesky</p><p className="mt-1 text-xs text-muted-foreground">Turn a .vanity name into your Bluesky handle.</p></div>
-        <span className="flex items-center gap-2 rounded-full bg-primary px-3 py-1.5 text-[10px] font-semibold uppercase text-primary-foreground">Handle<ChevronDown className={`h-3 w-3 transition-transform ${handleOpen ? 'rotate-180' : ''}`} /></span>
-      </button>
-      <div id="dns-handle" hidden={!handleOpen} className="p-3 sm:p-5">{handleOpen ? <VanityBlueskyPanel preferredName={preferredName} /> : null}</div>
-    </div>
-    <div className="profile-editor-section">
-      <button type="button" className="profile-editor-service w-full text-left" aria-expanded={redirectOpen} aria-controls="dns-redirect" onClick={() => setRedirectOpen(!redirectOpen)}>
-        <div className="profile-editor-service-mark text-primary"><ExternalLink className="h-5 w-5" /></div>
-        <div className="min-w-0"><p className="text-sm font-semibold">URL redirect</p><p className="mt-1 text-xs text-muted-foreground">Send your name address to a website you choose.</p></div>
-        <ChevronDown className={`h-4 w-4 text-primary transition-transform ${redirectOpen ? 'rotate-180' : ''}`} />
-      </button>
-      <div id="dns-redirect" hidden={!redirectOpen} className="p-3 sm:p-5">{redirectOpen ? <VanityBlueskyPanel preferredName={preferredName} mode="redirect" /> : null}</div>
-    </div>
+    {tabs.map((tab) => {
+      const isOpen = open === tab.id;
+      return <div key={tab.id} className="profile-editor-section">
+        <button type="button" className="profile-editor-service w-full text-left" aria-expanded={isOpen} aria-controls={`dns-${tab.id}`} onClick={() => setOpen(isOpen ? null : tab.id)}>
+          <div className="profile-editor-service-mark">{tab.mark}</div>
+          <div className="min-w-0"><p className="text-sm font-semibold">{tab.title}</p><p className="mt-1 text-xs text-muted-foreground">{tab.text}</p></div>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground" data-testid={`dns-${tab.id}-sign`}>
+            {isOpen ? <Minus className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
+          </span>
+        </button>
+        <div id={`dns-${tab.id}`} hidden={!isOpen} className="p-3 sm:p-5">{isOpen ? <VanityBlueskyPanel preferredName={preferredName} mode={tab.id} /> : null}</div>
+      </div>;
+    })}
   </div>;
 }
 

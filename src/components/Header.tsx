@@ -197,7 +197,7 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
                 onClick={toggleSearchBar}
                 className="w-10 h-10 flex items-center justify-center bg-transparent hover:bg-black/10 rounded-md"
               >
-                <Search className="w-5 h-5 text-black" />
+                <Search className="w-5 h-5 text-(--frame-edge-ink,#000)" />
               </button>
             </div>
           ) : (<>
@@ -217,7 +217,7 @@ export const Header: React.FC<{ accentColor?: string; accentLight?: string }> = 
                   onClick={scrollToSearch}
                   className="w-10 h-10 flex items-center justify-center bg-transparent hover:bg-black/10 rounded-md transition-all duration-300"
                 >
-                  <Search className="w-5 h-5 text-black" />
+                  <Search className="w-5 h-5 text-(--frame-edge-ink,#000)" />
                 </button>
               </>
             )}

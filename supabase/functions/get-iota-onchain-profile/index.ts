@@ -139,6 +139,8 @@ Deno.serve(async (req) => {
             email: parsed.email || "",
             website: parsed.website || "",
             links: parsed.links || [],
+            frameColor: typeof parsed.frameColor === "string" && /^#[0-9a-f]{6}$/i.test(parsed.frameColor) ? parsed.frameColor : "",
+            primaryName: typeof parsed.primaryName === "string" ? parsed.primaryName : "",
           };
           
           console.log(`✅ Profile loaded from IPFS, verified: ${verified}`);
