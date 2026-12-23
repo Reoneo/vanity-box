@@ -704,6 +704,7 @@ export type Database = {
       profile_notarizations: {
         Row: {
           created_at: string
+          frame_color: string | null
           id: string
           iota_name: string
           ipfs_cid: string
@@ -716,6 +717,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          frame_color?: string | null
           id?: string
           iota_name: string
           ipfs_cid: string
@@ -727,6 +729,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          frame_color?: string | null
           id?: string
           iota_name?: string
           ipfs_cid?: string

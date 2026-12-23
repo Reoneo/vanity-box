@@ -161,3 +161,4 @@
 - [x] Profile colour palette in Edit Profile recolours header, footer and border; a visitor sees a saved colour in light and dark mode (checked with a stand-in saved profile).
 - [x] Primary .vanity name picker; wallet searches show it while the wallet holds it (rule tested).
 - [ ] Save a real colour and primary name from the owner's wallet, then publish; only the owner can do both.
+- [x] Colour is read from a fast lookup and applied before the profile appears; searched names show their owner's colour (checked with Mr.Vanity, Vanity.Box, Vanity.Iota and the wallet; other owners stay gold).

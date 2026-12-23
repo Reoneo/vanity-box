@@ -74,6 +74,9 @@ Deno.serve(async (req) => {
           sha256_hash: body.sha256Hash,
           notarized_at: new Date().toISOString(),
           version: 1,
+          // Kept beside the record so pages can colour themselves without reading the document.
+          frame_color: typeof (body as any).frameColor === "string" && /^#[0-9a-f]{6}$/i.test((body as any).frameColor.trim())
+            ? (body as any).frameColor.trim().toLowerCase() : null,
         },
         { onConflict: "iota_name" }
       )

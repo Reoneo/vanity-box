@@ -29,6 +29,7 @@ import { createPublicClient, http, isAddress, getAddress } from 'viem';
 import { isValidIotaAddress } from '@/lib/iota/client';
 import { preferredOwnedUdName } from '@/lib/linkedProfile';
 import { setProfileFrame } from '@/lib/profileFrame';
+import { savedFrameColor } from '@/lib/linkedFrame';
 import { mainnet } from 'viem/chains';
 import { normalize } from 'viem/ens';
 import { useParams, useLocation, useNavigate } from "@/lib/router-compat";
@@ -306,6 +307,20 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
   const [iotaNameObjectId, setIotaNameObjectId] = useState<string | null>(null);
   const [iotaOwnerAddress, setIotaOwnerAddress] = useState<string | null>(null);
   const [iotaOnchainProfileLoading, setIotaOnchainProfileLoading] = useState(false);
+  // The profile's chosen colour, read from the fast saved-profile lookup; the profile is held back
+  // (briefly, never past the lookup's own limit) until it is known so it never appears in gold first.
+  const [ownerFrame, setOwnerFrame] = useState<string | null>(null);
+  const [framePending, setFramePending] = useState(false);
+  const frameLookupRef = useRef(0);
+  const lookUpFrame = (input: Parameters<typeof savedFrameColor>[1], hold: boolean) => {
+    const id = ++frameLookupRef.current;
+    if (hold) setFramePending(true);
+    void savedFrameColor(supabase as any, input).then((colour) => {
+      if (frameLookupRef.current !== id) return;
+      if (colour) setOwnerFrame(colour);
+      setFramePending(false);
+    });
+  };
   const [showIotaEditModal, setShowIotaEditModal] = useState(false);
   const [showPasskeyModal, setShowPasskeyModal] = useState(false);
   // The dock's back arrow: only when this profile was opened from another profile.
@@ -913,6 +928,9 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     setProfileLoadFailed(false);
     setEnsOverlay(null);
     setIotaOnchainProfile(null);
+    setOwnerFrame(null);
+    frameLookupRef.current += 1;
+    setFramePending(false);
     setIotaOnchainProfileLoading(false);
     setIotaOwnerAddress(null);
     setIotaNameObjectId(null);
@@ -930,7 +948,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     profileRevealLoadingKey === activeSearchQueryRef.current ||
     (!activeSearchQueryRef.current && profileRevealLoadingKey === initialUrlProfile)
   );
-  const isProfileTransitionLoading = profileRevealLoading || (isLoading && !web3BioProfile) || isCrossChainProfilePending;
+  const isProfileTransitionLoading = profileRevealLoading || (isLoading && !web3BioProfile) || isCrossChainProfilePending || framePending;
 
   useEffect(() => {
     if (profileRevealLoading && ensOverlay && iotaOnchainProfile && !iotaOnchainProfileLoading) {
@@ -981,9 +999,15 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
   // The open profile's chosen colour tints the header, footer and border for every visitor.
   useEffect(() => {
-    setProfileFrame(location.pathname !== '/' ? iotaOnchainProfile?.frameColor : null);
+    setProfileFrame(location.pathname !== '/' ? (iotaOnchainProfile?.frameColor || ownerFrame) : null);
     return () => setProfileFrame(null);
-  }, [iotaOnchainProfile?.frameColor, location.pathname]);
+  }, [iotaOnchainProfile?.frameColor, ownerFrame, location.pathname]);
+
+  // A wallet or .iota profile without a colour of its own takes the one its owner saved elsewhere.
+  useEffect(() => {
+    if (ownerFrame || framePending || !linkedEvmAddress || !/^0x[a-f0-9]{40}$/i.test(linkedEvmAddress)) return;
+    lookUpFrame({ evmAddresses: [linkedEvmAddress] }, false);
+  }, [linkedEvmAddress, ownerFrame, framePending]);
 
   // Fetch EFP stats for .iota profiles when linkedEvmAddress resolves
   useEffect(() => {
@@ -1527,6 +1551,11 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     setIotaOwnerAddress(null);
     setIotaOnchainProfileLoading(false);
     setProfileRevealLoadingKey(trimmedQuery.toLowerCase());
+    // Wallet and .iota searches know their saved profile already: fetch its colour alongside the profile.
+    setOwnerFrame(null);
+    frameLookupRef.current += 1;
+    setFramePending(false);
+    if (/^0x[a-f0-9]{64}$/i.test(trimmedQuery) || isIotaName(trimmedQuery.toLowerCase())) lookUpFrame({ names: [trimmedQuery] }, true);
 
     // Update the display query to match what's being searched
     setDisplayQuery(trimmedQuery);
@@ -1731,6 +1760,8 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
               pushIfEvm(normalizedQuery);
 
               const candidateList = Array.from(candidates);
+              // A name's colour comes from its owner's saved profiles; look it up while the rest resolves.
+              if (candidateList.length) lookUpFrame({ evmAddresses: candidateList }, true);
               console.log('🔗 Cross-chain candidates for', normalizedQuery, ':', candidateList);
               if (candidateList.length === 0) {
                 setWeb3BioProfile(profile);

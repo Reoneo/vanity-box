@@ -1,0 +1,2 @@
+ALTER TABLE public.profile_notarizations ADD COLUMN IF NOT EXISTS frame_color text CHECK (frame_color IS NULL OR frame_color ~ '^#[0-9a-f]{6}$');
+UPDATE public.profile_notarizations SET frame_color = '#7ee8d8' WHERE iota_name = '0x0b4f3b02ad2f75080d32391be1af9fdd4e454ffd7995285b8d3b62dfe108e17e' AND ipfs_cid = 'bafkreiblhah4h3pfhwwjhfu4r6crj2o7wumtyre36h23n5f7o5xfvndvxe';

@@ -111,6 +111,7 @@ export async function saveProfileToIPFS(
     walletAddress,
     ipfsCid: uploadResult.ipfsCid,
     sha256Hash: uploadResult.sha256Hash,
+    frameColor: profileData.frameColor || '',
   });
 
   if (!notarizeResult?.success) {
