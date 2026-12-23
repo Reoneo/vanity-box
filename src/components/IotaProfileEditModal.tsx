@@ -16,7 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AlertTriangle, Plus, Trash2, Loader2, Image, Globe, Mail, User, Link2, Fingerprint, ShieldCheck, ExternalLink, CheckCircle2, XCircle } from 'lucide-react';
+import { AlertTriangle, Copy, Plus, Trash2, Loader2, Image, Globe, Mail, User, Link2, ShieldCheck, ExternalLink, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   OnchainProfileData,
@@ -259,46 +259,48 @@ export function IotaProfileEditModal({
         >
           <X className="h-4 w-4" />
         </button>
-        <div className="shrink-0 border-b border-border/15 bg-muted/20 px-4 py-4 pr-12 sm:px-5">
-          <div className="flex items-center gap-3 text-base font-semibold">
-            <div className="profile-editor-section-icon h-11 w-11 rounded-2xl">
+        <div className="profile-editor-header">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+            <div className="profile-editor-section-icon h-12 w-12 rounded-2xl">
               <User className="h-5 w-5" />
             </div>
-            <div className="flex min-w-0 flex-col items-start">
-              <span className="profile-editor-group-label">Edit Profile</span>
+            <div className="min-w-0">
+              <h2 className="profile-editor-title">Edit Profile</h2>
               <button
                 type="button"
                 onClick={() => {
                   navigator.clipboard.writeText(iotaName);
                   toast.success('Copied');
                 }}
-                className="max-w-full truncate font-mono text-sm text-foreground transition-colors hover:text-primary"
+                className="profile-editor-name font-mono"
                 title={iotaName}
+                aria-label={`Copy ${iotaName}`}
               >
-                {iotaName.startsWith('0x') && iotaName.length > 20
-                  ? `${iotaName.slice(0, 6)}…${iotaName.slice(-4)}`
-                  : iotaName}
+                <span className="truncate">
+                  {iotaName.startsWith('0x') && iotaName.length > 20
+                    ? `${iotaName.slice(0, 6)}…${iotaName.slice(-4)}`
+                    : iotaName}
+                </span>
+                <Copy className="h-3 w-3 shrink-0" />
               </button>
             </div>
           </div>
-          <p className="pt-2.5 text-[11px] leading-relaxed text-muted-foreground">
-            Profile stored on IPFS, integrity verified via IOTA notarization.
-          </p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col">
-          <div className="shrink-0 px-4 pb-2 pt-3 sm:px-5">
-            <TabsList className="grid h-11 w-full grid-cols-3 rounded-xl border border-border/10 bg-muted/40 p-1">
-              <TabsTrigger value="profile" className="flex items-center gap-1.5 rounded-lg text-xs data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-xs sm:text-sm">
+          <div className="shrink-0 px-4 pb-3 pt-1 sm:px-5">
+            <TabsList className="profile-editor-tabs grid h-[46px] w-full grid-cols-3 gap-1 rounded-full bg-muted/45 p-1">
+              <TabsTrigger value="profile" className="profile-editor-tab h-full gap-1.5 rounded-full px-2 text-[13px] font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md">
                 <User className="h-4 w-4" />
                 Profile
               </TabsTrigger>
-              <TabsTrigger value="identity" className="flex items-center gap-1.5 rounded-lg text-xs data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-xs sm:text-sm">
-                <Fingerprint className="h-4 w-4" />
-                Identity
+              <TabsTrigger value="identity" className="profile-editor-tab h-full gap-1.5 rounded-full px-2 text-[13px] font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md">
+                <Link2 className="h-4 w-4" />
+                Link
               </TabsTrigger>
-              <TabsTrigger value="dns" className="flex items-center gap-1.5 rounded-lg text-xs data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-xs sm:text-sm">
-                <Globe className="h-4 w-4" />DNS
+              <TabsTrigger value="dns" className="profile-editor-tab h-full gap-1.5 rounded-full px-2 text-[13px] font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md">
+                <Globe className="h-4 w-4" />
+                DNS
               </TabsTrigger>
             </TabsList>
           </div>

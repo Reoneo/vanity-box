@@ -11,7 +11,7 @@ export function PostLinkPreview({ preview }: { preview: PostPreview }) {
   return (
     <a href={url} target="_blank" rel="noopener noreferrer"
       aria-label={`Open link preview: ${preview.title || hostname}`}
-      className="mt-3 block overflow-hidden rounded-lg border border-primary/20 bg-muted/30 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      className="mt-3 block overflow-hidden rounded-[14px] border border-border/15 bg-muted/30 transition hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       {image && failedImage !== image && (
         <img src={image} alt={preview.title || hostname} loading="lazy" referrerPolicy="no-referrer"
           className="aspect-[1.91/1] w-full object-cover bg-muted"

@@ -88,7 +88,7 @@ describe('passkey DNS panel', () => {
   it('shows an unlinked IOTA session honestly without opening WalletConnect or a collection', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ success: false, evmAddress: null })));
     openPanel();
-    await screen.findByText('No Ethereum wallet is linked to your connected IOTA wallet. Link it under Identity first to use its .vanity names.');
+    await screen.findByText('No Ethereum wallet is linked to your connected IOTA wallet. Link it in the Link tab first to use its .vanity names.');
     expect(mocks.wallet.openModal).not.toHaveBeenCalled();
     expect(mocks.collection).not.toHaveBeenCalled();
   });

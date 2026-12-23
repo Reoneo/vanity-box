@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useWalletConnect, setEvmLinking } from '@/contexts/WalletConnectContext';
 import { useIotaWallet } from '@/contexts/IotaWalletContext';
 import { canSignForDns, dnsWalletAddress, fetchDnsLinkedWallet } from '@/lib/dnsWallet';
@@ -23,14 +22,19 @@ import { ProfileEditorSection } from '@/components/ProfileEditorSection';
 /** DNS is reachable from both edit windows, regardless of the collection loader's state. */
 export function ProfileDnsPanel({ preferredName }: { preferredName?: string | undefined }) {
   return <div className="min-w-0 space-y-4">
-    <div className="flex items-center gap-3 px-1">
-      <div className="profile-editor-section-icon"><Globe2 className="h-4 w-4" /></div>
-      <div><h2 className="text-sm font-semibold">Connected services</h2><p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Use your domain with services you already use.</p></div>
+    <div className="px-1">
+      <h2 className="text-sm font-semibold">Connected services</h2>
+      <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Use your domain with services you already use.</p>
     </div>
-    <Tabs defaultValue="bluesky">
-      <TabsList className="h-10 rounded-xl border border-border/10 bg-muted/40 p-1"><TabsTrigger value="bluesky" className="gap-2 rounded-lg data-[state=active]:text-primary"><img src={blueskyMark.url} width={16} height={16} alt="" />Bluesky</TabsTrigger></TabsList>
-      <TabsContent value="bluesky" className="mt-4"><VanityBlueskyPanel preferredName={preferredName} /></TabsContent>
-    </Tabs>
+    <div className="profile-editor-service">
+      <div className="profile-editor-service-mark"><img src={blueskyMark.url} width={22} height={22} alt="" /></div>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold">Bluesky</p>
+        <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Turn a .vanity name into your Bluesky handle.</p>
+      </div>
+      <span className="rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground">Handle</span>
+    </div>
+    <VanityBlueskyPanel preferredName={preferredName} />
   </div>;
 }
 
@@ -58,7 +62,7 @@ export function VanityBlueskyPanel({ preferredName }: { preferredName?: string |
   if (iota.isConnected && linked.isPending) return <div role="status" className="profile-editor-status"><Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" /><span>Detecting your linked Ethereum wallet…</span></div>;
   if (iota.isConnected && linked.isError) return <div className="space-y-3"><p role="alert" className="text-sm text-destructive">{linked.error.message}</p><Button variant="outline" onClick={() => void linked.refetch()}>Retry linked wallet check</Button></div>;
   const address = dnsWalletAddress(iota.isConnected, linked.data, wallet.isConnected ? wallet.address : null);
-  if (iota.isConnected && !address) return <div role="status" className="profile-editor-status" data-tone="warning"><Wallet className="h-4 w-4 shrink-0 text-primary" /><p>No Ethereum wallet is linked to your connected IOTA wallet. Link it under Identity first to use its .vanity names.</p></div>;
+  if (iota.isConnected && !address) return <div role="status" className="profile-editor-status" data-tone="warning"><Wallet className="h-4 w-4 shrink-0 text-primary" /><p>No Ethereum wallet is linked to your connected IOTA wallet. Link it in the Link tab first to use its .vanity names.</p></div>;
   if (!address) return <div className="profile-editor-section space-y-3 p-4">
     <h3 className="font-semibold">Use your .vanity name on Bluesky</h3>
     <p className="text-sm text-muted-foreground">Connect the Ethereum wallet that holds your .vanity collection. You do not need an IOTA wallet.</p>

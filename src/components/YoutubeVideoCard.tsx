@@ -25,14 +25,14 @@ export function YoutubeVideoCard({ video, channel }: { video: YoutubeVideo; chan
   const description = long && !expanded ? `${video.description.slice(0, DESCRIPTION_LIMIT).trimEnd()}…` : video.description;
 
   return (
-    <article className="rounded-2xl border border-primary/30 bg-card p-3 text-left">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-        <div className="w-8 h-8 rounded-full bg-muted border border-primary/30 flex items-center justify-center">
+    <article className="feed-post">
+      <div className="feed-post-head">
+        <div className="feed-post-avatar">
           <YoutubeMark className="w-4 h-auto" />
         </div>
         <div className="min-w-0">
-          <div className="text-sm font-semibold text-foreground truncate">{channel?.title || "YouTube"}</div>
-          <div className="text-xs text-muted-foreground truncate">
+          <div className="feed-post-name">{channel?.title || "YouTube"}</div>
+          <div className="feed-post-meta">
             Video{Number.isNaN(published.getTime()) ? "" : ` · ${formatDistanceToNow(published, { addSuffix: true })}`}
           </div>
         </div>
@@ -41,15 +41,15 @@ export function YoutubeVideoCard({ video, channel }: { video: YoutubeVideo; chan
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Open on YouTube"
-          className="w-8 h-8 flex items-center justify-center rounded-full transition hover:bg-primary/10"
+          className="feed-post-source"
         >
           <YoutubeMark className="w-4 h-auto" />
         </a>
       </div>
 
-      <h3 className="mt-2 text-sm font-semibold text-foreground break-words leading-snug">{video.title}</h3>
+      <h3 className="feed-post-heading">{video.title}</h3>
 
-      <div className="mt-2 aspect-video overflow-hidden rounded-lg border border-primary/20 bg-muted/30">
+      <div className="feed-post-media aspect-video">
         {playing ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1&rel=0`}
@@ -83,7 +83,7 @@ export function YoutubeVideoCard({ video, channel }: { video: YoutubeVideo; chan
       </div>
 
       {description && (
-        <p className="mt-2 text-sm text-foreground whitespace-pre-wrap break-words leading-relaxed">
+        <p className="feed-post-text">
           <CastText text={description} />
           {long && (
             <>
@@ -101,9 +101,9 @@ export function YoutubeVideoCard({ video, channel }: { video: YoutubeVideo; chan
       )}
 
       {video.views !== null && (
-        <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground tabular-nums" aria-label={`${video.views} views`}>
+        <div className="feed-post-stats" aria-label={`${video.views} views`}><span className="feed-post-stat">
           <Eye className="w-3.5 h-3.5" />
-          {video.views.toLocaleString("en-GB")}
+          {video.views.toLocaleString("en-GB")} views</span>
         </div>
       )}
     </article>

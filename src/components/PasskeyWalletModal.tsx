@@ -1,6 +1,7 @@
 // Passkey Wallet Modal - Create / Sign In / Link Existing
 // Redesigned with improved UX, auto-close, and profile loading
 
+import { ensureHolderDid } from '@/lib/identity/ensureHolderDid';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useIotaWallet } from '@/contexts/IotaWalletContext';
 import {
@@ -314,6 +315,8 @@ export function PasskeyWalletModal({
   // Emit + auto-close when createdWalletAddress is set after create
   useEffect(() => {
     if (createdWalletAddress && currentStep === 'complete') {
+      // Set up the new wallet's identifier quietly; the Link tab retries if this fails.
+      void ensureHolderDid(createdWalletAddress).catch(() => undefined);
       if (ethLinkFlowRef.current) {
         // Ethereum card: wait for the Ethereum signature before switching to the passkey wallet
         setPendingLinkAddress(createdWalletAddress);

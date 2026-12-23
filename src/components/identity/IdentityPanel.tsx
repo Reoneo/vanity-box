@@ -1,4 +1,4 @@
-// Main Identity Panel - Compact DID → VC → VP → Verify flow + Multi-chain wallet linking
+// Link tab: multi-chain wallet linking. The wallet's identifier is created automatically and never shown.
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -6,13 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { 
   Fingerprint, 
   ShieldCheck, 
-  FileCheck, 
   CheckCircle2, 
   Loader2,
   Trash2,
   Wallet,
-  ChevronRight,
-  Check,
   ChevronDown,
   
   Unplug,
@@ -50,8 +47,6 @@ interface IdentityPanelContentProps {
   iotaName: string;
 }
 
-type StepKey = 'did' | 'vc';
-
 function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
   const {
     holderDid,
@@ -59,36 +54,19 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
     verificationResult,
     isLoading,
     error,
-    currentStep,
     isInitialized,
     createDid,
     clearIdentity,
     addExternalCredential,
     removeCredentialByType,
-    setStep,
   } = useIdentity();
 
   const [showLinkEthModal, setShowLinkEthModal] = useState(false);
   const [showPasskeyModal, setShowPasskeyModal] = useState(false);
-  const [expandedStep, setExpandedStep] = useState<StepKey | null>(null);
 
   // Wallet link section expansion state
   const [expandedWallet, setExpandedWallet] = useState<'eth' | 'ton' | 'aptos' | 'sui' | null>(null);
 
-
-  const isStepComplete = (step: StepKey): boolean => {
-    switch (step) {
-      case 'did': return !!holderDid;
-      case 'vc': return vcList.length > 0;
-    }
-  };
-
-  const isStepActive = (step: StepKey): boolean => {
-    switch (step) {
-      case 'did': return currentStep === 'did' && !holderDid;
-      case 'vc': return currentStep === 'vc' && !!holderDid;
-    }
-  };
 
   // Auto-link domain for messaging after VC issuance (replaces old post-verify hook)
   useEffect(() => {
@@ -107,7 +85,7 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
     return (
       <div className="flex items-center justify-center py-12">
         <Loader2 className="w-5 h-5 animate-spin text-primary" />
-        <span className="ml-2 text-sm text-muted-foreground">Loading identity...</span>
+        <span className="ml-2 text-sm text-muted-foreground">Loading…</span>
       </div>
     );
   }
@@ -121,39 +99,22 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
         </div>
       )}
 
-      <ProfileEditorSection
-        title="Identity setup"
-        description="Create your identifier, then connect the wallets you want to verify."
-        icon={<Fingerprint className="h-4 w-4" />}
-      >
-      <StepRow
-        label="Create Holder DID"
-        complete={isStepComplete('did')}
-        active={isStepActive('did')}
-        expanded={expandedStep === 'did'}
-        onToggle={() => setExpandedStep(expandedStep === 'did' ? null : 'did')}
-      >
-        {!holderDid ? (
-          <Button
-            onClick={createDid}
-            disabled={isLoading}
-            size="sm"
-            className="h-10 w-full rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
-          >
-            {isLoading && currentStep === 'did' ? (
-              <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Creating...</>
-            ) : (
-              <>Generate DID <ChevronRight className="w-3.5 h-3.5 ml-1" /></>
-            )}
-          </Button>
-        ) : (
-          <div className="p-2 rounded bg-muted/30">
-            <p className="text-[10px] text-muted-foreground mb-0.5">Your DID</p>
-            <code className="text-[11px] break-all text-primary leading-relaxed">{holderDid}</code>
+      {!holderDid && (
+        error ? (
+          <div className="profile-editor-status items-center" data-tone="error" role="alert">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span className="min-w-0 flex-1">Wallet linking could not be prepared.</span>
+            <Button size="sm" variant="outline" onClick={() => void createDid()} className="h-8 shrink-0 rounded-lg px-3 text-xs">
+              Try again
+            </Button>
           </div>
-        )}
-      </StepRow>
-      </ProfileEditorSection>
+        ) : (
+          <div className="profile-editor-status items-center" role="status">
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
+            <span>Preparing wallet linking…</span>
+          </div>
+        )
+      )}
 
       {vcList.length > 0 && (
         <CredentialList credentials={vcList} isLoading={isLoading} />
@@ -163,8 +124,8 @@ function IdentityPanelContent({ iotaName }: IdentityPanelContentProps) {
       {holderDid && (
         <section className="space-y-2.5">
           <div className="px-1">
-            <p className="profile-editor-group-label">Wallet connections</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Expand a wallet to link it or review its verified addresses.</p>
+            <p className="profile-editor-group-label">Link a wallet</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Choose a wallet to link it or review its verified addresses.</p>
           </div>
           <div className="space-y-2.5">
           <WalletLinkSection
@@ -882,70 +843,6 @@ function AptosWalletLinkSection({
   );
 }
 
-// Compact collapsible step row
-function StepRow({
-  label,
-  complete,
-  active,
-  expanded,
-  onToggle,
-  children,
-}: {
-  label: string;
-  complete: boolean;
-  active: boolean;
-  expanded: boolean;
-  onToggle: () => void;
-  children: React.ReactNode;
-}) {
-  const hasContent = React.Children.toArray(children).some(Boolean);
-
-  return (
-    <div
-      className={cn(
-        'profile-editor-wallet',
-        complete ? 'border-success/30 bg-success/5' : active ? 'border-primary/40 bg-primary/5' : 'opacity-70'
-      )}
-      data-expanded={expanded}
-    >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        className="profile-editor-wallet-trigger"
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className={cn(
-            'w-5 h-5 rounded-full flex items-center justify-center shrink-0',
-            complete ? 'bg-success/20' : active ? 'bg-primary/20' : 'bg-muted/30'
-          )}>
-            {complete ? (
-              <Check className="w-3 h-3 text-success" />
-            ) : (
-              <div className={cn(
-                'w-1.5 h-1.5 rounded-full',
-                active ? 'bg-primary' : 'bg-muted-foreground/50'
-              )} />
-            )}
-          </div>
-          <span className="text-sm font-medium">{label}</span>
-        </div>
-        {hasContent && (
-          <ChevronDown className={cn(
-            'w-4 h-4 text-muted-foreground transition-transform',
-            expanded && 'rotate-180'
-          )} />
-        )}
-      </button>
-      {expanded && hasContent && (
-        <div className="profile-editor-wallet-content">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
 interface IdentityPanelProps {
   iotaName: string;
   walletAddress: string;
@@ -956,8 +853,8 @@ export function IdentityPanel({ iotaName, walletAddress }: IdentityPanelProps) {
     return (
       <div className="profile-editor-section flex flex-col items-center justify-center px-5 py-10 text-center">
         <div className="profile-editor-section-icon mb-3 h-11 w-11 rounded-2xl"><Fingerprint className="h-5 w-5" /></div>
-        <p className="text-sm font-medium">Connect your wallet to access Identity</p>
-        <p className="mt-1 text-xs text-muted-foreground">Your credentials and wallet connections will appear here.</p>
+        <p className="text-sm font-medium">Connect your wallet to link other wallets</p>
+        <p className="mt-1 text-xs text-muted-foreground">Your linked wallets and their records will appear here.</p>
       </div>
     );
   }

@@ -21,7 +21,7 @@ export interface FarcasterFeedProps {
 const PAGE_SIZE = 25;
 
 const COUNT_BUTTON =
-  "-my-1.5 flex items-center gap-1 rounded-full px-2 py-1.5 transition hover:bg-primary/10 hover:text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-primary";
+  "feed-post-stat h-[30px] gap-1.5 rounded-full px-2.5 text-xs font-medium hover:bg-primary/10 hover:text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-primary";
 
 export function CastCard({
   cast,
@@ -36,17 +36,17 @@ export function CastCard({
   const images = farcasterImages(embeds);
   const previews = farcasterPreviews(embeds);
   return (
-    <article className="rounded-2xl border border-primary/30 bg-card p-3 text-left">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+    <article className="feed-post">
+      <div className="feed-post-head">
         <img
           src={cast.author.pfp_url}
           alt=""
           loading="lazy"
-          className="w-8 h-8 rounded-full object-cover bg-muted border border-primary/30"
+          className="feed-post-avatar"
         />
         <div className="min-w-0">
-          <div className="text-sm font-semibold text-foreground truncate">{cast.author.display_name}</div>
-          <div className="text-xs text-muted-foreground truncate">
+          <div className="feed-post-name">{cast.author.display_name}</div>
+          <div className="feed-post-meta">
             @{cast.author.username} · {formatDistanceToNow(new Date(cast.timestamp), { addSuffix: true })}
             {cast.channel ? ` · /${cast.channel.id}` : ""}
           </div>
@@ -56,14 +56,14 @@ export function CastCard({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Open on Farcaster"
-          className="w-8 h-8 flex items-center justify-center rounded-full transition hover:bg-primary/10"
+          className="feed-post-source"
         >
           <img src={farcasterMark.url} alt="" width={16} height={16} className="w-4 h-4 object-contain" />
         </a>
       </div>
 
       {cast.text && (
-        <p className="mt-2 text-sm text-foreground whitespace-pre-wrap break-words leading-relaxed">
+        <p className="feed-post-text">
           <CastText text={cast.text} />
         </p>
       )}
@@ -72,12 +72,12 @@ export function CastCard({
 
       {previews.map((preview) => <PostLinkPreview key={preview.url} preview={preview} />)}
 
-      <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+      <div className="feed-post-stats">
         <Button variant="ghost"
           type="button"
           onClick={onShowComments}
           aria-label={`View ${cast.replies?.count ?? 0} comments`}
-          className={`-ml-2 ${COUNT_BUTTON}`}
+          className={COUNT_BUTTON}
         >
           <MessageCircle className="w-3.5 h-3.5" />
           {cast.replies?.count ?? 0}

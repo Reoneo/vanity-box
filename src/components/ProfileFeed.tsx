@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Loader2 } from "lucide-react";
+import { Check, ChevronDown, ListFilter, Loader2 } from "lucide-react";
 import blueskyMark from "@/assets/bluesky-butterfly.png.asset.json";
 import farcasterMark from "@/assets/farcaster-arch.png.asset.json";
 import { BlueskyPostCard } from "@/components/BlueskyPostCard";
@@ -28,7 +28,7 @@ const markImage = (url: string) => (
 );
 
 const FILTERS: Array<{ value: FeedFilter; label: string; noun: string; icon: ReactNode }> = [
-  { value: "all", label: "All", noun: "posts", icon: <span /> },
+  { value: "all", label: "All", noun: "posts", icon: <ListFilter className="h-4 w-4 justify-self-center text-primary" /> },
   { value: "farcaster", label: "Farcaster", noun: "Farcaster posts", icon: markImage(farcasterMark.url) },
   { value: "bluesky", label: "Bluesky", noun: "Bluesky posts", icon: markImage(blueskyMark.url) },
   { value: "youtube", label: "YouTube", noun: "YouTube videos", icon: <YoutubeMark className="w-4 h-auto justify-self-center" /> },
@@ -120,7 +120,7 @@ export const ProfileFeed = ({ name, blueskyHandle, youtubeChannel, username, fid
   const hasAnyPosts = farcaster.casts.length > 0 || bluesky.posts.length > 0 || youtube.videos.length > 0;
   if (loading && !hasAnyPosts) {
     return (
-      <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+      <div className="feed-state" role="status">
         <Loader2 className="w-4 h-4 animate-spin text-primary" /> Loading feed…
       </div>
     );
@@ -134,27 +134,33 @@ export const ProfileFeed = ({ name, blueskyHandle, youtubeChannel, username, fid
     filter === "all" ? loading : filter === "youtube" ? youtube.loading : filter === "bluesky" ? bluesky.loading : farcaster.loading;
 
   return (
-    <section aria-label="Feed" className="space-y-2">
-      <div className="flex justify-center">
+    <section aria-label="Feed" className="feed-shell">
+      <div className="feed-toolbar">
+        <div className="min-w-0">
+          <h2 className="feed-title">Feed</h2>
+          <p className="feed-subtitle">
+            {waiting ? "Loading the latest posts…" : `${merged.items.length}${merged.loadFrom !== null ? "+" : ""} ${current?.noun ?? "posts"}`}
+          </p>
+        </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
               type="button"
               aria-label={`Feed: ${current?.label ?? "All"}. Choose which posts to show`}
-              className="flex items-center gap-1.5 rounded-full border border-primary/40 bg-card px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition hover:text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+              className="feed-filter h-[34px] gap-[7px] rounded-full px-3 text-xs font-semibold hover:bg-primary/10 hover:text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
             >
-              Feed
-              <span className="text-foreground">· {current?.label ?? "All"}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-primary" />
+              {filter === "all" ? <ListFilter className="h-3.5 w-3.5 text-primary" /> : current?.icon}
+              {current?.label ?? "All"}
+              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="center" className="z-[10000] min-w-44 rounded-xl border-primary/40 p-1">
+          <DropdownMenuContent align="end" className="z-[10000] min-w-44 rounded-2xl border-border/20 p-1.5 shadow-lg">
             {FILTERS.map((option) => (
               <DropdownMenuItem
                 key={option.value}
                 onSelect={() => setFilter(option.value)}
-                className="grid grid-cols-[1.25rem_minmax(0,1fr)_1rem] items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                className="grid grid-cols-[1.25rem_minmax(0,1fr)_1rem] items-center gap-2 rounded-xl px-2.5 py-2 text-sm"
               >
                 {option.icon}
                 {option.label}
@@ -181,15 +187,15 @@ export const ProfileFeed = ({ name, blueskyHandle, youtubeChannel, username, fid
       )}
 
       {waiting || merged.loadFrom !== null ? (
-        <div ref={sentinelRef} className="flex items-center justify-center py-4">
+        <div ref={sentinelRef} className="feed-state">
           <Loader2 className="w-5 h-5 animate-spin text-primary" />
         </div>
       ) : merged.items.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
+        <p className="feed-state">
           No {current?.noun ?? "posts"} for this profile
         </p>
       ) : (
-        <p className="py-3 text-center text-xs text-muted-foreground">End of feed</p>
+        <p className="feed-end"><span>You’re all caught up</span></p>
       )}
 
       <FarcasterReplies cast={commentsFor} onClose={() => setCommentsFor(null)} />

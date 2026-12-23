@@ -1,5 +1,6 @@
 // IOTA Identity Context - Manages DID, VC, VP, and Verification state
 
+import { ensureHolderDid } from '@/lib/identity/ensureHolderDid';
 import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
 import type { 
   IdentityState, 
@@ -7,7 +8,6 @@ import type {
   IdentityStep,
   VerifiableCredential, 
   VerificationResult,
-  CreateDidResponse,
   IssueVcResponse,
   CreateVpResponse,
   VerifyVpResponse
@@ -97,51 +97,31 @@ export function IdentityProvider({ children, walletAddress, walletSignature }: I
     restoreVault();
   }, [getVaultKey]);
 
-  // Create a new Holder DID (or return existing)
+  // The identifier is set up without asking: as soon as the vault has been read
+  // and holds none. A failure is kept in `error` until createDid retries it.
   const createDid = useCallback(async (): Promise<string | null> => {
-    // If we already have a DID, return it instead of creating a new one
-    if (state.holderDid) {
-      toast.info('DID already exists');
-      setState(prev => ({ ...prev, currentStep: 'vc' }));
-      return state.holderDid;
-    }
-
+    if (state.holderDid) return state.holderDid;
     setState(prev => ({ ...prev, isLoading: true, error: null }));
-    
     try {
-      const response = await callEdge<CreateDidResponse>('identity-holder-create-did', {
-        walletAddress,
-      });
-
-      if (response?.holderDid) {
-        setState(prev => ({
-          ...prev,
-          holderDid: response.holderDid,
-          isLoading: false,
-          currentStep: 'vc',
-        }));
-
-        // Save to vault immediately
-        await saveVaultToStorage(
-          response.holderDid,
-          state.vcList,
-          state.issuerDid,
-          state.verificationResult,
-          getVaultKey()
-        );
-
-        toast.success('DID created and anchored');
-        return response.holderDid;
-      } else {
-        throw new Error('Invalid response from DID creation');
-      }
+      const holderDid = await ensureHolderDid(walletAddress, getVaultKey());
+      setState(prev => ({
+        ...prev,
+        holderDid,
+        isLoading: false,
+        currentStep: prev.currentStep === 'did' ? 'vc' : prev.currentStep,
+      }));
+      return holderDid;
     } catch (error: any) {
-      const message = error?.message || 'Failed to create DID';
+      const message = error?.message || 'Could not set up wallet linking';
       setState(prev => ({ ...prev, isLoading: false, error: message }));
-      toast.error(message);
       return null;
     }
-  }, [walletAddress, state.holderDid, state.vcList, state.issuerDid, state.verificationResult, getVaultKey]);
+  }, [walletAddress, state.holderDid, getVaultKey]);
+
+  useEffect(() => {
+    if (!isInitialized || !walletAddress || state.holderDid || state.error) return;
+    void createDid();
+  }, [isInitialized, walletAddress, state.holderDid, state.error, createDid]);
 
   // Request a Verifiable Credential from the Issuer
   const requestOwnershipCredential = useCallback(async (name: string): Promise<VerifiableCredential | null> => {
