@@ -49,4 +49,4 @@
 
 - PostImages: HTTPS and thumbnail fallbacks; post previews use network metadata, never page fetches.
 - Header menu: `SiteMenu.tsx` (`FlowingMenu.jsx`), non-modal so its button closes it; theme-token colours.
-- Profile frame colour and primary name are saved-profile fields (`frameColor`, `primaryName`); `src/lib/profileFrame.ts` is the store the page frame reads.
+- Frame colour store: `src/lib/profileFrame.ts`.
