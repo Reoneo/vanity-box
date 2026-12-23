@@ -17,7 +17,7 @@ import { blake2b } from "@noble/hashes/blake2b";
 import { sha256 } from "@noble/hashes/sha256";
 import { verifyPersonalMessageSignature } from "@iota/iota-sdk/verify";
 import { BACKEND_FN, BACKEND_KEY } from "./share-preview.js";
-import { handleFor, isDid, labelFromHost, linkMessage, vanityLabel, LINK_WINDOW_MS } from "../src/lib/blueskyHandle.ts";
+import { handleFor, isDid, labelFromHost, linkMessage, vanityLabel, LINK_WINDOW_MS, redirectTarget, redirectMessage, defaultNameRedirect } from "../src/lib/blueskyHandle.ts";
 
 /** vanity.box itself is a Bluesky handle too. */
 const APEX_DID = "did:plc:bqycbmr2vb3cx5r7i5nr46fl";
@@ -132,23 +132,24 @@ const json = (body, status = 200) =>
 const text = (body, status = 200) =>
   new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", ...CORS } });
 
-async function link(request, env, deps) {
+async function link(request, env, deps, redirect = false) {
   const raw = await request.text();
   if (raw.length > 8192) return json({ ok: false, error: "too_large" }, 413);
   let body;
   try { body = JSON.parse(raw); } catch { return json({ ok: false, error: "invalid_input" }, 400); }
-  if (!body || typeof body !== "object" || !("did" in body)) return json({ ok: false, error: "invalid_input" }, 400);
+  if (!body || typeof body !== "object" || !((redirect ? "target" : "did") in body)) return json({ ok: false, error: "invalid_input" }, 400);
   const label = vanityLabel(body?.name);
   const address = String(body?.address ?? "").toLowerCase();
   const did = body?.did == null || body.did === "" ? null : String(body.did);
   const issuedAt = String(body?.issuedAt ?? "");
   const signature = String(body?.signature ?? "");
+  const target = body.target === null ? null : redirectTarget(String(body.target ?? ''));
   if (!label) return json({ ok: false, error: "invalid_name" }, 400);
   if (!isAddress(address)) return json({ ok: false, error: "invalid_wallet" }, 400);
-  if (did !== null && !isDid(did)) return json({ ok: false, error: "invalid_account" }, 400);
+  if (redirect ? body.target !== null && !target : did !== null && !isDid(did)) return json({ ok: false, error: redirect ? "invalid_target" : "invalid_account" }, 400);
   const signedAt = Date.parse(issuedAt);
   if (!Number.isFinite(signedAt) || Math.abs(Date.now() - signedAt) > LINK_WINDOW_MS) return json({ ok: false, error: "expired" }, 400);
-  const message = linkMessage({ label, did, address, issuedAt });
+  const message = redirect ? redirectMessage({ label, target, address, issuedAt }) : linkMessage({ label, did, address, issuedAt });
   if (body.passkey || body.iota) {
     // The holder's linked IOTA wallet approves instead of the holder itself:
     // a passkey wallet on the device, any other IOTA wallet with its signature.
@@ -178,9 +179,9 @@ async function link(request, env, deps) {
   }
   if (owner !== address) return json({ ok: false, error: "not_owner" }, 403);
 
-  const saved = await store(env, label, { method: "PUT", body: JSON.stringify({ did, owner: address, signedAt, at: new Date().toISOString() }) });
+  const saved = await store(env, redirect ? `redirect:${label}` : label, { method: "PUT", body: JSON.stringify({ ...(redirect ? { target } : { did }), owner: address, signedAt, at: new Date().toISOString() }) });
   if (saved?.error === "replayed") return json({ ok: false, error: "replayed" }, 409);
-  return json({ ok: true, enabled: true, name: `${label}.vanity`, handle: handleFor(label), did });
+  return json({ ok: true, enabled: true, name: `${label}.vanity`, handle: handleFor(label), ...(redirect ? { target } : { did }) });
 }
 
 /** Answers the Bluesky handle addresses; null for everything else. */
@@ -202,6 +203,18 @@ export async function blueskyRoute(request, env, deps = chain) {
     return text(request.method === "HEAD" ? null : saved.did);
   }
 
+  const nameLabel = labelFromHost(host);
+  if (nameLabel && !url.pathname.startsWith('/.well-known/')) {
+    if (!['GET', 'HEAD'].includes(request.method)) return text('Method not allowed', 405);
+    const saved = env?.HANDLES ? await store(env, `redirect:${nameLabel}`) : null;
+    let target = null;
+    if (saved?.target && redirectTarget(saved.target)) {
+      try { if (await deps.ownerOf(nameLabel) === saved.owner) target = saved.target; }
+      catch { return text('Name ownership cannot be verified right now', 503); }
+    }
+    return new Response(null, { status: 302, headers: { location: target ?? defaultNameRedirect(nameLabel, url.pathname, url.search), 'cache-control': 'no-store' } });
+  }
+
   if (host !== "id.vanity.box" || !url.pathname.startsWith("/bluesky/")) return null;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
@@ -214,6 +227,18 @@ export async function blueskyRoute(request, env, deps = chain) {
     const saved = await store(env, label);
     return json({ ok: true, enabled: true, name: `${label}.vanity`, handle: handleFor(label), did: saved?.did ?? null });
   }
+  if (request.method === 'GET' && segs.length === 3 && segs[1] === 'redirect') {
+    const label = vanityLabel(decodeURIComponent(segs[2]));
+    if (!label) return json({ ok: false, error: 'invalid_name' }, 400);
+    const saved = await store(env, `redirect:${label}`);
+    let target = null;
+    if (saved?.target) {
+      try { if (await deps.ownerOf(label) === saved.owner) target = saved.target; }
+      catch { return json({ ok: false, error: 'owner_unavailable' }, 503); }
+    }
+    return json({ ok: true, enabled: true, target, defaultUrl: defaultNameRedirect(label) });
+  }
+  if (request.method === 'POST' && url.pathname === '/bluesky/redirect') return link(request, env, deps, true);
   if (request.method === "POST" && segs.length === 2 && segs[1] === "link") return link(request, env, deps);
   return json({ ok: false, error: "not_found" }, 404);
 }

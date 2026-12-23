@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useSignMessage } from 'wagmi';
 import { useServerFn } from '@tanstack/react-start';
-import { CheckCircle2, Copy, ExternalLink, Globe2, Link2, Loader2, RefreshCw, Wallet } from 'lucide-react';
+import { ChevronDown, CheckCircle2, Copy, ExternalLink, Globe2, Link2, Loader2, RefreshCw, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useWalletConnect, setEvmLinking } from '@/contexts/WalletConnectContext';
 import { useIotaWallet } from '@/contexts/IotaWalletContext';
 import { canSignForDns, dnsWalletAddress, fetchDnsLinkedWallet } from '@/lib/dnsWallet';
-import { handleFor, linkMessage, vanityLabel } from '@/lib/blueskyHandle';
+import { HANDLE_API, handleFor, linkMessage, vanityLabel, redirectMessage, redirectTarget, defaultNameRedirect } from '@/lib/blueskyHandle';
 import { saveVanityHandle } from '@/lib/vanityBluesky';
 import { approveWithPasskey } from '@/lib/passkeyApproval';
 import { useSignPersonalMessageSafe } from '@/hooks/use-iota-wallet-safe';
@@ -21,25 +21,31 @@ import { ProfileEditorSection } from '@/components/ProfileEditorSection';
 
 /** DNS is reachable from both edit windows, regardless of the collection loader's state. */
 export function ProfileDnsPanel({ preferredName }: { preferredName?: string | undefined }) {
+  const [handleOpen, setHandleOpen] = useState(false);
+  const [redirectOpen, setRedirectOpen] = useState(false);
   return <div className="min-w-0 space-y-4">
-    <div className="px-1">
-      <h2 className="text-sm font-semibold">Connected services</h2>
-      <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Use your domain with services you already use.</p>
+    <div className="px-1"><h2 className="text-sm font-semibold">Domain settings</h2><p className="mt-1 text-xs text-muted-foreground">Choose what your .vanity address does.</p></div>
+    <div className="profile-editor-section">
+      <button type="button" className="profile-editor-service w-full text-left" aria-expanded={handleOpen} aria-controls="dns-handle" onClick={() => setHandleOpen(!handleOpen)}>
+        <div className="profile-editor-service-mark"><img src={blueskyMark.url} width={22} height={22} alt="" /></div>
+        <div className="min-w-0"><p className="text-sm font-semibold">Bluesky</p><p className="mt-1 text-xs text-muted-foreground">Turn a .vanity name into your Bluesky handle.</p></div>
+        <span className="flex items-center gap-2 rounded-full bg-primary px-3 py-1.5 text-[10px] font-semibold uppercase text-primary-foreground">Handle<ChevronDown className={`h-3 w-3 transition-transform ${handleOpen ? 'rotate-180' : ''}`} /></span>
+      </button>
+      <div id="dns-handle" hidden={!handleOpen} className="p-3 sm:p-5">{handleOpen ? <VanityBlueskyPanel preferredName={preferredName} /> : null}</div>
     </div>
-    <div className="profile-editor-service">
-      <div className="profile-editor-service-mark"><img src={blueskyMark.url} width={22} height={22} alt="" /></div>
-      <div className="min-w-0">
-        <p className="text-sm font-semibold">Bluesky</p>
-        <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Turn a .vanity name into your Bluesky handle.</p>
-      </div>
-      <span className="rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground">Handle</span>
+    <div className="profile-editor-section">
+      <button type="button" className="profile-editor-service w-full text-left" aria-expanded={redirectOpen} aria-controls="dns-redirect" onClick={() => setRedirectOpen(!redirectOpen)}>
+        <div className="profile-editor-service-mark text-primary"><ExternalLink className="h-5 w-5" /></div>
+        <div className="min-w-0"><p className="text-sm font-semibold">URL redirect</p><p className="mt-1 text-xs text-muted-foreground">Send your name address to a website you choose.</p></div>
+        <ChevronDown className={`h-4 w-4 text-primary transition-transform ${redirectOpen ? 'rotate-180' : ''}`} />
+      </button>
+      <div id="dns-redirect" hidden={!redirectOpen} className="p-3 sm:p-5">{redirectOpen ? <VanityBlueskyPanel preferredName={preferredName} mode="redirect" /> : null}</div>
     </div>
-    <VanityBlueskyPanel preferredName={preferredName} />
   </div>;
 }
 
 /** Does not use wagmi hooks until the EVM provider is ready. */
-export function VanityBlueskyPanel({ preferredName }: { preferredName?: string | undefined }) {
+export function VanityBlueskyPanel({ preferredName, mode = 'handle' }: { preferredName?: string | undefined; mode?: 'handle' | 'redirect' }) {
   const wallet = useWalletConnect();
   const iota = useIotaWallet();
   const linked = useQuery({
@@ -68,10 +74,10 @@ export function VanityBlueskyPanel({ preferredName }: { preferredName?: string |
     <p className="text-sm text-muted-foreground">Connect the Ethereum wallet that holds your .vanity collection. You do not need an IOTA wallet.</p>
     <Button onClick={wallet.openModal} className="bg-primary text-primary-foreground w-full"><Wallet className="h-4 w-4 mr-2" />Connect name holder wallet</Button>
   </div>;
-  return <ConnectedPanel key={address} address={address} preferredName={preferredName} canSign={canSignForDns(address, wallet.isConnected ? wallet.address : null)} connectToSign={wallet.openModal} isLinked={iota.isConnected} iotaAddress={iota.isConnected ? iota.address : null} passkey={iota.connectionSource === 'passkey'} />;
+  return <ConnectedPanel mode={mode} key={address} address={address} preferredName={preferredName} canSign={canSignForDns(address, wallet.isConnected ? wallet.address : null)} connectToSign={wallet.openModal} isLinked={iota.isConnected} iotaAddress={iota.isConnected ? iota.address : null} passkey={iota.connectionSource === 'passkey'} />;
 }
 
-function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLinked, iotaAddress, passkey }: { address: string; preferredName?: string | undefined; canSign: boolean; connectToSign: () => void; isLinked: boolean; iotaAddress: string | null; passkey: boolean }) {
+function ConnectedPanel({ mode, address, preferredName, canSign, connectToSign, isLinked, iotaAddress, passkey }: { mode: 'handle' | 'redirect'; address: string; preferredName?: string | undefined; canSign: boolean; connectToSign: () => void; isLinked: boolean; iotaAddress: string | null; passkey: boolean }) {
   const { signMessageAsync } = useSignMessage();
   const iotaSigner = useSignPersonalMessageSafe();
   const readCollection = useServerFn(getVanityNamePage);
@@ -96,6 +102,17 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
   }, [name, preferredName, names.join('|')]);
   useEffect(() => { setError(null); setVerified(null); setRemoveConfirm(false); }, [name]);
 
+  const approve = async (message: string) => {
+    if (canSign) return { signature: await signMessageAsync({ message, account: address as `0x${string}` }) };
+    if (passkey && iotaAddress) return { passkey: await approveWithPasskey(message, iotaAddress) };
+    if (iotaAddress) {
+      const signed = await iotaSigner.mutateAsync({ message: new TextEncoder().encode(message) });
+      if (!signed?.signature) throw new Error('Your wallet did not approve this. Please try again.');
+      return { iota: { iotaAddress: iotaAddress.toLowerCase(), signature: String(signed.signature) } };
+    }
+    connectToSign();
+    throw new Error('Approve with the wallet that holds this name.');
+  };
   const handle = name ? handleFor(vanityLabel(name)!) : '';
   const enabled = status.data?.enabled === true;
   const savedDid = status.data?.did ?? null;
@@ -108,14 +125,7 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
       const did = remove ? null : await resolveAccount({ data: { account } });
       const issuedAt = new Date().toISOString();
       const message = linkMessage({ label: vanityLabel(name)!, did, address, issuedAt });
-      let proof;
-      if (canSign) proof = { signature: await signMessageAsync({ message, account: address as `0x${string}` }) };
-      else if (passkey) proof = { passkey: await approveWithPasskey(message, iotaAddress!) };
-      else {
-        const signed = await iotaSigner.mutateAsync({ message: new TextEncoder().encode(message) });
-        if (!signed?.signature) throw new Error('Your IOTA wallet did not approve this. Press Verify to try again.');
-        proof = { iota: { iotaAddress: iotaAddress!.toLowerCase(), signature: String(signed.signature) } };
-      }
+      const proof = await approve(message);
       await saveVanityHandle({ name, did, address, issuedAt, ...proof });
       await status.refetch();
       if (did) {
@@ -133,6 +143,8 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
     catch (e) { setError(e instanceof Error ? e.message : 'Verification failed.'); }
     finally { setPending(false); }
   };
+
+  if (mode === 'redirect') return <RedirectPanel address={address} name={name} setName={setName} names={names} collection={collection} approve={approve} />;
 
   return <div className="min-w-0 space-y-4 text-sm">
     <ProfileEditorSection
@@ -209,6 +221,59 @@ function ConnectedPanel({ address, preferredName, canSign, connectToSign, isLink
         <ol className="profile-editor-subtle list-decimal space-y-2 p-3 pl-7 text-xs leading-relaxed text-muted-foreground"><li>Open Bluesky → Settings → Account → Handle → I have my own domain.</li><li>Enter <b className="text-foreground">{handle}</b> and press Verify DNS Record. If it is refused, switch to No DNS Panel and press Verify Text File.</li><li>Confirm the change in Bluesky. Verifying here alone does not change your account's handle.</li></ol>
         <a href="https://bsky.app/settings/account" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-medium text-primary hover:underline">Open Bluesky settings<ExternalLink className="h-3 w-3" /></a>
         {!removeConfirm ? <Button variant="ghost" size="sm" className="h-8 rounded-lg text-muted-foreground" onClick={() => setRemoveConfirm(true)} disabled={pending}>Remove saved link</Button> : <div className="space-y-3 border-t border-border/15 pt-3"><p className="text-xs leading-relaxed text-muted-foreground">Change your handle in Bluesky first. Removing this link makes {handle} fail verification.</p><div className="flex gap-2"><Button variant="destructive" size="sm" className="h-9 rounded-xl" disabled={pending} onClick={() => void act(true)}>Remove link</Button><Button variant="outline" size="sm" className="h-9 rounded-xl" onClick={() => setRemoveConfirm(false)} disabled={pending}>Cancel</Button></div></div>}
+      </div>
+    </ProfileEditorSection> : null}
+  </div>;
+}
+
+
+function RedirectPanel({ address, name, setName, names, collection, approve }: {
+  address: string; name: string; setName: (name: string) => void; names: string[];
+  collection: { isPending: boolean; isError: boolean; error: Error | null; hasNextPage: boolean; isFetching: boolean; fetchNextPage: () => unknown };
+  approve: (message: string) => Promise<object>;
+}) {
+  const [target, setTarget] = useState('');
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<false | 'save' | 'reset'>(false);
+  const status = useQuery({ queryKey: ['vanity-redirect', name], enabled: !!name, retry: false, staleTime: 0,
+    queryFn: async () => {
+      const response = await fetch(`${HANDLE_API}/redirect/${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(15000) });
+      const body = await response.json();
+      if (!response.ok || !body.ok || !body.enabled) throw new Error('Custom redirects are not available yet. Try again after the name service is updated.');
+      return body as { target: string | null };
+    },
+  });
+  useEffect(() => { setTarget(status.data?.target ?? ''); setError(null); setConfirm(false); }, [name, status.data?.target]);
+  const save = async () => {
+    const next = confirm === 'reset' ? null : redirectTarget(target);
+    if (confirm !== 'reset' && !next) { setError('Enter a public website address, such as https://google.com.'); setConfirm(false); return; }
+    setPending(true); setError(null);
+    try {
+      const issuedAt = new Date().toISOString();
+      const proof = await approve(redirectMessage({ label: vanityLabel(name)!, target: next, address, issuedAt }));
+      const response = await fetch(`${HANDLE_API}/redirect`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, target: next, address, issuedAt, ...proof }), signal: AbortSignal.timeout(30000) });
+      const body = await response.json();
+      if (!response.ok || !body.ok) throw new Error(body.error === 'not_owner' ? 'Your wallet no longer holds this name. Refresh your collection.' : body.error === 'not_linked' ? 'Your connected wallet is not linked to this name holder.' : 'Your redirect could not be approved and saved. Please try again.');
+      await status.refetch();
+      setConfirm(false); toast.success(next ? 'Custom redirect saved.' : 'Default profile redirect restored.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'The redirect could not be saved.'); }
+    finally { setPending(false); }
+  };
+  return <div className="space-y-4">
+    <ProfileEditorSection title="Choose your .vanity domain" description="Your name opens its profile unless you save another destination." icon={<Globe2 className="h-4 w-4" />}>
+      {collection.isPending ? <p role="status">Loading your domain collection…</p> : null}
+      {collection.isError ? <p role="alert" className="text-sm text-destructive">{collection.error?.message}</p> : null}
+      {names.length ? <><Label htmlFor="redirect-name">Domain</Label><Select value={name} onValueChange={setName} disabled={pending}><SelectTrigger id="redirect-name" className="mt-2 h-11"><SelectValue /></SelectTrigger><SelectContent className="z-[10050]">{names.map(n => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent></Select></> : !collection.isPending && !collection.isError ? <p className="text-sm text-muted-foreground">No usable .vanity names found in this wallet.</p> : null}
+      {collection.hasNextPage ? <Button variant="outline" disabled={collection.isFetching || pending} onClick={() => void collection.fetchNextPage()}>Load more domains</Button> : null}
+    </ProfileEditorSection>
+    {name ? <ProfileEditorSection title={handleFor(vanityLabel(name)!)} description="Bluesky verification stays active independently of this redirect." icon={<ExternalLink className="h-4 w-4" />}>
+      <div className="space-y-4">
+        <div className="profile-editor-subtle break-all p-3 text-xs"><p className="mb-1 text-muted-foreground">Current destination</p>{status.data?.target ?? defaultNameRedirect(vanityLabel(name)!)}</div>
+        {status.isError ? <div role="alert" className="profile-editor-status" data-tone="warning">{status.error.message}<Button variant="outline" size="sm" onClick={() => void status.refetch()}>Check again</Button></div> : null}
+        <div className="profile-editor-field"><Label htmlFor="redirect-url">Website destination</Label><Input id="redirect-url" placeholder="https://google.com" value={target} onChange={e => setTarget(e.target.value)} disabled={pending || status.isPending} /><p className="text-xs text-muted-foreground">A website address without https:// will use HTTPS.</p></div>
+        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+        {!confirm ? <div className="flex flex-wrap gap-2"><Button disabled={pending || !status.data || !names.includes(name) || !target.trim()} onClick={() => { if (!redirectTarget(target)) setError('Enter a public website address, such as https://google.com.'); else { setError(null); setConfirm('save'); } }}>Save redirect</Button><Button variant="outline" disabled={pending || !status.data?.target || !names.includes(name)} onClick={() => setConfirm('reset')}>Use default profile</Button></div> : <div className="profile-editor-subtle space-y-3 p-4" role="group" aria-label="Confirm redirect"><p className="break-all text-sm">{handleFor(vanityLabel(name)!)} will open {confirm === 'reset' ? defaultNameRedirect(vanityLabel(name)!) : redirectTarget(target)}. This replaces its current destination.</p><div className="flex gap-2"><Button disabled={pending} onClick={() => void save()}>{pending ? 'Approving…' : 'Confirm redirect'}</Button><Button variant="outline" disabled={pending} onClick={() => setConfirm(false)}>Cancel</Button></div></div>}
       </div>
     </ProfileEditorSection> : null}
   </div>;

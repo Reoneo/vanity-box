@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { X } from 'lucide-react';
 import {
   AlertDialog,
@@ -16,7 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AlertTriangle, Copy, Plus, Trash2, Loader2, Image, Globe, Mail, User, Link2, ShieldCheck, ExternalLink, CheckCircle2, XCircle } from 'lucide-react';
+import { AlertTriangle, Copy, Plus, Trash2, Loader2, Image, Globe, Mail, User, Link2, ShieldCheck, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   OnchainProfileData,
@@ -29,7 +29,6 @@ import {
 } from '@/lib/iota/vanityProfile';
 import { IdentityPanel } from '@/components/identity/IdentityPanel';
 import { useIotaWallet } from '@/contexts/IotaWalletContext';
-import { useVanityVerification } from '@/hooks/useVanityVerification';
 import { ProfileDnsPanel } from '@/components/VanityBlueskyPanel';
 import { ProfileEditorSection } from '@/components/ProfileEditorSection';
 
@@ -63,21 +62,14 @@ export function IotaProfileEditModal({
   open,
   onClose,
   iotaName,
-  nameObjectId,
   currentProfile,
-  linkedEvmAddress,
   onProfileUpdated,
 }: IotaProfileEditModalProps) {
   const [isPending, setIsPending] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('profile');
   const { address: iotaWalletAddress } = useIotaWallet();
   const [lastSaveResult, setLastSaveResult] = useState<{ ipfsCid: string; gatewayUrl: string } | null>(null);
-  const vanityVerification = useVanityVerification();
 
-  // Detect if current profile is NOT a .vanity.iota subdomain
-  const isVanityIotaSubdomain = iotaName.toLowerCase().endsWith('.vanity.iota');
-  const showVanitySection = !isVanityIotaSubdomain && !!linkedEvmAddress;
-  
   // Form state
   const [avatarUrl, setAvatarUrl] = useState('');
   const [headerUrl, setHeaderUrl] = useState('');
@@ -104,7 +96,6 @@ export function IotaProfileEditModal({
       setLinks([]);
     }
     setLastSaveResult(null);
-    vanityVerification.reset();
   }, [currentProfile, open]);
 
   // Track dirty state by comparing current snapshot against the profile baseline
@@ -241,16 +232,12 @@ export function IotaProfileEditModal({
 
   return (
     <div
-      className="fixed left-0 right-0 top-[38px] bottom-[120px] md:bottom-[140px] z-[9999] flex items-start justify-center px-3 pt-3 sm:pt-6 animate-fade-in pointer-events-none"
+      className="fixed left-[2px] right-[2px] top-[38px] bottom-[38px] z-[9999] overflow-y-auto overscroll-contain bg-background"
       role="dialog"
       aria-modal="true"
       aria-label="Edit Profile"
     >
-      <div
-        className="absolute inset-0 bg-background/75 backdrop-blur-sm pointer-events-auto"
-        onClick={() => requestClose()}
-      />
-      <div className="profile-editor profile-editor-panel relative w-full max-w-2xl max-h-full rounded-3xl border flex flex-col overflow-hidden pointer-events-auto">
+      <div className="profile-editor profile-editor-page relative min-h-full w-full pointer-events-auto">
         <button
           type="button"
           onClick={() => requestClose()}
@@ -287,7 +274,7 @@ export function IotaProfileEditModal({
           </div>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col">
           <div className="shrink-0 px-4 pb-3 pt-1 sm:px-5">
             <TabsList className="profile-editor-tabs grid h-[46px] w-full grid-cols-3 gap-1 rounded-full bg-muted/45 p-1">
               <TabsTrigger value="profile" className="profile-editor-tab h-full gap-1.5 rounded-full px-2 text-[13px] font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md">
@@ -305,8 +292,8 @@ export function IotaProfileEditModal({
             </TabsList>
           </div>
 
-          <TabsContent value="profile" className="mt-0 flex min-h-0 flex-1 flex-col">
-            <div className="profile-editor-scroll flex-1 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <TabsContent value="profile" className="mt-0 flex flex-col">
+            <div className="profile-editor-scroll" style={{ WebkitOverflowScrolling: 'touch' }}>
               <div className="space-y-4 px-4 pb-5 pt-1 sm:px-5">
                 {lastSaveResult && (
                   <div className="profile-editor-status items-center" data-tone="success">
@@ -482,139 +469,7 @@ export function IotaProfileEditModal({
                   )}
                 </ProfileEditorSection>
 
-                {showVanitySection && (
-                  <ProfileEditorSection
-                    title="Unstoppable .vanity"
-                    description="Verify your .vanity domain to claim a matching .vanity.iota subdomain — gasless and free."
-                    icon={<ShieldCheck className="h-4 w-4" />}
-                  >
-                    <div className="space-y-2.5">
-                      {vanityVerification.step === 'idle' && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-10 w-full rounded-xl border-primary/30 text-xs text-primary hover:bg-primary/10"
-                          onClick={() => vanityVerification.verifyOwnership(linkedEvmAddress!)}
-                        >
-                          <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
-                          Verify .vanity
-                        </Button>
-                      )}
 
-                      {vanityVerification.step === 'verifying' && (
-                        <div className="profile-editor-status items-center" data-tone="warning">
-                          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
-                          <span className="text-xs text-muted-foreground">Checking .vanity domains...</span>
-                        </div>
-                      )}
-
-                      {vanityVerification.step === 'verified' && vanityVerification.vanityDomains.length === 0 && (
-                        <div className="space-y-2.5">
-                          <div className="profile-editor-status" data-tone="warning">
-                            <XCircle className="h-4 w-4 shrink-0 text-primary" />
-                            <span className="text-xs text-muted-foreground">No .vanity domain found for your linked wallet</span>
-                          </div>
-                          <div className="grid grid-cols-2 gap-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-9 rounded-xl border-primary/30 text-xs text-primary hover:bg-primary/10"
-                              onClick={() => window.open('https://get.unstoppabledomains.com/vanity/', '_blank')}
-                            >
-                              <ExternalLink className="mr-1 h-3 w-3" />
-                              Get .vanity
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-9 rounded-xl text-xs"
-                              onClick={() => vanityVerification.verifyOwnership(linkedEvmAddress!)}
-                            >
-                              Verify Again
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-
-                      {vanityVerification.step === 'verified' && vanityVerification.vanityDomains.length > 0 && (
-                        <div className="space-y-2.5">
-                          {vanityVerification.vanityDomains.map((domain) => {
-                            const prefix = domain.replace(/\.vanity$/i, '');
-                            return (
-                              <div key={domain} className="profile-editor-status items-center" data-tone="success">
-                                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                                <div className="min-w-0 flex-1">
-                                  <p className="truncate text-xs font-medium text-foreground">{domain}</p>
-                                  <p className="text-[10px] text-muted-foreground">→ {prefix}.vanity.iota</p>
-                                </div>
-                                <Button
-                                  size="sm"
-                                  className="h-8 rounded-lg px-3 text-xs"
-                                  onClick={() => {
-                                    if (iotaWalletAddress) {
-                                      vanityVerification.mintSubdomain(domain, iotaWalletAddress, linkedEvmAddress!);
-                                    } else {
-                                      toast.error('Please connect your IOTA wallet');
-                                    }
-                                  }}
-                                >
-                                  Mint
-                                </Button>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {vanityVerification.step === 'minting' && (
-                        <div className="profile-editor-status items-center" data-tone="warning">
-                          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
-                          <span className="text-xs text-muted-foreground">Minting .vanity.iota subdomain (gas-free)...</span>
-                        </div>
-                      )}
-
-                      {vanityVerification.step === 'minted' && vanityVerification.mintedDomain && (
-                        <div className="space-y-2.5">
-                          <div className="profile-editor-status" data-tone="success">
-                            <CheckCircle2 className="h-4 w-4 shrink-0" />
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-medium">{vanityVerification.mintedDomain.fullName} claimed!</p>
-                              <p className="text-[10px] text-muted-foreground">Sponsored · Gas-free</p>
-                            </div>
-                          </div>
-                          {vanityVerification.mintedDomain.profileUrl && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-9 w-full rounded-xl border-primary/30 text-xs text-primary hover:bg-primary/10"
-                              onClick={() => window.open(vanityVerification.mintedDomain!.profileUrl, '_blank')}
-                            >
-                              <ExternalLink className="mr-1 h-3 w-3" />
-                              View Profile
-                            </Button>
-                          )}
-                        </div>
-                      )}
-
-                      {vanityVerification.step === 'error' && (
-                        <div className="space-y-2.5">
-                          <div className="profile-editor-status" data-tone="error">
-                            <XCircle className="h-4 w-4 shrink-0" />
-                            <span className="text-xs">{vanityVerification.error}</span>
-                          </div>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-9 w-full rounded-xl text-xs"
-                            onClick={() => vanityVerification.reset()}
-                          >
-                            Try Again
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  </ProfileEditorSection>
-                )}
               </div>
             </div>
 
@@ -639,15 +494,15 @@ export function IotaProfileEditModal({
             </div>
           </TabsContent>
 
-          <TabsContent value="identity" className="mt-0 flex min-h-0 flex-1 flex-col">
-            <div className="profile-editor-scroll flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 sm:px-5" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
+          <TabsContent value="identity" className="mt-0 flex flex-col">
+            <div className="profile-editor-scroll px-4 pb-5 pt-1 sm:px-5" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
               <IdentityPanel
                 iotaName={iotaName}
                 walletAddress={iotaWalletAddress || ''}
               />
             </div>
           </TabsContent>
-          <TabsContent value="dns" className="profile-editor-scroll mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 sm:px-5">
+          <TabsContent value="dns" className="profile-editor-scroll mt-0 px-4 pb-5 pt-1 sm:px-5">
             <ProfileDnsPanel />
           </TabsContent>
         </Tabs>

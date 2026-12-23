@@ -148,3 +148,9 @@
 - [x] Remove the extra right-panel heading and domain chip; place the existing feed below the left identity card.
 - [x] Replace nested desktop scrolling with one page scroll; preserve phone layout and page frame.
 - [x] Verify desktop scrolling, all six sections, feed filtering, both themes and unchanged phone layout; all 69 tests pass.
+
+# Full-page editor and name redirects
+- [x] Expand Edit Profile within the header/footer/gold frame with one scroll and remove Unstoppable claiming.
+- [x] Add collapsible Handle and URL redirect options with owner-approved saves and default restoration.
+- [x] Test editor on phone/desktop and redirect security, defaults and Bluesky coexistence.
+- [ ] Activate updated Cloudflare name forwarding after Reon approves the specific update.

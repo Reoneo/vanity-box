@@ -408,6 +408,15 @@
     .feed-post, .feed-filter, .feed-post-source, button.feed-post-stat { transition: none; }
   }
   /* Edit Profile window frame */
+  .profile-editor-page { padding-bottom: 28px; }
+  .profile-editor-page > .profile-editor-header,
+  .profile-editor-page > [data-slot='tabs'] { width: 100%; }
+  .profile-editor-page .profile-editor-scroll { overflow: visible; }
+  @media (min-width: 768px) {
+    .profile-editor-page { padding: 16px max(24px, calc((100% - 1080px) / 2)) 48px; }
+    .profile-editor-page .profile-editor-title { font-size: 24px; }
+    .profile-editor-page .profile-editor-section-content { padding: 20px; }
+  }
   .profile-editor-header {
     position: relative;
     flex-shrink: 0;

@@ -27,9 +27,9 @@ vi.mock('@/lib/vanityBluesky.functions', () => ({
 }));
 
 const holder = `0x${'ab'.repeat(20)}`;
-function openPanel() {
+function openPanel(mode: 'handle' | 'redirect' = 'handle') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={client}><VanityBlueskyPanel /></QueryClientProvider>);
+  return render(<QueryClientProvider client={client}><VanityBlueskyPanel mode={mode} /></QueryClientProvider>);
 }
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 describe('passkey DNS panel', () => {
@@ -84,6 +84,28 @@ describe('passkey DNS panel', () => {
     expect(mocks.collection).toHaveBeenCalledWith({ data: { address: holder, cursor: null } });
     expect(mocks.wallet.openModal).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Verify' })).toBeInTheDocument();
+  });
+  it('confirms a custom destination with the linked passkey and no Ethereum reconnection', async () => {
+    mocks.iota.connectionSource = 'passkey'; mocks.wallet.isConnected = false; mocks.wallet.address = null;
+    mocks.collection.mockResolvedValue({ names: ['mrs.vanity'], cursor: null });
+    mocks.approve.mockResolvedValue({ iotaAddress: mocks.iota.address, credential: { signature: 'approved' } });
+    const fetcher = vi.fn(async (url: string, options?: RequestInit) => {
+      if (url.includes('/get-iota-linked-evm')) return Response.json({ success: true, evmAddress: holder });
+      if (options?.method === 'POST') return Response.json({ ok: true });
+      return Response.json({ ok: true, enabled: true, target: null });
+    });
+    vi.stubGlobal('fetch', fetcher); openPanel('redirect');
+    await screen.findByLabelText('Website destination');
+    await waitFor(() => expect(screen.getByLabelText('Website destination')).toBeEnabled());
+    fireEvent.change(screen.getByLabelText('Website destination'), { target: { value: 'Google.com' } });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save redirect' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Save redirect' }));
+    expect(screen.getByRole('group', { name: 'Confirm redirect' })).toHaveTextContent('https://google.com/');
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Confirm redirect' })));
+    expect(mocks.approve).toHaveBeenCalledWith(expect.stringContaining('Destination: https://google.com/'), mocks.iota.address);
+    const write = fetcher.mock.calls.find(([url, options]) => url.endsWith('/bluesky/redirect') && options?.method === 'POST');
+    expect(JSON.parse(String(write?.[1]?.body))).toMatchObject({ name: 'mrs.vanity', target: 'https://google.com/', passkey: { iotaAddress: mocks.iota.address } });
+    expect(mocks.wallet.openModal).not.toHaveBeenCalled(); expect(mocks.sign).not.toHaveBeenCalled();
   });
   it('shows an unlinked IOTA session honestly without opening WalletConnect or a collection', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ success: false, evmAddress: null })));

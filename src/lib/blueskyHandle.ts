@@ -59,3 +59,27 @@ export function linkMessage({ label, did, address, issuedAt }: LinkRequest): str
     `Time: ${issuedAt}`,
   ].join("\n");
 }
+
+/** Only public web destinations; reject credentials, local hosts and forwarding loops. */
+export function redirectTarget(input: string): string | null {
+  const clean = input.trim();
+  if (!clean || clean.length > 2048 || clean.startsWith('/') || /[\s\\]/.test(clean)) return null;
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(clean) ? clean : `https://${clean}`);
+    const host = url.hostname.toLowerCase();
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.port ||
+      !host.includes('.') || host.endsWith('.localhost') || host.endsWith('.local') ||
+      /^[\d.]+$/.test(host) || host.includes(':') || host.endsWith('.vanity.box')) return null;
+    return url.href;
+  } catch { return null; }
+}
+
+export function defaultNameRedirect(label: string, path = '/', search = ''): string {
+  return `https://vanity.box/${label}.vanity${path === '/' ? '' : path}${search}`;
+}
+
+export function redirectMessage({ label, target, address, issuedAt }: { label: string; target: string | null; address: string; issuedAt: string }): string {
+  return ['vanity.box: change a .vanity name redirect', '', `Name: ${label}.vanity`,
+    `Address: ${handleFor(label)}`, `Destination: ${target ?? 'default profile'}`,
+    `Wallet: ${address.toLowerCase()}`, `Time: ${issuedAt}`].join('\n');
+}

@@ -129,6 +129,17 @@ describe(".vanity names as Bluesky handles", () => {
     expect(await (await check(env)).text()).toBe(DID);
   });
 
+  it('uses linked passkey approval for redirects without reconnecting the holder', async () => {
+    const { redirectMessage } = await import('../src/lib/blueskyHandle.ts');
+    const env = fakeEnv(); const wallet = passkeyWallet();
+    const issuedAt = new Date().toISOString(); const address = holder.address;
+    const message = redirectMessage({ label: 'mrs', target: 'https://google.com/', address, issuedAt });
+    const request = () => new Request('https://id.vanity.box/bluesky/redirect', { method: 'POST', body: JSON.stringify({ name: 'mrs.vanity', target: 'https://google.com/', address, issuedAt, passkey: { iotaAddress: wallet.iotaAddress, credential: wallet.approve(message) } }) });
+    expect((await blueskyRoute(request(), env, { ...deps, linkedWallet: async () => null })).status).toBe(403);
+    expect((await blueskyRoute(request(), env, { ...deps, linkedWallet: async () => address.toLowerCase() })).status).toBe(200);
+    expect((await blueskyRoute(new Request('https://mrs.vanity.box/'), env, deps)).headers.get('location')).toBe('https://google.com/');
+  });
+
   it("refuses a passkey wallet that is linked to another wallet or to none", async () => {
     const env = fakeEnv();
     expect((await sendPasskey(env, passkeyWallet(), { linked: stranger.address.toLowerCase() })).status).toBe(403);
@@ -164,5 +175,55 @@ describe(".vanity names as Bluesky handles", () => {
     expect((await check(env)).status).toBe(404);
     expect(await (await withReal({ iotaAddress, signature }, address.toLowerCase())).json()).toMatchObject({ ok: true, did: DID });
     expect(await (await check(env)).text()).toBe(DID);
+  });
+});
+
+describe('owner-controlled website redirects', () => {
+  async function redirect(env, account, target, extra = {}) {
+    const { redirectMessage } = await import('../src/lib/blueskyHandle.ts');
+    const issuedAt = extra.issuedAt ?? new Date().toISOString();
+    const address = account.address;
+    const signature = await account.signMessage({ message: redirectMessage({ label: 'mrs', target, address, issuedAt }) });
+    return blueskyRoute(new Request('https://id.vanity.box/bluesky/redirect', { method: 'POST', body: JSON.stringify({ name: 'mrs.vanity', target, address, issuedAt, signature, ...extra }) }), env, deps);
+  }
+  const open = (env, more = {}) => blueskyRoute(new Request('https://mrs.vanity.box/'), env, { ...deps, ...more });
+  it('keeps normal profile forwarding as the default', async () => {
+    const answer = await open(fakeEnv());
+    expect(answer.status).toBe(302);
+    expect(answer.headers.get('location')).toBe('https://vanity.box/mrs.vanity');
+  });
+  it('saves the holder destination without altering Bluesky and restores the default', async () => {
+    const env = fakeEnv();
+    await send(env, holder);
+    expect((await redirect(env, holder, 'https://google.com/')).status).toBe(200);
+    expect((await open(env)).headers.get('location')).toBe('https://google.com/');
+    expect(await (await check(env)).text()).toBe(DID);
+    expect((await redirect(env, holder, null, { issuedAt: new Date(Date.now() + 1).toISOString() })).status).toBe(200);
+    expect((await open(env)).headers.get('location')).toBe('https://vanity.box/mrs.vanity');
+    expect(await (await check(env)).text()).toBe(DID);
+  });
+  it('refuses non-holders, altered destinations, expired and replayed approvals', async () => {
+    const env = fakeEnv();
+    expect((await redirect(env, stranger, 'https://google.com/')).status).toBe(403);
+    const { redirectMessage } = await import('../src/lib/blueskyHandle.ts');
+    const issuedAt = new Date().toISOString();
+    const signature = await holder.signMessage({ message: redirectMessage({ label: 'mrs', target: 'https://google.com/', address: holder.address, issuedAt }) });
+    expect((await redirect(env, holder, 'https://example.com/', { signature, issuedAt })).status).toBe(401);
+    expect((await redirect(env, holder, 'https://google.com/', { issuedAt: new Date(Date.now() - 360000).toISOString() })).status).toBe(400);
+    expect((await redirect(env, holder, 'https://google.com/', { issuedAt })).status).toBe(200);
+    expect((await redirect(env, holder, 'https://google.com/', { issuedAt })).status).toBe(409);
+  });
+  it('stops using a former holder destination after transfer', async () => {
+    const env = fakeEnv();
+    await redirect(env, holder, 'https://google.com/');
+    expect((await open(env, { ownerOf: async () => stranger.address.toLowerCase() })).headers.get('location')).toBe('https://vanity.box/mrs.vanity');
+  });
+  it('refuses unsafe URLs and name-address loops', async () => {
+    const { redirectTarget } = await import('../src/lib/blueskyHandle.ts');
+    expect(redirectTarget('Google.com')).toBe('https://google.com/');
+    for (const target of ['javascript:alert(1)', 'https://user:password@example.com', 'http://127.0.0.1', 'http://localhost', 'https://mrs.vanity.box', 'https://a.local', '//evil.com', 'https://example.com\\@evil.com']) {
+      expect(redirectTarget(target)).toBeNull();
+      expect((await redirect(fakeEnv(), holder, target)).status).toBe(400);
+    }
   });
 });

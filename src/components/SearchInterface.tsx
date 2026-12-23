@@ -2598,7 +2598,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
             {(() => { (window as any).__vanityIsEditOpen = showIotaEditModal; return null; })()}
 
             {/* Profile Dock - separate from profile container for proper z-index stacking */}
-            {web3BioProfile && !showMyIDs && !isProfileTransitionLoading && (
+            {web3BioProfile && !showMyIDs && !isProfileTransitionLoading && !showIotaEditModal && (
               <Dock
                 items={(() => {
                   const guard = (action: () => void) => {

@@ -67,3 +67,15 @@ if (!route) {
 } else if (route.script !== SCRIPT) {
   throw new Error(`${DID_ROUTE} is bound to ${route.script}; fix it by hand`);
 }
+
+
+// Name addresses use the same holder-approved store; www/id retain their
+// more-specific routes, and Bluesky's .well-known path stays independent.
+const NAME_ROUTE = '*.vanity.box/*';
+const nameRoute = routes.find((entry) => entry.pattern === NAME_ROUTE);
+if (!nameRoute) throw new Error('The existing wildcard name route was not found');
+if (nameRoute.script !== SCRIPT) {
+  if (nameRoute.script !== 'vanity-box-redirect') throw new Error('Unexpected wildcard name service; refusing to replace it');
+  await api(`/zones/${zone.id}/workers/routes/${nameRoute.id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pattern: NAME_ROUTE, script: SCRIPT }) });
+  console.log('updated name route', NAME_ROUTE);
+}
