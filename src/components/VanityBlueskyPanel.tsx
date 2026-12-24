@@ -94,13 +94,15 @@ function ConnectedPanel({ mode, address, preferredName, canSign, connectToSign, 
   const collection = useInfiniteQuery({
     queryKey: ['vanity-handle-collection', address.toLowerCase()], initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => readCollection({ data: { address, cursor: pageParam } }),
-    getNextPageParam: (page) => page.cursor ?? undefined, retry: false, staleTime: 60000,
+    getNextPageParam: (page) => page.cursor ?? undefined, retry: false,
+    staleTime: 0, gcTime: 0, refetchOnMount: 'always',
   });
   const names = [...new Set(collection.data?.pages.flatMap((p) => p.names) ?? [])];
   const status = useQuery({ queryKey: ['vanity-handle-status', name], queryFn: () => readStatus({ data: { name: name || null } }), retry: false, staleTime: 30000 });
   useEffect(() => {
-    if (!name && names.length) setName(names.includes(preferredName?.toLowerCase() ?? '') ? preferredName!.toLowerCase() : names[0]!);
-  }, [name, preferredName, names.join('|')]);
+    if (collection.isFetching || collection.isError) return;
+    if (!names.includes(name)) setName(names.includes(preferredName?.toLowerCase() ?? '') ? preferredName!.toLowerCase() : names[0] ?? '');
+  }, [name, preferredName, names.join('|'), collection.isFetching, collection.isError]);
   useEffect(() => { setError(null); setVerified(null); setRemoveConfirm(false); }, [name]);
 
   const approve = async (message: string) => {
@@ -118,7 +120,7 @@ function ConnectedPanel({ mode, address, preferredName, canSign, connectToSign, 
   const enabled = status.data?.enabled === true;
   const savedDid = status.data?.did ?? null;
   const act = async (remove = false) => {
-    if (!enabled || !names.includes(name)) return;
+    if (!enabled || !names.includes(name) || collection.isFetching || collection.isError) return;
     // A linked IOTA wallet approves by itself (passkey on the device, or its own signature); no other wallet has to connect.
     if (!canSign && !iotaAddress) { connectToSign(); return; }
     setPending(true); setError(null); setVerified(null);
@@ -170,7 +172,7 @@ function ConnectedPanel({ mode, address, preferredName, canSign, connectToSign, 
         <Label htmlFor="bluesky-name" className="text-xs font-medium">Domain</Label>
         {collection.isPending ? <div role="status" className="profile-editor-status"><Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" /><span>Loading your domain collection…</span></div> : null}
         {collection.isError ? <div role="alert" className="profile-editor-status" data-tone="error">{collection.error.message}</div> : null}
-        {names.length > 0 ? <Select value={name} onValueChange={setName} disabled={pending}>
+        {names.length > 0 ? <Select value={name} onValueChange={setName} disabled={pending || collection.isFetching || collection.isError}>
           <SelectTrigger id="bluesky-name" className="h-11"><SelectValue placeholder="Select a .vanity domain" /></SelectTrigger>
           <SelectContent className="z-[10050] rounded-xl">{names.map((n) => <SelectItem key={n} value={n} className="rounded-lg">{n}</SelectItem>)}</SelectContent>
         </Select> : !collection.isPending && !collection.isError ? <p className="profile-editor-subtle p-3 text-xs text-muted-foreground">No usable .vanity names found in this wallet{collection.hasNextPage ? ' on this page. Load more to continue.' : '.'}</p> : null}
@@ -209,7 +211,7 @@ function ConnectedPanel({ mode, address, preferredName, canSign, connectToSign, 
 
     {error ? <div role="alert" className="profile-editor-status break-words" data-tone="error">{error}</div> : null}
     {!canSign ? <p className="px-1 text-[11px] leading-relaxed text-muted-foreground">{passkey ? 'Verify asks for your passkey on this device. No wallet needs to connect.' : iotaAddress ? 'Verify asks your connected IOTA wallet to approve. No other wallet needs to connect.' : 'Verify asks your connected wallet to approve.'}</p> : null}
-    <Button className="h-11 w-full rounded-xl bg-primary font-semibold text-primary-foreground" disabled={!enabled || !name || !account.trim() || pending || collection.isError} onClick={() => void act()}>{pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}Verify</Button>
+    <Button className="h-11 w-full rounded-xl bg-primary font-semibold text-primary-foreground" disabled={!enabled || !names.includes(name) || !name || !account.trim() || pending || collection.isFetching || collection.isError} onClick={() => void act()}>{pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}Verify</Button>
 
     {(savedDid || verified) && enabled ? <ProfileEditorSection
       title={verified ? 'Public verification passed' : 'Saved Bluesky account'}
@@ -230,7 +232,7 @@ function ConnectedPanel({ mode, address, preferredName, canSign, connectToSign, 
 
 function RedirectPanel({ address, name, setName, names, collection, approve }: {
   address: string; name: string; setName: (name: string) => void; names: string[];
-  collection: { isPending: boolean; isError: boolean; error: Error | null; hasNextPage: boolean; isFetching: boolean; fetchNextPage: () => unknown };
+  collection: { isPending: boolean; isError: boolean; error: Error | null; hasNextPage: boolean; isFetching: boolean; fetchNextPage: () => unknown; refetch: () => unknown };
   approve: (message: string) => Promise<object>;
 }) {
   const [target, setTarget] = useState('');
@@ -247,6 +249,7 @@ function RedirectPanel({ address, name, setName, names, collection, approve }: {
   });
   useEffect(() => { setTarget(status.data?.target ?? ''); setError(null); setConfirm(false); }, [name, status.data?.target]);
   const save = async () => {
+    if (collection.isFetching || collection.isError || !names.includes(name)) return;
     const next = confirm === 'reset' ? null : redirectTarget(target);
     if (confirm !== 'reset' && !next) { setError('Enter a public website address, such as https://google.com.'); setConfirm(false); return; }
     setPending(true); setError(null);
@@ -262,10 +265,10 @@ function RedirectPanel({ address, name, setName, names, collection, approve }: {
     finally { setPending(false); }
   };
   return <div className="space-y-4">
-    <ProfileEditorSection title="Choose your .vanity domain" description="Your name opens its profile unless you save another destination." icon={<Globe2 className="h-4 w-4" />}>
+    <ProfileEditorSection title="Choose your .vanity domain" description="Your name opens its profile unless you save another destination." icon={<Globe2 className="h-4 w-4" />} action={<Button variant="ghost" size="icon" aria-label="Refresh domain collection" onClick={() => void collection.refetch()} disabled={collection.isFetching || pending}><RefreshCw className={`h-4 w-4 ${collection.isFetching ? 'animate-spin' : ''}`} /></Button>}>
       {collection.isPending ? <p role="status">Loading your domain collection…</p> : null}
       {collection.isError ? <p role="alert" className="text-sm text-destructive">{collection.error?.message}</p> : null}
-      {names.length ? <><Label htmlFor="redirect-name">Domain</Label><Select value={name} onValueChange={setName} disabled={pending}><SelectTrigger id="redirect-name" className="mt-2 h-11"><SelectValue /></SelectTrigger><SelectContent className="z-[10050]">{names.map(n => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent></Select></> : !collection.isPending && !collection.isError ? <p className="text-sm text-muted-foreground">No usable .vanity names found in this wallet.</p> : null}
+      {names.length ? <><Label htmlFor="redirect-name">Domain</Label><Select value={name} onValueChange={setName} disabled={pending || collection.isFetching || collection.isError}><SelectTrigger id="redirect-name" className="mt-2 h-11"><SelectValue /></SelectTrigger><SelectContent className="z-[10050]">{names.map(n => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent></Select></> : !collection.isPending && !collection.isError ? <p className="text-sm text-muted-foreground">No usable .vanity names found in this wallet.</p> : null}
       {collection.hasNextPage ? <Button variant="outline" disabled={collection.isFetching || pending} onClick={() => void collection.fetchNextPage()}>Load more domains</Button> : null}
     </ProfileEditorSection>
     {name ? <ProfileEditorSection title={handleFor(vanityLabel(name)!)} description="Bluesky verification stays active independently of this redirect." icon={<ExternalLink className="h-4 w-4" />}>
@@ -274,7 +277,7 @@ function RedirectPanel({ address, name, setName, names, collection, approve }: {
         {status.isError ? <div role="alert" className="profile-editor-status" data-tone="warning">{status.error.message}<Button variant="outline" size="sm" onClick={() => void status.refetch()}>Check again</Button></div> : null}
         <div className="profile-editor-field"><Label htmlFor="redirect-url">Website destination</Label><Input id="redirect-url" placeholder="https://google.com" value={target} onChange={e => setTarget(e.target.value)} disabled={pending || status.isPending} /><p className="text-xs text-muted-foreground">A website address without https:// will use HTTPS.</p></div>
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-        {!confirm ? <div className="flex flex-wrap gap-2"><Button disabled={pending || !status.data || !names.includes(name) || !target.trim()} onClick={() => { if (!redirectTarget(target)) setError('Enter a public website address, such as https://google.com.'); else { setError(null); setConfirm('save'); } }}>Save redirect</Button><Button variant="outline" disabled={pending || !status.data?.target || !names.includes(name)} onClick={() => setConfirm('reset')}>Use default profile</Button></div> : <div className="profile-editor-subtle space-y-3 p-4" role="group" aria-label="Confirm redirect"><p className="break-all text-sm">{handleFor(vanityLabel(name)!)} will open {confirm === 'reset' ? defaultNameRedirect(vanityLabel(name)!) : redirectTarget(target)}. This replaces its current destination.</p><div className="flex gap-2"><Button disabled={pending} onClick={() => void save()}>{pending ? 'Approving…' : 'Confirm redirect'}</Button><Button variant="outline" disabled={pending} onClick={() => setConfirm(false)}>Cancel</Button></div></div>}
+        {!confirm ? <div className="flex flex-wrap gap-2"><Button disabled={pending || collection.isFetching || collection.isError || !status.data || !names.includes(name) || !target.trim()} onClick={() => { if (!redirectTarget(target)) setError('Enter a public website address, such as https://google.com.'); else { setError(null); setConfirm('save'); } }}>Save redirect</Button><Button variant="outline" disabled={pending || collection.isFetching || collection.isError || !status.data?.target || !names.includes(name)} onClick={() => setConfirm('reset')}>Use default profile</Button></div> : <div className="profile-editor-subtle space-y-3 p-4" role="group" aria-label="Confirm redirect"><p className="break-all text-sm">{handleFor(vanityLabel(name)!)} will open {confirm === 'reset' ? defaultNameRedirect(vanityLabel(name)!) : redirectTarget(target)}. This replaces its current destination.</p><div className="flex gap-2"><Button disabled={pending || collection.isFetching || collection.isError || !names.includes(name)} onClick={() => void save()}>{pending ? 'Approving…' : 'Confirm redirect'}</Button><Button variant="outline" disabled={pending} onClick={() => setConfirm(false)}>Cancel</Button></div></div>}
       </div>
     </ProfileEditorSection> : null}
   </div>;

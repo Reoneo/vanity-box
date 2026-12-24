@@ -6,7 +6,7 @@ export async function fetchVanityNamePage(address: string, cursor: string | null
   const url = new URL(`https://api.unstoppabledomains.com/profile/user/${address.toLowerCase()}/domains`);
   url.searchParams.set('take', '100');
   if (cursor) url.searchParams.set('cursor', cursor);
-  const response = await fetch(url, { signal: signal ?? AbortSignal.timeout(15000) });
+  const response = await fetch(url, { cache: 'no-store', signal: signal ?? AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error('Your domain collection could not be loaded. Try again.');
   const page = await response.json();
   const next = page?.meta?.pagination;

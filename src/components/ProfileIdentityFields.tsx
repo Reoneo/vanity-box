@@ -16,7 +16,7 @@ export function PrimaryNameField({ address, value, onChange }: { address?: strin
   const names = useQuery({
     queryKey: ['primary-name-collection', address?.toLowerCase()],
     enabled: valid,
-    staleTime: 60000,
+    staleTime: 0, gcTime: 0, refetchOnMount: 'always',
     retry: false,
     queryFn: async () => {
       const found: string[] = [];
@@ -35,11 +35,11 @@ export function PrimaryNameField({ address, value, onChange }: { address?: strin
   if (names.isPending) return <p role="status" className="text-xs text-muted-foreground">Finding your .vanity names…</p>;
   if (names.isError) return <p role="alert" className="text-xs text-destructive">Your .vanity names could not be loaded. Close and reopen Edit Profile to try again.</p>;
   if (!names.data.length) return <p className="text-xs text-muted-foreground">Your linked wallet does not hold a .vanity name yet.</p>;
-  const options = value && !names.data.includes(value) ? [value, ...names.data] : names.data;
+  const options = names.data;
   return (
     <div className="profile-editor-field">
       <Label htmlFor="primary-name" className="text-xs font-medium">Primary name</Label>
-      <Select value={value || AUTO} onValueChange={(next) => onChange(next === AUTO ? '' : next)}>
+      <Select disabled={names.isFetching} value={options.includes(value) ? value : AUTO} onValueChange={(next) => onChange(next === AUTO ? '' : next)}>
         <SelectTrigger id="primary-name" className="h-11 text-sm"><SelectValue /></SelectTrigger>
         <SelectContent className="z-[10002]">
           <SelectItem value={AUTO}>Automatic (first name in your wallet)</SelectItem>

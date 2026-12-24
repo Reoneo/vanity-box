@@ -93,7 +93,8 @@ export function makeIotaDisplayProfile(args: {
     platform: 'iota',
     identity,
     iotaDomain: identity,
-    displayName: identity,
+    // A wallet is not a display name; let the card shorten it until its owned name resolves.
+    displayName: /^0x[a-f0-9]{64}$/i.test(identity) ? null : identity,
     address: ownerAddress || base?.address || null,
     avatar: avatar || base?.avatar || null,
     header: header || base?.header || null,

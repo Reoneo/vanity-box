@@ -162,3 +162,8 @@
 - [x] Primary .vanity name picker; wallet searches show it while the wallet holds it (rule tested).
 - [ ] Save a real colour and primary name from the owner's wallet, then publish; only the owner can do both.
 - [x] Colour is read from a fast lookup and applied before the profile appears; searched names show their owner's colour (checked with Mr.Vanity, Vanity.Box, Vanity.Iota and the wallet; other owners stay gold).
+
+# Dock profile name and fresh domain lists
+- [x] Correct raw wallet headings and show the owned name before its artwork finishes loading; checked the real linked wallet from the phone dock.
+- [x] Refresh owned names in Bluesky, URL redirect and the primary-name picker; discard removed selections.
+- [x] All 87 regression tests pass; real Mr.Vanity selection checked in both phone DNS tabs without writing changes.

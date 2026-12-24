@@ -33,6 +33,36 @@ function openPanel(mode: 'handle' | 'redirect' = 'handle') {
 }
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 describe('passkey DNS panel', () => {
+  it.each(['handle', 'redirect'] as const)('refreshes %s names and discards a transferred name', async (mode) => {
+    mocks.iota.connectionSource = 'passkey';
+    mocks.wallet.isConnected = false; mocks.wallet.address = null;
+    mocks.collection.mockResolvedValueOnce({ names: ['mrs.vanity'], cursor: null })
+      .mockResolvedValue({ names: ['mr.vanity'], cursor: null });
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => Response.json(
+      url.includes('get-iota-linked-evm') ? { success: true, evmAddress: holder } : { ok: true, enabled: true, target: null }
+    )));
+    openPanel(mode);
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveTextContent('mrs.vanity'));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh domain collection' }));
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveTextContent('mr.vanity'));
+    expect(screen.getByRole('combobox')).not.toHaveTextContent('mrs.vanity');
+    expect(mocks.collection).toHaveBeenCalledTimes(2);
+    expect(mocks.wallet.openModal).not.toHaveBeenCalled();
+  });
+  it('rechecks the collection when reopening another DNS tab', async () => {
+    mocks.wallet.isConnected = false; mocks.wallet.address = null;
+    mocks.collection.mockResolvedValueOnce({ names: ['mrs.vanity'], cursor: null })
+      .mockResolvedValue({ names: ['mr.vanity'], cursor: null });
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => Response.json(
+      url.includes('get-iota-linked-evm') ? { success: true, evmAddress: holder } : { ok: true, enabled: true, target: null }
+    )));
+    const panel = openPanel();
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveTextContent('mrs.vanity'));
+    panel.unmount();
+    openPanel('redirect');
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveTextContent('mr.vanity'));
+    expect(mocks.collection).toHaveBeenCalledTimes(2);
+  });
   it('verifies with the passkey of a linked wallet, never asking a wallet to connect', async () => {
     mocks.iota.connectionSource = 'passkey';
     const approval = { iotaAddress: mocks.iota.address, credential: { authenticatorData: 'a', clientDataJSON: 'c', signature: 's' } };

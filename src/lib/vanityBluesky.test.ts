@@ -42,6 +42,7 @@ describe('Vanity Bluesky public reads', () => {
     vi.stubGlobal('fetch', fetcher);
     expect(await fetchVanityNamePage(wallet, 'maleek.vanity')).toEqual({ names: ['mrs.vanity'], cursor: 'mrs.vanity' });
     expect(String(fetcher.mock.calls[0]?.[0])).toContain('cursor=maleek.vanity');
+    expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ cache: 'no-store' });
   });
   it('does not report old HTML or an unavailable worker as enabled', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>Profile</html>')));

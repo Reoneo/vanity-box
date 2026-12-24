@@ -982,6 +982,9 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     if (ensOverlay && (ensOverlay.identity === domain || domain !== primary)) return;
     let cancelled = false;
     const searchedWallet = activeSearchQueryRef.current;
+    // Show the verified owned name immediately; its avatar/header can hydrate afterwards.
+    setEnsOverlay({ identity: domain, displayName: domain, avatar: null, header: null, platform: 'unstoppable' });
+    setIotaOwnerAddress(searchedWallet);
     import('@/hooks/useProfileResolver').then(({ resolveProfileDirect }) => resolveProfileDirect(domain)).then(result => {
       if (cancelled || activeSearchQueryRef.current !== searchedWallet || !result.ok || !result.profile) return;
       const profile = result.profile;
@@ -995,7 +998,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
       setIotaOwnerAddress(searchedWallet);
     }).catch(() => {});
     return () => { cancelled = true; };
-  }, [nfts, linkedEvmAddress, ensOverlay, iotaOnchainProfile?.primaryName, iotaOnchainProfileLoading]);
+  }, [nfts, linkedEvmAddress, iotaOnchainProfile?.primaryName, iotaOnchainProfileLoading]);
 
   // The open profile's chosen colour tints the header, footer and border for every visitor.
   useEffect(() => {
@@ -1655,13 +1658,13 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
             setEnsResults([]);
             
             // Fetch EFP stats and NFTs
-            getEfpStats({ data: { address: normalizedAddress } }).then((efpData) => {
+            if (!isIotaAddr) getEfpStats({ data: { address: normalizedAddress } }).then((efpData) => {
               if (efpData) {
                 setEfpStats(efpData);
               }
             }).catch(() => {});
             
-            fetchNfts(normalizedAddress, undefined);
+            if (!isIotaAddr) fetchNfts(normalizedAddress, undefined);
           } else {
             setProfileLoadFailed(true);
             if (!resolverData?.notFound) toast.error("Profile lookup failed. Please try again.");
