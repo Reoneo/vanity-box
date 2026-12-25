@@ -2627,7 +2627,7 @@ export const ProfileCard = ({
                             {hasTalentData && (
                               <button
                                 onClick={() => setShowTalentModal(true)}
-                                className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]"
+                                className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]"
                               >
                                 <div className="flex items-center justify-between h-full">
                                   <div className="text-left flex-1 min-w-0 mr-3">
@@ -2644,7 +2644,7 @@ export const ProfileCard = ({
                             {hasPolymarketData && (
                               <button
                                 onClick={() => setShowPolymarketModal(true)}
-                                className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]"
+                                className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]"
                               >
                                 <div className="flex items-center justify-between h-full">
                                   <div className="text-left flex-1 min-w-0 mr-3">
@@ -2661,7 +2661,7 @@ export const ProfileCard = ({
                             {snapshot.data && (
                               <button
                                 onClick={() => setDesktopReputationCategory('snapshot')}
-                                className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]"
+                                className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]"
                               >
                                 <div className="flex items-center justify-between h-full">
                                   <div className="text-left flex-1 min-w-0 mr-3">
@@ -2673,7 +2673,7 @@ export const ProfileCard = ({
                               </button>
                             )}
                             {udBadgesLoading && udBadges.length === 0 && (
-                              <div className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black flex items-center justify-between">
+                              <div className="w-full h-16 px-5 rounded-2xl profile-action flex items-center justify-between">
                                 <span className="text-sm font-medium">Unstoppable Badges — Loading…</span>
                                 <Loader2 className="w-4 h-4 animate-spin" />
                               </div>
@@ -2681,7 +2681,7 @@ export const ProfileCard = ({
                             {udBadges.length > 0 && (
                               <button
                                 onClick={() => setDesktopReputationCategory('badges')}
-                                className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]"
+                                className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]"
                               >
                                 <div className="flex items-center justify-between h-full">
                                   <div className="text-left flex-1 min-w-0 mr-3">
@@ -2784,7 +2784,7 @@ export const ProfileCard = ({
                             )}
                             {/* POAPs Button */}
                             {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (poaps.length > 0 || (poapTotalCount ?? 0) > 0) && (
-                              <button onClick={() => setNftCategory('poaps')} className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
+                              <button onClick={() => setNftCategory('poaps')} className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
                                 <div className="flex items-center justify-between h-full">
                                   <div className="text-left flex-1 min-w-0 mr-3">
                                     <h4 className="font-medium text-black text-base">{renderCollectionLabel('POAPs')}</h4>
@@ -2804,7 +2804,7 @@ export const ProfileCard = ({
 
                             {/* OpenSea collections — promoted as individual top-level buttons (domain collections first) */}
                             {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (!isIotaProfile || !!linkedEvmAddress) && nftLoading && nfts.length === 0 && (
-                              <div className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black flex items-center justify-between">
+                              <div className="w-full h-16 px-5 rounded-2xl profile-action flex items-center justify-between">
                                 <span className="text-sm font-medium">OpenSea — Loading…</span>
                                 <Loader2 className="w-4 h-4 animate-spin" />
                               </div>
@@ -2813,7 +2813,7 @@ export const ProfileCard = ({
                               <button
                                 key={`os-${collection}`}
                                 onClick={() => { setNftCategory('opensea'); setExpandedCollection(collection); }}
-                                className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]"
+                                className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]"
                               >
                                 <div className="flex items-center justify-between h-full">
                                   <div className="text-left flex-1 min-w-0 mr-3">
@@ -2834,7 +2834,7 @@ export const ProfileCard = ({
 
                             {/* Magic Eden Button - show for IOTA profiles with linked EVM */}
                             {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (!isIotaProfile || !!linkedEvmAddress) && (magicEdenLoading || magicEdenNfts.length > 0) && (
-                              <button onClick={() => setNftCategory('magiceden')} className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
+                              <button onClick={() => setNftCategory('magiceden')} className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
                                 <div className="flex items-center justify-between h-full">
                                   <div className="text-left flex-1 min-w-0 mr-3">
                                     <h4 className="font-medium text-black text-base">EVM</h4>
@@ -2847,7 +2847,7 @@ export const ProfileCard = ({
 
                             {/* World Chain Button - show for IOTA profiles with linked EVM */}
                             {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (!isIotaProfile || !!linkedEvmAddress) && (worldchainNftsLoading || worldchainNftCount > 0) && (
-                              <button onClick={() => setNftCategory('worldchain')} className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
+                              <button onClick={() => setNftCategory('worldchain')} className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
                                 <div className="flex items-center justify-between h-full">
                                   <div className="text-left flex-1 min-w-0 mr-3">
                                     <h4 className="font-medium text-black text-base">World Chain</h4>
@@ -2860,7 +2860,7 @@ export const ProfileCard = ({
 
                             {/* Hyperliquid Button - show for IOTA profiles with linked EVM */}
                             {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (!isIotaProfile || !!linkedEvmAddress) && (web3BioProfile?.hlDomain || hlNfts.length > 0) && (
-                              <button onClick={() => setNftCategory('hyperliquid')} className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
+                              <button onClick={() => setNftCategory('hyperliquid')} className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
                                 <div className="flex items-center justify-between h-full">
                                   <div className="text-left flex-1 min-w-0 mr-3">
                                     <h4 className="font-medium text-black text-base">Hyperliquid</h4>
@@ -3131,7 +3131,7 @@ export const ProfileCard = ({
                               ) : (
                                 <div className="space-y-2">
                                   {Object.entries(openSeaGroupedNfts).map(([collection, collectionNfts]: [string, any[]]) => (
-                                    <button key={collection} onClick={() => setExpandedCollection(collection)} className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
+                                    <button key={collection} onClick={() => setExpandedCollection(collection)} className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
                                       <div className="flex items-center justify-between h-full">
                                         <div className="text-left flex-1 min-w-0 mr-3">
                                           <h4 className="font-medium text-black text-base truncate">{renderCollectionLabel(collection)}</h4>
@@ -3162,7 +3162,7 @@ export const ProfileCard = ({
                               ) : (
                                 <div className="space-y-2">
                                   {Object.entries(magicEdenGroupedNfts).map(([collection, collectionNfts]: [string, any[]]) => (
-                                    <button key={collection} onClick={() => setExpandedCollection(collection)} className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
+                                    <button key={collection} onClick={() => setExpandedCollection(collection)} className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98]">
                                       <div className="flex items-center justify-between h-full">
                                         <div className="text-left flex-1 min-w-0 mr-3">
                                           <h4 className="font-medium text-black text-base truncate">{renderCollectionLabel(collection)}</h4>
@@ -3399,7 +3399,7 @@ export const ProfileCard = ({
                             <button
                               key={btn.title}
                               onClick={btn.enabled ? btn.onClick : () => toast(`No ${btn.title.toLowerCase()} data available for this profile`)}
-                              className={`dock-item py-2 px-3 rounded-xl text-sm font-semibold whitespace-nowrap text-[#D4AF37] w-full ${btn.enabled ? '' : 'dock-item-empty opacity-70'}`}
+                              className={`dock-item py-2 px-3 rounded-xl text-sm font-semibold whitespace-nowrap text-(--profile-accent) w-full ${btn.enabled ? '' : 'dock-item-empty opacity-70'}`}
                               style={{ height: 'auto' }}
                             >
                               {btn.title}
@@ -3620,7 +3620,7 @@ export const ProfileCard = ({
                       {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (poaps.length > 0 || (poapTotalCount ?? 0) > 0) && (
                         <button
                           onClick={() => setNftCategory('poaps')}
-                          className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
+                          className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
                         >
                           <div className="flex items-center justify-between h-full">
                             <div className="text-left flex-1 min-w-0 mr-3">
@@ -3641,13 +3641,13 @@ export const ProfileCard = ({
 
                       {/* OpenSea collections — promoted as individual top-level buttons (domain collections first) */}
                       {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (!isIotaProfile || !!linkedEvmAddress) && nftLoading && nfts.length === 0 && (
-                        <div className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black flex items-center justify-between">
+                        <div className="w-full h-16 px-5 rounded-2xl profile-action flex items-center justify-between">
                           <span className="text-sm font-medium">OpenSea — Loading…</span>
                           <Loader2 className="w-4 h-4 animate-spin" />
                         </div>
                       )}
                       {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (!isIotaProfile || !!linkedEvmAddress) && openseaAttempted && nfts.length === 0 && openseaHasErrors && (
-                        <div className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black flex items-center justify-center">
+                        <div className="w-full h-16 px-5 rounded-2xl profile-action flex items-center justify-center">
                           <span className="text-sm text-black/70">OpenSea unavailable</span>
                         </div>
                       )}
@@ -3659,7 +3659,7 @@ export const ProfileCard = ({
                             setExpandedCollection(collection);
                             onEnsureOpenSeaNfts?.();
                           }}
-                          className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
+                          className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
                         >
                           <div className="flex items-center justify-between h-full">
                             <div className="text-left flex-1 min-w-0 mr-3">
@@ -3682,7 +3682,7 @@ export const ProfileCard = ({
                       {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (!isIotaProfile || !!linkedEvmAddress) && (magicEdenLoading || magicEdenNfts.length > 0) && (
                         <button
                           onClick={() => setNftCategory('magiceden')}
-                          className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
+                          className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
                         >
                           <div className="flex items-center justify-between h-full">
                             <div className="text-left flex-1 min-w-0 mr-3">
@@ -3709,7 +3709,7 @@ export const ProfileCard = ({
                       {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (!isIotaProfile || !!linkedEvmAddress) && (worldchainNftsLoading || worldchainNftCount > 0) && (
                         <button
                           onClick={() => setNftCategory('worldchain')}
-                          className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
+                          className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
                         >
                           <div className="flex items-center justify-between h-full">
                             <div className="text-left flex-1 min-w-0 mr-3">
@@ -3741,7 +3741,7 @@ export const ProfileCard = ({
                       {(nftChainFilter === 'all' || nftChainFilter === 'evm') && (!isIotaProfile || !!linkedEvmAddress) && (web3BioProfile?.hlDomain || hlNfts.length > 0) && (
                         <button
                           onClick={() => setNftCategory('hyperliquid')}
-                          className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
+                          className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation"
                         >
                           <div className="flex items-center justify-between h-full">
                             <div className="text-left flex-1 min-w-0 mr-3">
@@ -3947,7 +3947,7 @@ export const ProfileCard = ({
                     ) : (
                       <div className="space-y-2 max-w-lg mx-auto">
                         {Object.entries(openSeaGroupedNfts).map(([collection, collectionNfts]: [string, any[]]) => (
-                          <button key={collection} onClick={() => setExpandedCollection(collection)} className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation">
+                          <button key={collection} onClick={() => setExpandedCollection(collection)} className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation">
                             <div className="flex items-center justify-between h-full">
                               <div className="text-left flex-1 min-w-0 mr-3">
                                 <h4 className="font-medium text-black text-base truncate">{renderCollectionLabel(collection)}</h4>
@@ -4000,7 +4000,7 @@ export const ProfileCard = ({
                     ) : (
                       <div className="space-y-2 max-w-lg mx-auto">
                         {Object.entries(magicEdenGroupedNfts).map(([collection, collectionNfts]: [string, any[]]) => (
-                          <button key={collection} onClick={() => setExpandedCollection(collection)} className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation">
+                          <button key={collection} onClick={() => setExpandedCollection(collection)} className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation">
                             <div className="flex items-center justify-between h-full">
                               <div className="text-left flex-1 min-w-0 mr-3">
                                 <h4 className="font-medium text-black text-base truncate">{renderCollectionLabel(collection)}</h4>
@@ -4648,7 +4648,7 @@ export const ProfileCard = ({
                         <button
                           key={collection}
                           onClick={() => setExpandedCollection(collection)}
-                          className="w-full h-16 px-5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F4E4BC] text-black transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation shrink-0"
+                          className="w-full h-16 px-5 rounded-2xl profile-action transition-all duration-300 hover:shadow-lg hover:brightness-105 active:scale-[0.98] touch-action-manipulation shrink-0"
                         >
                           <div className="flex items-center justify-between h-full">
                             <div className="text-left flex-1 min-w-0 mr-3">

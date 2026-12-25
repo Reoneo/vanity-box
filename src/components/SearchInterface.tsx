@@ -2351,7 +2351,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
               <Dock
                 items={[
                   {
-                    icon: <Home className="w-6 h-6 text-[#D4AF37]" />,
+                    icon: <Home className="w-6 h-6 text-(--profile-accent)" />,
                     label: 'Home',
                     onClick: () => {
                       // Clear everything and go home
@@ -2370,7 +2370,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                     isActive: false,
                   },
                   {
-                    icon: <ArrowLeft className="w-6 h-6 text-[#D4AF37]" />,
+                    icon: <ArrowLeft className="w-6 h-6 text-(--profile-accent)" />,
                     label: 'Back',
                     onClick: handleBackToResults,
                     isActive: false,
@@ -2658,7 +2658,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   return [
                   // Back to the profile this one was opened from (a commenter, or a search made on a profile)
                   ...(backProfile ? [{
-                    icon: <ArrowLeft className="w-6 h-6 text-[#D4AF37]" />,
+                    icon: <ArrowLeft className="w-6 h-6 text-(--profile-accent)" />,
                     label: 'Back',
                     onClick: (e: React.MouseEvent) => {
                       e.stopPropagation();
@@ -2671,7 +2671,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   }] : []),
                   // Only show Home button when viewing a profile (not on home page)
                   ...(web3BioProfile ? [{
-                    icon: <Home className="w-6 h-6 text-[#D4AF37]" />,
+                    icon: <Home className="w-6 h-6 text-(--profile-accent)" />,
                     label: 'Home',
                     onClick: (e: React.MouseEvent) => {
                       e.stopPropagation();
@@ -2704,7 +2704,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   }] : []),
                   // Profile icon only once a wallet is connected
                   ...(walletAddress ? [{
-                    icon: <User className="w-6 h-6 text-[#D4AF37]" />,
+                    icon: <User className="w-6 h-6 text-(--profile-accent)" />,
                     label: t('profile'),
                     onClick: async () => {
 
@@ -2727,7 +2727,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   }] : []),
                   // Share the profile being viewed
                   {
-                    icon: <Share2 className="w-6 h-6 text-[#D4AF37]" />,
+                    icon: <Share2 className="w-6 h-6 text-(--profile-accent)" />,
                     label: 'Share',
                     onClick: () => window.dispatchEvent(new CustomEvent('vanity-share-profile')),
                     isActive: false,
@@ -2741,7 +2741,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                       walletAddress.toLowerCase() === iotaOwnerAddress.toLowerCase()) ||
                       (walletAddress && connectedWalletType === 'iota' &&
                       displayQuery && walletAddress.toLowerCase() === displayQuery.toLowerCase()) ? [{
-                     icon: <Pencil className="w-5 h-5 text-[#D4AF37]" />,
+                     icon: <Pencil className="w-5 h-5 text-(--profile-accent)" />,
                      label: 'Edit',
                      onClick: () => {
                        if (isIotaName(displayQuery) || connectedWalletType === 'iota') {
@@ -2757,14 +2757,14 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                    }] : []),
                   // Passkey icon — show when no wallet is connected, or when prompting to create a Vanity wallet
                   ...((!walletAddress || connectedWalletType === 'walletconnect' || vanityWalletPromptActive) ? [{
-                    icon: <Fingerprint className={`w-6 h-6 text-[#D4AF37] ${vanityWalletPromptActive ? 'animate-pulse drop-shadow-[0_0_12px_#D4AF37]' : ''}`} />,
+                    icon: <Fingerprint className={`w-6 h-6 text-(--profile-accent) ${vanityWalletPromptActive ? 'animate-pulse drop-shadow-[0_0_12px_var(--profile-accent)]' : ''}`} />,
                     label: 'Passkey',
                     onClick: () => setShowPasskeyModal(true),
                     isActive: showPasskeyModal || vanityWalletPromptActive,
                   }] : []),
                   // Search icon on far right
                   {
-                    icon: <Search className="w-6 h-6 text-[#D4AF37]" />,
+                    icon: <Search className="w-6 h-6 text-(--profile-accent)" />,
                     label: 'Search',
                     onClick: () => {
                       guard(() => setShowSearchBar(prev => !prev));
@@ -2773,7 +2773,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   },
                   // Back to top — only once the profile's section buttons have scrolled away
                   ...(profileScrolled ? [{
-                    icon: <ArrowUp className="w-6 h-6 text-[#D4AF37]" />,
+                    icon: <ArrowUp className="w-6 h-6 text-(--profile-accent)" />,
                     label: 'Back to top',
                     onClick: () => window.dispatchEvent(new CustomEvent('vanity-scroll-top')),
                     isActive: false,
@@ -3015,7 +3015,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   <Dock
                     items={[
                       {
-                        icon: <Home className="w-6 h-6 text-[#D4AF37]" />,
+                        icon: <Home className="w-6 h-6 text-(--profile-accent)" />,
                         label: 'Home',
                       onClick: () => {
                           // Clear all data when returning home from My IDs
@@ -3039,7 +3039,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                         isActive: false,
                       },
                       {
-                        icon: <User className="w-6 h-6 text-[#D4AF37]" />,
+                        icon: <User className="w-6 h-6 text-(--profile-accent)" />,
                         label: 'Profile',
                         onClick: () => {
                           if (!walletAddress) {
@@ -3053,7 +3053,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                         isActive: true,
                       },
                       {
-                        icon: <Search className="w-6 h-6 text-[#D4AF37]" />,
+                        icon: <Search className="w-6 h-6 text-(--profile-accent)" />,
                         label: 'Search',
                         onClick: () => {
                           if (!walletAddress) {
@@ -3080,7 +3080,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   items={[
                     // Only show Home button when NOT on homepage
                     ...(!isHomepage ? [{
-                      icon: <Home className="w-6 h-6 text-[#D4AF37]" />,
+                      icon: <Home className="w-6 h-6 text-(--profile-accent)" />,
                       label: 'Home',
                       onClick: () => {
                         // Clear search results and return to homepage
@@ -3100,7 +3100,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                       isActive: false,
                     }] : []),
                     ...(walletAddress ? [{
-                      icon: <User className="w-6 h-6 text-[#D4AF37]" />,
+                      icon: <User className="w-6 h-6 text-(--profile-accent)" />,
                       label: 'Profile',
                       onClick: async () => {
                         // For IOTA wallets, resolve .iota name first (same as profile dock)
@@ -3120,7 +3120,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                     }] : []),
                     // Only show Search button when NOT on homepage (homepage has its own search)
                     ...(!isHomepage ? [{
-                      icon: <Search className="w-6 h-6 text-[#D4AF37]" />,
+                      icon: <Search className="w-6 h-6 text-(--profile-accent)" />,
                       label: 'Search',
                       onClick: () => {
                         // Reset isSearchActive to show the modal-style search overlay
@@ -3130,7 +3130,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                       isActive: showSearchBar,
                     }] : []),
                     {
-                      icon: <Fingerprint className="w-6 h-6 text-[#D4AF37]" />,
+                      icon: <Fingerprint className="w-6 h-6 text-(--profile-accent)" />,
                       label: 'Passkey',
                       onClick: () => setShowPasskeyModal(true),
                       isActive: showPasskeyModal,

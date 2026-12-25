@@ -27,7 +27,13 @@ const Index = () => {
   const custom = frame.accent !== DEFAULT_FRAME.accent;
   const accentColor = custom ? frame.accent : isPoap ? "#B8B8E8" : frame.accent;
   const accentLight = custom ? frame.light : isPoap ? "#D0D0F0" : frame.light;
-  const frameInk = { "--frame-ink": frame.ink, "--frame-edge-ink": frame.edgeInk } as React.CSSProperties;
+  const frameInk = {
+    "--frame-ink": frame.ink,
+    "--frame-edge-ink": frame.edgeInk,
+    "--profile-accent": accentColor,
+    "--profile-accent-light": accentLight,
+    "--profile-button-ink": frame.edgeInk,
+  } as React.CSSProperties;
 
   // Listen for wallet connection events
   useEffect(() => {
