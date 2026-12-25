@@ -29,3 +29,20 @@ export function preferredOwnedUdName(nfts: Array<Record<string, any>>, primary?:
   const wanted = String(primary || '').trim().toLowerCase();
   return wanted && names.includes(wanted) ? wanted : names[0] ?? null;
 }
+
+/** Hold a raw IOTA wallet view until its linked owner's name has been selected, not its pictures. */
+export function walletNamePending(state: {
+  query: string;
+  resolvingWallet: boolean;
+  loadingProfile: boolean;
+  linkedWallet: string | null;
+  completedWallet: string | null;
+  ownedName: string | null;
+  displayedName: string | null;
+}): boolean {
+  if (!/^0x[a-f0-9]{64}$/i.test(state.query)) return false;
+  if (state.resolvingWallet || state.loadingProfile) return true;
+  if (!state.linkedWallet) return false;
+  return state.completedWallet !== state.linkedWallet.toLowerCase()
+    || (!!state.ownedName && state.displayedName !== state.ownedName);
+}

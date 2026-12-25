@@ -27,7 +27,7 @@ import { SiDiscord } from "react-icons/si";
 import { supabase } from "@/integrations/supabase/client";
 import { createPublicClient, http, isAddress, getAddress } from 'viem';
 import { isValidIotaAddress } from '@/lib/iota/client';
-import { preferredOwnedUdName } from '@/lib/linkedProfile';
+import { preferredOwnedUdName, walletNamePending } from '@/lib/linkedProfile';
 import { setProfileFrame } from '@/lib/profileFrame';
 import { savedFrameColor } from '@/lib/linkedFrame';
 import { mainnet } from 'viem/chains';
@@ -293,6 +293,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
   const [efpFollowingUsers, setEfpFollowingUsers] = useState<EFPUser[]>([]);
   const [nfts, setNfts] = useState<any[]>([]);
   const [nftLoading, setNftLoading] = useState(false);
+  const [identityNftsWallet, setIdentityNftsWallet] = useState<string | null>(null);
   const nftRequestsRef = useRef(new Set<string>());
   const [nftNextCursor, setNftNextCursor] = useState<string | null>(null);
   const [openseaAttempted, setOpenseaAttempted] = useState(false);
@@ -948,7 +949,17 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     profileRevealLoadingKey === activeSearchQueryRef.current ||
     (!activeSearchQueryRef.current && profileRevealLoadingKey === initialUrlProfile)
   );
-  const isProfileTransitionLoading = profileRevealLoading || (isLoading && !web3BioProfile) || isCrossChainProfilePending || framePending;
+  const ownedWalletName = preferredOwnedUdName(nfts, iotaOnchainProfile?.primaryName);
+  const identityPending = walletNamePending({
+    query: displayQuery,
+    resolvingWallet: isResolvingLinkedEvm,
+    loadingProfile: iotaOnchainProfileLoading,
+    linkedWallet: linkedEvmAddress,
+    completedWallet: identityNftsWallet,
+    ownedName: ownedWalletName,
+    displayedName: ensOverlay?.identity || null,
+  });
+  const isProfileTransitionLoading = profileRevealLoading || (isLoading && !web3BioProfile) || isCrossChainProfilePending || framePending || identityPending;
 
   useEffect(() => {
     if (profileRevealLoading && ensOverlay && iotaOnchainProfile && !iotaOnchainProfileLoading) {
@@ -1546,6 +1557,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     setNfts([]);
     setNftNextCursor(null);
     setOpenseaAttempted(false);
+    setIdentityNftsWallet(null);
     setPoapTokens([]);
     setPoapCount(0);
     setPoapTotalCount(0);
@@ -2142,7 +2154,10 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
       }
     } finally {
       nftRequestsRef.current.delete(requestKey);
-      if (activeSearchQueryRef.current === queryAtStart) setNftLoading(false);
+      if (activeSearchQueryRef.current === queryAtStart) {
+        if (!sanitizedNext) setIdentityNftsWallet(addressString.toLowerCase());
+        setNftLoading(false);
+      }
     }
   };
 
@@ -2383,7 +2398,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
           <>
             
             {/* Keep the same scene mounted through a failed lookup so it freezes in place. */}
-            {((isProfileTransitionLoading || profileLoadFailed) && !web3BioProfile && !ensOverlay) && !showMyIDs && (
+            {(isProfileTransitionLoading || (profileLoadFailed && !web3BioProfile && !ensOverlay)) && !showMyIDs && (
               <ProfileLoadingScreen failed={profileLoadFailed} />
             )}
             
@@ -2488,7 +2503,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
             )}
 
             {/* Profile Card - fixed positioning regardless of search bar */}
-            {web3BioProfile && !showMyIDs ? (
+            {web3BioProfile && !showMyIDs && !isProfileTransitionLoading ? (
               <div
                 className="fixed left-0 right-0 top-0 bottom-0 md:bottom-[140px] px-0 pt-0 flex flex-col z-[9997]"
               >

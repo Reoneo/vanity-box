@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test';
-import { firstOwnedUdName, preferredOwnedUdName } from './linkedProfile.ts';
+import { firstOwnedUdName, preferredOwnedUdName, walletNamePending } from './linkedProfile.ts';
 
 describe('linked wallet display identity', () => {
   it('uses the first owned UD domain, Mrs.Vanity, rather than an unrelated NFT', () => {
@@ -24,5 +24,27 @@ describe('linked wallet display identity', () => {
     expect(preferredOwnedUdName(nfts, 'sold.vanity')).toBe('mrs.vanity');
     expect(preferredOwnedUdName(nfts, null)).toBe('mrs.vanity');
     expect(preferredOwnedUdName([], 'sold.vanity')).toBeNull();
+  });
+});
+
+describe('wallet profile reveal', () => {
+  const ready = {
+    query: '0x' + 'a'.repeat(64), resolvingWallet: false, loadingProfile: false,
+    linkedWallet: '0x' + 'b'.repeat(40), completedWallet: '0x' + 'b'.repeat(40),
+    ownedName: 'mr.vanity', displayedName: 'mr.vanity',
+  };
+  it('never reveals a temporary wallet name before Mr.Vanity is selected', () => {
+    expect(walletNamePending({ ...ready, resolvingWallet: true })).toBe(true);
+    expect(walletNamePending({ ...ready, loadingProfile: true })).toBe(true);
+    expect(walletNamePending({ ...ready, completedWallet: null })).toBe(true);
+    expect(walletNamePending({ ...ready, displayedName: null })).toBe(true);
+    expect(walletNamePending(ready)).toBe(false);
+  });
+  it('reveals wallets without owned names after the lookup finishes', () => {
+    expect(walletNamePending({ ...ready, ownedName: null, displayedName: null })).toBe(false);
+    expect(walletNamePending({ ...ready, linkedWallet: null, completedWallet: null, ownedName: null, displayedName: null })).toBe(false);
+  });
+  it('does not hold named profiles for a raw-wallet lookup', () => {
+    expect(walletNamePending({ ...ready, query: 'mr.vanity', completedWallet: null, loadingProfile: true })).toBe(false);
   });
 });
