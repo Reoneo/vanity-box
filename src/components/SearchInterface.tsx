@@ -27,7 +27,7 @@ import { SiDiscord } from "react-icons/si";
 import { supabase } from "@/integrations/supabase/client";
 import { createPublicClient, http, isAddress, getAddress } from 'viem';
 import { isValidIotaAddress } from '@/lib/iota/client';
-import { preferredOwnedUdName, walletNamePending } from '@/lib/linkedProfile';
+import { preferredOwnedUdName, walletNamePending, linkedDetailsPending } from '@/lib/linkedProfile';
 import { setProfileFrame } from '@/lib/profileFrame';
 import { savedFrameColor } from '@/lib/linkedFrame';
 import { mainnet } from 'viem/chains';
@@ -373,20 +373,27 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     return normalized && isIotaName(normalized) ? normalized : null;
   };
 
+  // Share only a running request within this mounted view; never cache a finished IOTA profile.
+  const onchainRequestsRef = useRef(new Map<string, Promise<any>>());
   const fetchIotaOnchainProfile = async (rawName?: string | null): Promise<any | null> => {
     const normalizedName = normalizeIotaQuery(rawName);
     if (!normalizedName) return null;
 
-    const { data, error } = await supabase.functions.invoke("get-iota-onchain-profile", {
-      body: { name: normalizedName },
-    });
-
-    if (error) {
-      console.warn("[SearchInterface] get-iota-onchain-profile failed", { normalizedName, error });
-      return null;
-    }
-
-    return data;
+    const running = onchainRequestsRef.current.get(normalizedName);
+    if (running) return running;
+    const request = (async () => {
+      const { data, error } = await supabase.functions.invoke("get-iota-onchain-profile", {
+        body: { name: normalizedName },
+      });
+      if (error) {
+        console.warn("[SearchInterface] get-iota-onchain-profile failed", { normalizedName, error });
+        return null;
+      }
+      return data;
+    })();
+    onchainRequestsRef.current.set(normalizedName, request);
+    try { return await request; }
+    finally { onchainRequestsRef.current.delete(normalizedName); }
   };
 
   const fetchLinkedEvmFromDb = async (rawName?: string | null): Promise<any | null> => {
@@ -942,16 +949,21 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     setIsLoading(false);
   };
 
-  // "Pending" only while an overlay fetch is actually in flight — an overlay
-  // with no on-chain profile must not block the UI forever.
-  const isCrossChainProfilePending = !!ensOverlay && !iotaOnchainProfile && iotaOnchainProfileLoading && !showMyIDs;
+  // A named entry already has its final identity. Only native IOTA entries
+  // wait for linked details; a missing document must never block forever.
+  const isCrossChainProfilePending = linkedDetailsPending({
+    query: activeSearchQueryRef.current || initialUrlProfile || displayQuery,
+    hasOverlay: !!ensOverlay,
+    hasProfile: !!iotaOnchainProfile,
+    loadingProfile: iotaOnchainProfileLoading,
+  }) && !showMyIDs;
   const profileRevealLoading = !!profileRevealLoadingKey && (
     profileRevealLoadingKey === activeSearchQueryRef.current ||
     (!activeSearchQueryRef.current && profileRevealLoadingKey === initialUrlProfile)
   );
   const ownedWalletName = preferredOwnedUdName(nfts, iotaOnchainProfile?.primaryName);
   const identityPending = walletNamePending({
-    query: displayQuery,
+    query: activeSearchQueryRef.current || initialUrlProfile || displayQuery,
     resolvingWallet: isResolvingLinkedEvm,
     loadingProfile: iotaOnchainProfileLoading,
     linkedWallet: linkedEvmAddress,
@@ -1859,37 +1871,24 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
               console.log(`🔗 Cross-chain: ${normalizedQuery} -> linked .iota: ${iotaName}`);
 
-              // Apply overlay + switch active query for IOTA flow. We intentionally
-              // do NOT bail on stale-search here — the linked .iota name is
-              // deterministic for this searched ENS, so even a "late" result is
-              // still correct for the user's current view.
+              // The searched name is already final. Reveal it after the fast colour lookup,
+              // and hydrate linked details in the background instead of blocking on IPFS.
+              setEnsOverlay(overlay);
+              setDisplayQuery(iotaName);
+              setWeb3BioProfile(profile);
+              setIsLoading(false);
+              setProfileRevealLoadingKey(null);
               setIotaOnchainProfileLoading(true);
-              try {
-                const response = await fetchIotaOnchainProfile(iotaName);
+              void fetchIotaOnchainProfile(iotaName).then(response => {
+                if (searchIdRef.current !== currentSearchId) return;
                 if (response?.success) {
                   setIotaOnchainProfile(response.profile || {});
                   setIotaNameObjectId(response.nameObjectId);
                   setIotaOwnerAddress(response.ownerAddress);
-                  console.log('🔗 Overlay applied:', {
-                    searched: normalizedQuery,
-                    iotaName,
-                    hasOnchain: true,
-                  });
-                } else {
-                  console.log('🔗 Overlay applied (no on-chain profile):', {
-                    searched: normalizedQuery,
-                    iotaName,
-                    hasOnchain: false,
-                  });
                 }
-              } finally {
-                setEnsOverlay(overlay);
-                setDisplayQuery(iotaName);
-                setWeb3BioProfile(profile);
-                setIsLoading(false);
-                setProfileRevealLoadingKey(null);
-                setIotaOnchainProfileLoading(false);
-              }
+              }).catch(() => {}).finally(() => {
+                if (searchIdRef.current === currentSearchId) setIotaOnchainProfileLoading(false);
+              });
             } catch (err: any) {
               console.log('Cross-chain iota link lookup failed:', err?.message || err);
               setWeb3BioProfile(profile);
@@ -2533,7 +2532,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                             }
                             return built;
                           })()
-                        : ensOverlay && iotaOnchainProfileLoading
+                        : ensOverlay
                           ? {
                               ...web3BioProfile,
                               identity: ensOverlay.identity,

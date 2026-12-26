@@ -167,3 +167,8 @@
 - [x] Correct raw wallet headings and show the owned name before its artwork finishes loading; checked the real linked wallet from the phone dock.
 - [x] Refresh owned names in Bluesky, URL redirect and the primary-name picker; discard removed selections.
 - [x] All 87 regression tests pass; real Mr.Vanity selection checked in both phone DNS tabs without writing changes.
+
+# Faster linked profile reveal
+- [x] Let known names appear with their saved colour without waiting for extra linked details.
+- [x] Merge duplicate running IOTA document requests without caching finished profiles.
+- [x] Mr.Vanity appears in 4–5 seconds with its saved colour even with the document stalled; raw wallet links still first reveal Mr.Vanity. All 90 regression tests pass.

@@ -46,3 +46,14 @@ export function walletNamePending(state: {
   return state.completedWallet !== state.linkedWallet.toLowerCase()
     || (!!state.ownedName && state.displayedName !== state.ownedName);
 }
+
+/** Named entries already know their final identity; only native IOTA entries wait for linked details. */
+export function linkedDetailsPending(state: {
+  query: string;
+  hasOverlay: boolean;
+  hasProfile: boolean;
+  loadingProfile: boolean;
+}): boolean {
+  const native = /^0x[a-f0-9]{64}$/i.test(state.query) || state.query.toLowerCase().endsWith('.iota');
+  return native && state.hasOverlay && !state.hasProfile && state.loadingProfile;
+}
