@@ -1,3 +1,4 @@
+import { rememberPrimaryName } from '@/lib/passkeyPrimary';
 import React, { useState, useEffect, useMemo } from 'react';
 import { X } from 'lucide-react';
 import {
@@ -220,6 +221,8 @@ export function IotaProfileEditModal({
     setIsPending(true);
     try {
       const result = await saveProfileToIPFS(iotaName, iotaWalletAddress, profileData);
+      // The dock's Profile button opens this name directly; with none chosen, the wallet lookup picks it again.
+      rememberPrimaryName(iotaWalletAddress, primaryName);
       
       setLastSaveResult({
         ipfsCid: result.ipfsCid,

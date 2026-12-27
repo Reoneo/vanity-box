@@ -28,6 +28,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { createPublicClient, http, isAddress, getAddress } from 'viem';
 import { isValidIotaAddress } from '@/lib/iota/client';
 import { preferredOwnedUdName, walletNamePending, linkedDetailsPending } from '@/lib/linkedProfile';
+import { rememberPrimaryName, storedPrimaryName } from '@/lib/passkeyPrimary';
 import { setProfileFrame } from '@/lib/profileFrame';
 import { savedFrameColor } from '@/lib/linkedFrame';
 import { mainnet } from 'viem/chains';
@@ -1022,6 +1023,14 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     }).catch(() => {});
     return () => { cancelled = true; };
   }, [nfts, linkedEvmAddress, iotaOnchainProfile?.primaryName, iotaOnchainProfileLoading]);
+
+  // Once the connected wallet's own profile settles on its .vanity name, keep it for the dock's Profile button.
+  useEffect(() => {
+    const wallet = (iotaWalletAddress || '').toLowerCase();
+    if (!wallet || (activeSearchQueryRef.current || '').toLowerCase() !== wallet || identityPending) return;
+    if (iotaOnchainProfileLoading || !ownedWalletName || ensOverlay?.identity !== ownedWalletName) return;
+    if (ownedWalletName.endsWith('.vanity')) rememberPrimaryName(wallet, ownedWalletName);
+  }, [iotaWalletAddress, identityPending, iotaOnchainProfileLoading, ownedWalletName, ensOverlay?.identity]);
 
   // The open profile's chosen colour tints the header, footer and border for every visitor.
   useEffect(() => {
@@ -2724,8 +2733,10 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
                       // Load the connected user's own profile.
                       // For IOTA wallets, a raw address lookup often returns no results — prefer the resolved .iota name.
-                      let searchIdentifier = connectedUsername || walletAddress;
-                      if (!connectedUsername && connectedWalletType === 'iota') {
+                      // The wallet's stored primary .vanity name opens directly, skipping the slow wallet lookup.
+                      const storedName = connectedWalletType === 'iota' ? storedPrimaryName(walletAddress) : null;
+                      let searchIdentifier = storedName || connectedUsername || walletAddress;
+                      if (!storedName && !connectedUsername && connectedWalletType === 'iota') {
                         try {
                           const data = await callEdge<any>('resolve-iota-address', { address: walletAddress });
                           const maybeName = typeof data?.name === 'string' ? data.name : null;
@@ -3062,7 +3073,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                           }
                           // Load user's profile and exit My IDs
                           setShowMyIDs(false);
-                          handleSearch(walletAddress);
+                          handleSearch(storedPrimaryName(walletAddress) || walletAddress);
                         },
                         isActive: true,
                       },
@@ -3118,8 +3129,9 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                       label: 'Profile',
                       onClick: async () => {
                         // For IOTA wallets, resolve .iota name first (same as profile dock)
-                        let searchIdentifier = connectedUsername || walletAddress;
-                        if (!connectedUsername && connectedWalletType === 'iota') {
+                        const storedName = connectedWalletType === 'iota' ? storedPrimaryName(walletAddress) : null;
+                        let searchIdentifier = storedName || connectedUsername || walletAddress;
+                        if (!storedName && !connectedUsername && connectedWalletType === 'iota') {
                           try {
                             const data = await callEdge<any>('resolve-iota-address', { address: walletAddress });
                             const maybeName = typeof data?.name === 'string' ? data.name : null;
