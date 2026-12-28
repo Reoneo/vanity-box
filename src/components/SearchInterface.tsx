@@ -1814,9 +1814,13 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                 platform: profile.platform || 'ens',
               };
 
+              // The connected wallet's own primary .vanity name opens that wallet's profile, as a wallet search would.
+              const ownWallet = connectedWalletType === 'iota' && walletAddress
+                && storedPrimaryName(walletAddress) === normalizedQuery.toLowerCase()
+                ? walletAddress.toLowerCase() : null;
               // Step 1: try denormalized cache first (instant single-row lookup).
-              let iotaName: string | null = null;
-              try {
+              let iotaName: string | null = ownWallet;
+              if (!iotaName) try {
                 const { data: cacheRows } = await supabase
                   .from('iota_cross_chain_profiles')
                   .select('iota_name, evm_address')
