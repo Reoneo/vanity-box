@@ -277,6 +277,20 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
   const [hadPreviousProfile, setHadPreviousProfile] = useState(false);
   const [isHomepage, setIsHomepage] = useState(!initialUrlProfile && location.pathname === '/');
   
+  // Keep the current wallet available to URL-triggered searches, which can run from an older render.
+  const connectedProfileWalletRef = useRef<string | null>(null);
+  useEffect(() => {
+    connectedProfileWalletRef.current = isIotaConnected ? iotaWalletAddress : null;
+  }, [isIotaConnected, iotaWalletAddress]);
+  const walletProfileEntry = () => {
+    const iota = isIotaConnected ? iotaWalletAddress : (connectedWalletType === 'iota' ? walletAddress : null);
+    if (iota) {
+      connectedProfileWalletRef.current = iota;
+      return storedPrimaryName(iota) || iota;
+    }
+    return connectedUsername || walletAddress;
+  };
+
   // Dock panel states
   const [activeDockSection, setActiveDockSection] = useState<'profile' | 'socials' | 'nfts' | 'farcaster'>('profile');
   const [vanityWalletPromptActive, setVanityWalletPromptActive] = useState(false);
@@ -306,6 +320,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
    // IOTA Onchain Profile state + cache
   const [iotaOnchainProfile, setIotaOnchainProfile] = useState<any>(null);
+  const profileEditRevisionRef = useRef(0);
   const [iotaNameObjectId, setIotaNameObjectId] = useState<string | null>(null);
   const [iotaOwnerAddress, setIotaOwnerAddress] = useState<string | null>(null);
   const [iotaOnchainProfileLoading, setIotaOnchainProfileLoading] = useState(false);
@@ -624,10 +639,11 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
     if (!key) return;
     let cancelled = false;
     const profileKey = key;
+    const revision = profileEditRevisionRef.current;
     setIotaOnchainProfileLoading(true);
     import('@/lib/iota/vanityProfile').then(({ fetchProfileFromIPFS }) =>
       fetchProfileFromIPFS(profileKey).then(({ profile }) => {
-        if (!cancelled && profile) setIotaOnchainProfile(profile as any);
+        if (!cancelled && profile && revision === profileEditRevisionRef.current) setIotaOnchainProfile(profile as any);
       }).catch(() => {})
     ).finally(() => {
       if (!cancelled) {
@@ -1815,9 +1831,9 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
               };
 
               // The connected wallet's own primary .vanity name opens that wallet's profile, as a wallet search would.
-              const ownWallet = connectedWalletType === 'iota' && walletAddress
-                && storedPrimaryName(walletAddress) === normalizedQuery.toLowerCase()
-                ? walletAddress.toLowerCase() : null;
+              const connectedIota = connectedProfileWalletRef.current;
+              const ownWallet = connectedIota && storedPrimaryName(connectedIota) === normalizedQuery.toLowerCase()
+                ? connectedIota.toLowerCase() : null;
               // Step 1: try denormalized cache first (instant single-row lookup).
               let iotaName: string | null = ownWallet;
               if (!iotaName) try {
@@ -2639,27 +2655,9 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   nameObjectId={iotaNameObjectId || ''}
                   currentProfile={iotaOnchainProfile}
                   linkedEvmAddress={linkedEvmAddress}
-                  onProfileUpdated={() => {
-                    // Refresh on-chain profile for .iota names
-                    const normalizedName = normalizeIotaQuery(displayQuery);
-                    if (normalizedName) {
-                      fetchIotaOnchainProfile(normalizedName)
-                        .then(response => {
-                          if (response?.success) {
-                            setIotaOnchainProfile(response.profile);
-                            setIotaNameObjectId(response.nameObjectId);
-                            setIotaOwnerAddress(response.ownerAddress);
-                          }
-                        })
-                        .catch(console.error);
-                      return;
-                    }
-                    // For non-.iota profiles, fetch the freshly-saved IPFS profile under the wallet key
-                    import('@/lib/iota/vanityProfile').then(({ fetchProfileFromIPFS }) =>
-                      fetchProfileFromIPFS(storageKey).then(({ profile }) => {
-                        if (profile) setIotaOnchainProfile(profile as any);
-                      }).catch(console.error)
-                    );
+                  onProfileUpdated={(saved) => {
+                    profileEditRevisionRef.current += 1;
+                    setIotaOnchainProfile(saved);
                   }}
                 />
               );
@@ -2733,24 +2731,9 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                   ...(walletAddress ? [{
                     icon: <User className="w-6 h-6 text-(--profile-accent)" />,
                     label: t('profile'),
-                    onClick: async () => {
-
-                      // Load the connected user's own profile.
-                      // For IOTA wallets, a raw address lookup often returns no results — prefer the resolved .iota name.
-                      // The wallet's stored primary .vanity name opens directly, skipping the slow wallet lookup.
-                      const storedName = connectedWalletType === 'iota' ? storedPrimaryName(walletAddress) : null;
-                      let searchIdentifier = storedName || connectedUsername || walletAddress;
-                      if (!storedName && !connectedUsername && connectedWalletType === 'iota') {
-                        try {
-                          const data = await callEdge<any>('resolve-iota-address', { address: walletAddress });
-                          const maybeName = typeof data?.name === 'string' ? data.name : null;
-                          if (maybeName) searchIdentifier = maybeName;
-                        } catch (e) {
-                          console.warn('Failed to resolve .iota name on-demand; falling back to address', e);
-                        }
-                      }
-
-                      if (searchIdentifier) guard(() => handleSearch(searchIdentifier));
+                    onClick: () => {
+                      const entry = walletProfileEntry();
+                      if (entry) guard(() => handleSearch(entry));
                     },
                     isActive: activeDockSection === 'profile',
                   }] : []),
@@ -2766,7 +2749,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                    // For passkey/extension IOTA wallets without a .iota name, allow editing on their own raw-address profile
                    ...((walletAddress && web3BioProfile?.address && 
                       walletAddress.toLowerCase() === web3BioProfile.address.toLowerCase()) ||
-                      (walletAddress && iotaOwnerAddress && isIotaName(displayQuery) &&
+                      (walletAddress && iotaOwnerAddress &&
                       walletAddress.toLowerCase() === iotaOwnerAddress.toLowerCase()) ||
                       (walletAddress && connectedWalletType === 'iota' &&
                       displayQuery && walletAddress.toLowerCase() === displayQuery.toLowerCase()) ? [{
@@ -3077,7 +3060,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                           }
                           // Load user's profile and exit My IDs
                           setShowMyIDs(false);
-                          handleSearch(storedPrimaryName(walletAddress) || walletAddress);
+                          handleSearch(walletProfileEntry() || walletAddress);
                         },
                         isActive: true,
                       },
@@ -3131,20 +3114,9 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                     ...(walletAddress ? [{
                       icon: <User className="w-6 h-6 text-(--profile-accent)" />,
                       label: 'Profile',
-                      onClick: async () => {
-                        // For IOTA wallets, resolve .iota name first (same as profile dock)
-                        const storedName = connectedWalletType === 'iota' ? storedPrimaryName(walletAddress) : null;
-                        let searchIdentifier = storedName || connectedUsername || walletAddress;
-                        if (!storedName && !connectedUsername && connectedWalletType === 'iota') {
-                          try {
-                            const data = await callEdge<any>('resolve-iota-address', { address: walletAddress });
-                            const maybeName = typeof data?.name === 'string' ? data.name : null;
-                            if (maybeName) searchIdentifier = maybeName;
-                          } catch (e) {
-                            console.warn('Failed to resolve .iota name on-demand; falling back to address', e);
-                          }
-                        }
-                        if (searchIdentifier) handleSearch(searchIdentifier);
+                      onClick: () => {
+                        const entry = walletProfileEntry();
+                        if (entry) handleSearch(entry);
                       },
                       isActive: false,
                     }] : []),

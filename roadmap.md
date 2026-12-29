@@ -172,3 +172,10 @@
 - [x] Let known names appear with their saved colour without waiting for extra linked details.
 - [x] Merge duplicate running IOTA document requests without caching finished profiles.
 - [x] Mr.Vanity appears in 4–5 seconds with its saved colour even with the document stalled; raw wallet links still first reveal Mr.Vanity. All 90 regression tests pass.
+
+# Faster dock profile entry and wallet editing
+- [x] Store the connected passkey wallet's primary .vanity name and open it directly from every Profile dock button; use wallet address when absent.
+- [x] Connecting a wallet must not open a profile automatically.
+- [x] Show Edit on the first Profile click and keep the user's own wallet profile selected.
+- [x] Apply saved profile changes and close the editor after success; retain it after a failed save.
+- [x] Check wallet/profile entry and editor saving in the phone browser (saving intercepted, no real changes); 97 regression tests pass.

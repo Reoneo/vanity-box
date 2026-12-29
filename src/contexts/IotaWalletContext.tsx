@@ -97,12 +97,7 @@ function IotaWalletContextInner({ children }: { children: ReactNode }) {
     window.dispatchEvent(new CustomEvent('wallet-connected', {
       detail: { walletAddress: addr, walletType: 'iota', source: 'passkey', username: null },
     }));
-    // Trigger profile load
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('load-direct-profile', {
-        detail: { identifier: addr, skipSearch: true },
-      }));
-    }, 300);
+    // Connecting never navigates; the dock Profile button is the explicit profile action.
   }, []);
 
   const disconnect = useCallback(() => {

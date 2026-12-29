@@ -42,7 +42,7 @@ interface IotaProfileEditModalProps {
   nameObjectId: string;
   currentProfile: OnchainProfileData | null;
   linkedEvmAddress?: string | null | undefined;
-  onProfileUpdated: () => void;
+  onProfileUpdated: (profile: OnchainProfileData) => void;
 }
 
 // Platform options for the dropdown — includes Discord (code 12)
@@ -232,7 +232,8 @@ export function IotaProfileEditModal({
       clearProfileCache(iotaName);
       
       toast.success('Profile saved to IPFS & notarized on IOTA!');
-      onProfileUpdated();
+      onProfileUpdated(profileData);
+      onClose();
       return true;
     } catch (error: any) {
       console.error('Save error:', error);
