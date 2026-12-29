@@ -2433,69 +2433,21 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
             {/* Search bar and header - conditional rendering based on search state */}
             {!showMyIDs && !isLoading && (
               <>
-                {/* Modal Search Overlay - works for both homepage and profile views */}
+                {/* Dock search shares Home's layout while keeping the frame and dock visible. */}
                 {showSearchBar && (
-                  <>
-                    {/* Dim overlay - above profile content */}
-        <div 
-          className="fixed inset-0 bg-black/95 backdrop-blur-xs z-[9998] animate-fade-in"
-          onClick={() => setShowSearchBar(false)}
-        />
-                    
-                    {/* Centered search modal - above overlay */}
-                    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 pointer-events-none">
-                      <div className="w-full max-w-md pointer-events-auto animate-scale-in">
-                        {/* Search bar */}
-                        <div className="space-y-3">
-                          <div className="relative">
-                            <Input
-                              placeholder={t("Search for a name")}
-                              className="h-12 text-sm text-center bg-white dark:bg-gray-900 border-[#D4AF37] focus:border-[#D4AF37] text-gray-900 dark:text-white placeholder-gray-900 dark:placeholder-white px-10"
-                              value={searchQuery}
-                              onChange={(e) => handleSearchChange(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                  handleSearch();
-                                  setIsSearchActive(true);
-                                  onSearchClick?.();
-                                  setShowSearchBar(false);
-                                }
-                              }}
-                              onFocus={() => {
-                                setShowFilterDropdown(false);
-                              }}
-                            />
-                            {searchQuery && (
-                              <button
-                                onClick={() => {
-                                  setSearchQuery("");
-                                  setIsAvailable(null);
-                                }}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                                aria-label="Clear search"
-                              >
-                                <X className="w-4 h-4 text-black dark:text-white" />
-                              </button>
-                            )}
-                          </div>
-                          <Button
-                            onClick={() => {
-                              handleSearch();
-                              setIsSearchActive(true);
-                              onSearchClick?.();
-                              setShowSearchBar(false);
-                              window.dispatchEvent(new CustomEvent('close-poap-modal'));
-                            }}
-                            className="w-full h-12 bg-[#D4AF37] hover:bg-[#D4AF37]/90 text-black font-semibold text-base flex items-center justify-center"
-                            disabled={!searchQuery.trim() || isLoading}
-                          >
-                            <Search className="w-5 h-5 mr-2" />
-                            {t('search') || 'Search'}
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </>
+                  <div
+                    className="fixed left-[2px] right-[2px] z-[9999] overflow-y-auto bg-background"
+                    style={{
+                      top: 'calc(env(safe-area-inset-top, 0px) + 64px)',
+                      bottom: '100px',
+                    }}
+                  >
+                    <HomeFeatureShowcase onSearch={(name) => {
+                      handleSearch(name);
+                      onSearchClick?.();
+                      window.dispatchEvent(new CustomEvent('close-poap-modal'));
+                    }} />
+                  </div>
                 )}
 
                 {!isSearchActive ? (

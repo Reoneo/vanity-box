@@ -179,3 +179,8 @@
 - [x] Show Edit on the first Profile click and keep the user's own wallet profile selected.
 - [x] Apply saved profile changes and close the editor after success; retain it after a failed save.
 - [x] Check wallet/profile entry and editor saving in the phone browser (saving intercepted, no real changes); 97 regression tests pass.
+
+# Dock search and searched IDs
+- [x] Reuse Home’s appearance for dock search, keeping the header, footer and dock visible.
+- [ ] Add Recent Searches; waits on whether the list is personal or site-wide.
+- [ ] Verify dock search on phone and desktop.

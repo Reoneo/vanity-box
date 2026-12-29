@@ -14,7 +14,12 @@ const PLACEHOLDER_TEXTS = [
 /**
  * Home hero for the .vanity TLD landing.
  */
-export const HomeFeatureShowcase: React.FC = () => {
+interface HomeFeatureShowcaseProps {
+  onSearch?: (name: string) => void;
+  children?: React.ReactNode;
+}
+
+export const HomeFeatureShowcase: React.FC<HomeFeatureShowcaseProps> = ({ onSearch, children }) => {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [value, setValue] = useState('');
@@ -30,6 +35,11 @@ export const HomeFeatureShowcase: React.FC = () => {
   const handleSubmit = () => {
     const trimmed = value.trim().toLowerCase().replace(/\s+/g, '').replace(/_/g, '');
     if (!trimmed) return;
+
+    if (onSearch) {
+      onSearch(trimmed);
+      return;
+    }
 
     // Names with a TLD → profile lookup
     if (trimmed.includes('.')) {
@@ -113,6 +123,7 @@ export const HomeFeatureShowcase: React.FC = () => {
             <Search className="w-4 h-4" />
             {t('search')}
           </button>
+          {children}
         </div>
       </div>
     </section>
