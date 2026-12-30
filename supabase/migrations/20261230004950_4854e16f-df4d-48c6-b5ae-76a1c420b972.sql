@@ -1,0 +1,3 @@
+REVOKE ALL ON TABLE public.profile_search_counts FROM anon, authenticated, PUBLIC;
+GRANT SELECT ON TABLE public.profile_search_counts TO anon, authenticated;
+COMMENT ON FUNCTION public.record_profile_search(text) IS 'Intentionally public aggregate-only counter: validates domain input, increments one total, returns no data, and never accesses visitor identities or other tables. Anonymous and signed-in execution is required for site-wide search statistics.';
