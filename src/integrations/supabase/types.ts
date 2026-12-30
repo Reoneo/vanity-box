@@ -741,6 +741,31 @@ export type Database = {
         }
         Relationships: []
       }
+      profile_search_counts: {
+        Row: {
+          created_at: string
+          domain_name: string
+          last_searched_at: string
+          search_count: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          domain_name: string
+          last_searched_at?: string
+          search_count?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          domain_name?: string
+          last_searched_at?: string
+          search_count?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -816,6 +841,10 @@ export type Database = {
       passkey_wallet_proof_exists: {
         Args: { p_bind_session_id: string; p_iota_wallet_address: string }
         Returns: boolean
+      }
+      record_profile_search: {
+        Args: { searched_name: string }
+        Returns: undefined
       }
     }
     Enums: {

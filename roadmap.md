@@ -183,5 +183,6 @@
 # Dock search and searched IDs
 - [x] Reuse Home’s appearance for dock search, keeping the header, footer and dock visible.
 - [x] Add Recent Searches display for eight site-wide popular IDs, with clickable IDs and non-blocking loading.
-- [ ] Activate shared search counts in Supabase; authentication expired, requires the owner to reconnect in Project Settings.
+- [x] Activate shared search counts in Supabase; connection responding, public reads and validated counter live, no visitor identities stored.
 - [x] Verify Home-like dock search, both themes and clickable IDs on phone and desktop with simulated counts; real unavailable-service state checked. All 100 tests pass.
+- [x] Verify real searches from separate phone/desktop visitors update the same totals and show IDs ranked by popularity; all 100 regression tests pass.

@@ -1,8 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-
-// Narrow, temporary untyped schema boundary until the pending migration regenerates types.
-const publicSearchDb = (): SupabaseClient => supabase;
+import type { Database } from '@/integrations/supabase/types';
 
 export function searchDomain(value: string): string | null {
   const name = value.trim().toLowerCase();
@@ -13,7 +11,7 @@ export function searchIdLabel(name: string): string {
   return name.split('.').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('.');
 }
 
-export async function recordDomainSearch(value: string, db = publicSearchDb()): Promise<void> {
+export async function recordDomainSearch(value: string, db: SupabaseClient<Database> = supabase): Promise<void> {
   const name = searchDomain(value);
   if (!name) return;
   try {
@@ -21,7 +19,7 @@ export async function recordDomainSearch(value: string, db = publicSearchDb()): 
   } catch { /* Search navigation never waits for analytics. */ }
 }
 
-export async function popularDomainSearches(db = publicSearchDb()): Promise<string[]> {
+export async function popularDomainSearches(db: SupabaseClient<Database> = supabase): Promise<string[]> {
   const { data, error } = await db.from('profile_search_counts')
     .select('domain_name').order('search_count', { ascending: false })
     .order('last_searched_at', { ascending: false }).order('domain_name')
