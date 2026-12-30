@@ -57,6 +57,8 @@ import { VanityBundleCard } from "@/components/VanityBundleCard";
 import { ENSRegistrationCard } from "@/components/ENSRegistrationCard";
 import { NameSearchCarousel } from "@/components/NameSearchCarousel";
 import { HomeFeatureShowcase } from "@/components/HomeFeatureShowcase";
+import { RecentSearches } from '@/components/RecentSearches';
+import { recordDomainSearch } from '@/lib/popularSearches';
 import { IotaProfileEditModal } from "@/components/IotaProfileEditModal";
 import { useIotaWallet } from "@/contexts/IotaWalletContext";
 import { useSignPersonalMessageSafe } from "@/hooks/use-iota-wallet-safe";
@@ -2442,11 +2444,17 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                       bottom: '100px',
                     }}
                   >
-                    <HomeFeatureShowcase onSearch={(name) => {
+                    <HomeFeatureShowcase onSearchSubmitted={(name) => { void recordDomainSearch(name); }} onSearch={(name) => {
                       handleSearch(name);
                       onSearchClick?.();
                       window.dispatchEvent(new CustomEvent('close-poap-modal'));
-                    }} />
+                    }}>
+                      <RecentSearches onSearch={(name) => {
+                        void recordDomainSearch(name);
+                        handleSearch(name);
+                        onSearchClick?.();
+                      }} />
+                    </HomeFeatureShowcase>
                   </div>
                 )}
 
@@ -2461,7 +2469,7 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                           bottom: '56px',
                         }}
                       >
-                        <HomeFeatureShowcase />
+                        <HomeFeatureShowcase onSearchSubmitted={(name) => { void recordDomainSearch(name); }} />
                       </div>
                     )}
                   </>

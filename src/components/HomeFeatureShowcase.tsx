@@ -16,10 +16,11 @@ const PLACEHOLDER_TEXTS = [
  */
 interface HomeFeatureShowcaseProps {
   onSearch?: (name: string) => void;
+  onSearchSubmitted?: (name: string) => void;
   children?: React.ReactNode;
 }
 
-export const HomeFeatureShowcase: React.FC<HomeFeatureShowcaseProps> = ({ onSearch, children }) => {
+export const HomeFeatureShowcase: React.FC<HomeFeatureShowcaseProps> = ({ onSearch, onSearchSubmitted, children }) => {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [value, setValue] = useState('');
@@ -35,6 +36,7 @@ export const HomeFeatureShowcase: React.FC<HomeFeatureShowcaseProps> = ({ onSear
   const handleSubmit = () => {
     const trimmed = value.trim().toLowerCase().replace(/\s+/g, '').replace(/_/g, '');
     if (!trimmed) return;
+    onSearchSubmitted?.(trimmed);
 
     if (onSearch) {
       onSearch(trimmed);
