@@ -29,6 +29,7 @@ import { createPublicClient, http, isAddress, getAddress } from 'viem';
 import { isValidIotaAddress } from '@/lib/iota/client';
 import { preferredOwnedUdName, walletNamePending, linkedDetailsPending } from '@/lib/linkedProfile';
 import { rememberPrimaryName, storedPrimaryName } from '@/lib/passkeyPrimary';
+import { showDockConnect } from '@/lib/dockConnect';
 import { setProfileFrame } from '@/lib/profileFrame';
 import { savedFrameColor } from '@/lib/linkedFrame';
 import { mainnet } from 'viem/chains';
@@ -2438,10 +2439,11 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                 {/* Dock search shares Home's layout while keeping the frame and dock visible. */}
                 {showSearchBar && (
                   <div
-                    className="fixed left-[2px] right-[2px] z-[9999] overflow-y-auto bg-background"
+                    className="fixed left-[2px] right-[2px] top-0 bottom-0 z-[9999] overflow-y-auto bg-background"
                     style={{
-                      top: 'calc(env(safe-area-inset-top, 0px) + 64px)',
-                      bottom: '100px',
+                      // Runs under the header and behind the dock so no profile shows around it.
+                      paddingTop: 'calc(env(safe-area-inset-top, 0px) + 38px)',
+                      paddingBottom: '110px',
                     }}
                   >
                     <HomeFeatureShowcase onSearchSubmitted={(name) => { void recordDomainSearch(name); }} onSearch={(name) => {
@@ -2727,8 +2729,8 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                      },
                      isActive: false,
                    }] : []),
-                  // Passkey icon — show when no wallet is connected, or when prompting to create a Vanity wallet
-                  ...((!walletAddress || connectedWalletType === 'walletconnect' || vanityWalletPromptActive) ? [{
+                  // Connect (passkey) icon — only while no wallet is connected
+                  ...(showDockConnect(walletAddress) ? [{
                     icon: <Fingerprint className={`w-6 h-6 text-(--profile-accent) ${vanityWalletPromptActive ? 'animate-pulse drop-shadow-[0_0_12px_var(--profile-accent)]' : ''}`} />,
                     label: 'Passkey',
                     onClick: () => setShowPasskeyModal(true),
@@ -3091,12 +3093,12 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
                       },
                       isActive: showSearchBar,
                     }] : []),
-                    {
+                    ...(showDockConnect(walletAddress) ? [{
                       icon: <Fingerprint className="w-6 h-6 text-(--profile-accent)" />,
                       label: 'Passkey',
                       onClick: () => setShowPasskeyModal(true),
                       isActive: showPasskeyModal,
-                    },
+                    }] : []),
                   ]}
                 />
               </div>

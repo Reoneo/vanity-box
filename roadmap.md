@@ -186,3 +186,7 @@
 - [x] Activate shared search counts in Supabase; connection responding, public reads and validated counter live, no visitor identities stored.
 - [x] Verify Home-like dock search, both themes and clickable IDs on phone and desktop with simulated counts; real unavailable-service state checked. All 100 tests pass.
 - [x] Verify real searches from separate phone/desktop visitors update the same totals and show IDs ranked by popularity; all 100 regression tests pass.
+
+# Search cover and dock connect button (31 Dec 2026)
+- [x] Search screen covers the whole profile, running under the header and behind the dock.
+- [x] Dock hides the connect button once a wallet is connected.
