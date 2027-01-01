@@ -35,12 +35,14 @@ describe('site-wide searched IDs', () => {
     await recordDomainSearch('Mr.Vanity', { rpc } as unknown as SupabaseClient<Database>, hostname);
     expect(rpc).toHaveBeenCalledExactlyOnceWith('record_profile_search', { searched_name: 'mr.vanity' });
   });
-  it('asks for eight site-wide IDs ordered by popularity, with newest search breaking ties', async () => {
-    const query = { select: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(), abortSignal: vi.fn().mockResolvedValue({ data: [{ domain_name: 'mr.vanity' }], error: null }) };
+  it('lists only IDs searched in the last 24 hours, newest first', async () => {
+    const query = { select: vi.fn().mockReturnThis(), gte: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(), abortSignal: vi.fn().mockResolvedValue({ data: [{ domain_name: 'mr.vanity' }], error: null }) };
     const from = vi.fn().mockReturnValue(query);
-    expect(await popularDomainSearches({ from } as unknown as SupabaseClient<Database>)).toEqual(['mr.vanity']);
+    const now = Date.parse('2027-01-01T00:50:00.000Z');
+    expect(await popularDomainSearches({ from } as unknown as SupabaseClient<Database>, now)).toEqual(['mr.vanity']);
     expect(from).toHaveBeenCalledWith('profile_search_counts');
-    expect(query.order.mock.calls).toEqual([['search_count', { ascending: false }], ['last_searched_at', { ascending: false }], ['domain_name']]);
+    expect(query.gte).toHaveBeenCalledExactlyOnceWith('last_searched_at', '2026-12-31T00:50:00.000Z');
+    expect(query.order.mock.calls).toEqual([['last_searched_at', { ascending: false }], ['domain_name']]);
     expect(query.limit).toHaveBeenCalledWith(8);
   });
 });

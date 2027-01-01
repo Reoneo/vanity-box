@@ -29,9 +29,16 @@ export async function recordDomainSearch(
   } catch { /* Search navigation never waits for analytics. */ }
 }
 
-export async function popularDomainSearches(db: SupabaseClient<Database> = supabase): Promise<string[]> {
+export const RECENT_SEARCH_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+// IDs searched in the last 24 hours, newest first.
+export async function popularDomainSearches(
+  db: SupabaseClient<Database> = supabase,
+  now: number = Date.now(),
+): Promise<string[]> {
+  const since = new Date(now - RECENT_SEARCH_WINDOW_MS).toISOString();
   const { data, error } = await db.from('profile_search_counts')
-    .select('domain_name').order('search_count', { ascending: false })
+    .select('domain_name').gte('last_searched_at', since)
     .order('last_searched_at', { ascending: false }).order('domain_name')
     .limit(8).abortSignal(AbortSignal.timeout(4000));
   if (error) throw new Error('Popular searches are unavailable');

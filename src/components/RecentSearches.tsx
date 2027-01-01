@@ -13,13 +13,13 @@ export function RecentSearches({ onSearch }: { onSearch: (name: string) => void 
   return (
     <section aria-label="Recent Searches" className="w-full max-w-md mt-4 text-center">
       <h2 className="text-base font-semibold text-foreground">Recent Searches</h2>
-      <p className="mt-1 text-xs text-muted-foreground">Most searched IDs across Vanity</p>
+      <p className="mt-1 text-xs text-muted-foreground">IDs searched on Vanity in the last 24 hours</p>
       {isPending ? (
         <p role="status" className="mt-4 text-sm text-muted-foreground">Loading searched IDs…</p>
       ) : isError ? (
         <p role="status" className="mt-4 text-sm text-muted-foreground">Popular searches are unavailable right now.</p>
       ) : !data?.length ? (
-        <p className="mt-4 text-sm text-muted-foreground">Searched IDs will appear here.</p>
+        <p className="mt-4 text-sm text-muted-foreground">No IDs have been searched in the last 24 hours.</p>
       ) : (
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {data.map((name) => (
