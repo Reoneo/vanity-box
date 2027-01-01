@@ -190,3 +190,7 @@
 # Search cover and dock connect button (31 Dec 2026)
 - [x] Search screen covers the whole profile, running under the header and behind the dock.
 - [x] Dock hides the connect button once a wallet is connected.
+
+# Search counts (1 Jan 2027)
+- [x] Keep Recent Searches limited to search submissions, not profile visits or shared links.
+- [x] Exclude preview/development searches; browser checks cover typed searches and recent-ID clicks on phone/desktop, tests verify published hosts still record.

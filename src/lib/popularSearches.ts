@@ -11,7 +11,17 @@ export function searchIdLabel(name: string): string {
   return name.split('.').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('.');
 }
 
-export async function recordDomainSearch(value: string, db: SupabaseClient<Database> = supabase): Promise<void> {
+// Count only the published site's known hosts, never development or built previews.
+export function shouldRecordDomainSearch(hostname: string): boolean {
+  return ['vanity.box', 'www.vanity.box', 'ens-vanity-hub.lovable.app'].includes(hostname.toLowerCase());
+}
+
+export async function recordDomainSearch(
+  value: string,
+  db: SupabaseClient<Database> = supabase,
+  hostname: string = typeof window === 'undefined' ? '' : window.location.hostname,
+): Promise<void> {
+  if (!shouldRecordDomainSearch(hostname)) return;
   const name = searchDomain(value);
   if (!name) return;
   try {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
-import { popularDomainSearches, recordDomainSearch, searchDomain } from './popularSearches';
+import { popularDomainSearches, recordDomainSearch, searchDomain, shouldRecordDomainSearch } from './popularSearches';
 
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
 
@@ -13,7 +13,26 @@ describe('site-wide searched IDs', () => {
   });
   it('records one submitted ID without storing visitor identity', async () => {
     const rpc = vi.fn().mockResolvedValue({ error: null });
-    await recordDomainSearch('Mr.Vanity', { rpc } as unknown as SupabaseClient<Database>);
+    await recordDomainSearch('Mr.Vanity', { rpc } as unknown as SupabaseClient<Database>, 'vanity.box');
+    expect(rpc).toHaveBeenCalledExactlyOnceWith('record_profile_search', { searched_name: 'mr.vanity' });
+  });
+  it.each([
+    'localhost', '127.0.0.1',
+    'id-preview--7531083c-c70e-4d19-bd87-5efe8beff8c5.lovable.app',
+    'id-preview-6--7531083c-c70e-4d19-bd87-5efe8beff8c5.lovable.app',
+    'id-preview-abc123--7531083c-c70e-4d19-bd87-5efe8beff8c5.lovable.app',
+    'preview--ens-vanity-hub.lovable.app',
+    'live--7531083c-c70e-4d19-bd87-5efe8beff8c5.workspace.lovable.app',
+    'vanity.box.example.com', '',
+  ])('does not add preview or development searches from %s', async (hostname) => {
+    const rpc = vi.fn();
+    await recordDomainSearch('Mr.Vanity', { rpc } as unknown as SupabaseClient<Database>, hostname);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+  it.each(['vanity.box', 'www.vanity.box', 'ens-vanity-hub.lovable.app'])('counts searches on published host %s', async (hostname) => {
+    expect(shouldRecordDomainSearch(hostname)).toBe(true);
+    const rpc = vi.fn().mockResolvedValue({ error: null });
+    await recordDomainSearch('Mr.Vanity', { rpc } as unknown as SupabaseClient<Database>, hostname);
     expect(rpc).toHaveBeenCalledExactlyOnceWith('record_profile_search', { searched_name: 'mr.vanity' });
   });
   it('asks for eight site-wide IDs ordered by popularity, with newest search breaking ties', async () => {
