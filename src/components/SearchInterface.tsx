@@ -58,6 +58,7 @@ import { VanityBundleCard } from "@/components/VanityBundleCard";
 import { ENSRegistrationCard } from "@/components/ENSRegistrationCard";
 import { NameSearchCarousel } from "@/components/NameSearchCarousel";
 import { HomeFeatureShowcase } from "@/components/HomeFeatureShowcase";
+import { HomepageLanding } from "@/components/HomepageLanding";
 import { RecentSearches } from '@/components/RecentSearches';
 import { recordDomainSearch } from '@/lib/popularSearches';
 import { IotaProfileEditModal } from "@/components/IotaProfileEditModal";
@@ -2462,16 +2463,16 @@ export const SearchInterface = ({ onSearchClick, onClearSearch }: SearchInterfac
 
                 {!isSearchActive ? (
                   <>
-                    {/* Vanity Hero — pinned directly under the page header, no scroll */}
+                    {/* Homepage scrolls inside the existing header, footer and gold frame. */}
                     {isHomepage && !isProfileTransitionLoading && !web3BioProfile && !showSearchBar && (
                       <div
-                        className="fixed left-0 right-0 z-[9996] overflow-hidden bg-background"
+                        className="fixed left-[2px] right-[2px] z-[9996] overflow-y-auto overflow-x-hidden bg-background"
                         style={{
                           top: 'calc(env(safe-area-inset-top, 0px) + 64px)',
                           bottom: '56px',
                         }}
                       >
-                        <HomeFeatureShowcase onSearchSubmitted={(name) => { void recordDomainSearch(name); }} />
+                        <HomepageLanding onExplore={() => setShowSearchBar(true)} />
                       </div>
                     )}
                   </>

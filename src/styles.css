@@ -11,6 +11,91 @@
 
 @custom-variant dark (&:is(.dark *));
 
+:root {
+  --home-surface: oklch(0.975 0.004 240);
+  --home-ink: oklch(0.18 0.009 240);
+  --home-muted: oklch(0.49 0.017 240);
+  --home-paper: oklch(1 0 0);
+  --home-gold: oklch(0.75 0.13 85);
+  --home-line: oklch(0.18 0.009 240 / 0.13);
+  --home-glass: oklch(1 0 0 / 0.74);
+  --home-shadow: oklch(0.15 0.01 240 / 0.16);
+  --home-wash: oklch(0.95 0.006 240 / 0.08);
+}
+.dark {
+  --home-surface: oklch(0.18 0.009 240);
+  --home-ink: oklch(0.96 0.004 240);
+  --home-muted: oklch(0.73 0.01 240);
+  --home-line: oklch(0.96 0.004 240 / 0.14);
+  --home-glass: oklch(0.19 0.01 240 / 0.76);
+  --home-wash: oklch(0.13 0.01 240 / 0.62);
+}
+
+@layer components {
+  .vanity-landing { background: var(--home-surface); color: var(--home-ink); font-family: var(--font-sans); }
+  .vanity-opening { position: relative; isolation: isolate; min-height: min(850px, calc(100svh - 120px)); overflow: hidden; border-radius: 0 0 32px 32px; }
+  .vanity-opening-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: -3; }
+  .vanity-opening-wash { position: absolute; inset: 0; z-index: -2; background: linear-gradient(180deg, var(--home-wash), var(--home-wash) 65%, var(--home-surface)); }
+  .vanity-opening-content { position: relative; max-width: 1160px; margin: auto; padding: 72px 72px 320px; }
+  .vanity-eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; display: flex; align-items: center; gap: 9px; }
+  .vanity-eyebrow > span { width: 6px; height: 6px; border-radius: 50%; background: var(--home-gold); }
+  .vanity-opening h1 { font-size: clamp(48px, 5.8vw, 82px); letter-spacing: -0.065em; line-height: 1.02; font-weight: 600; margin-top: 23px; }
+  .vanity-opening h1 > span { color: var(--home-muted); }
+  .vanity-opening-description { font-size: 14px; line-height: 1.65; color: var(--home-muted); margin: 23px 0; max-width: 340px; }
+  .vanity-landing-cta { display: inline-flex; align-items: center; gap: 16px; background: var(--home-paper); color: oklch(0.18 0.009 240); padding: 6px 23px 6px 6px; border-radius: 999px; font-size: 12px; font-weight: 600; box-shadow: 0 5px 16px var(--home-shadow); transition: transform 180ms; }
+  .vanity-landing-cta:hover { transform: translateY(-2px); }
+  .vanity-landing-cta:focus-visible { outline: 2px solid var(--home-gold); outline-offset: 4px; }
+  .vanity-landing-cta > span { display: grid; place-items: center; width: 39px; height: 34px; background: oklch(0.94 0.005 240); border-radius: 999px; }
+  .vanity-floating-card { position: absolute; right: max(6%, calc((100% - 1020px) / 2)); top: 75px; width: 225px; padding: 14px; background: var(--home-glass); backdrop-filter: blur(20px); border: 2px solid var(--home-paper); border-radius: 22px; box-shadow: 0 18px 45px var(--home-shadow); transform: rotate(3deg); }
+  .vanity-card-top { display: flex; justify-content: space-between; align-items: center; }
+  .vanity-card-badge { display: flex; align-items: center; gap: 5px; font-size: 9px; background: var(--home-line); border-radius: 20px; padding: 5px 7px; }
+  .vanity-card-avatar { width: 59px; height: 59px; border-radius: 18px; display: grid; place-items: center; margin: 21px 0 14px; color: var(--home-ink); background: color-mix(in oklch, var(--home-gold) 22%, transparent); }
+  .vanity-card-name { font-size: 17px; font-weight: 600; letter-spacing: -0.03em; }
+  .vanity-card-caption { color: var(--home-muted); font-size: 10px; margin-top: 5px; }
+  .vanity-card-bottom { display: flex; gap: 17px; margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--home-line); }
+  .vanity-card-bottom > span { display: flex; gap: 5px; align-items: center; font-size: 9px; }
+  .vanity-wordmark { position: absolute; bottom: 32px; width: 100%; text-align: center; color: var(--home-paper); font-size: clamp(130px, 25.5vw, 350px); font-weight: 600; line-height: 0.76; letter-spacing: -0.09em; pointer-events: none; }
+  .vanity-opening-bottom { position: absolute; inset: auto 5% 12px; display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: var(--home-muted); }
+  .vanity-connected { padding: 75px max(6%, calc((100% - 1010px) / 2)) 80px; scroll-margin-top: 30px; }
+  .vanity-section-label { display: flex; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--home-muted); padding-bottom: 22px; border-bottom: 1px solid var(--home-line); }
+  .vanity-connected h2, .vanity-last-section h2 { font-size: clamp(40px, 5.6vw, 70px); letter-spacing: -0.06em; line-height: 1.06; font-weight: 500; margin-top: 38px; }
+  .vanity-connected h2 span, .vanity-last-section h2 span { color: var(--home-muted); }
+  .vanity-section-intro { max-width: 370px; color: var(--home-muted); font-size: 14px; line-height: 1.7; margin-top: 22px; }
+  .vanity-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 58px; }
+  .vanity-feature-grid article { border-top: 1px solid var(--home-line); padding-top: 25px; }
+  .vanity-feature-grid svg { color: var(--home-gold); }
+  .vanity-feature-grid h3 { font-size: 18px; letter-spacing: -0.035em; margin: 21px 0 12px; font-weight: 500; }
+  .vanity-feature-grid p { color: var(--home-muted); font-size: 12px; line-height: 1.8; max-width: 280px; }
+  .vanity-last-section { text-align: center; padding: 75px 24px 150px; border-top: 1px solid var(--home-line); }
+  .vanity-last-section .vanity-eyebrow { justify-content: center; }
+  .vanity-last-section h2 { margin-top: 20px; }
+  .vanity-last-section > p:not(.vanity-eyebrow) { margin: 20px auto 25px; font-size: 13px; color: var(--home-muted); max-width: 330px; }
+  @media (min-width: 1500px) { .vanity-opening-content { padding-top: 100px; } }
+  @media (max-width: 767px) {
+    .vanity-opening { min-height: 750px; border-radius: 0 0 24px 24px; }
+    .vanity-opening-content { padding: 39px 27px 350px; }
+    .vanity-opening h1 { font-size: clamp(43px, 10.9vw, 70px); margin-top: 20px; }
+    .vanity-opening-image { object-position: 62% center; }
+    .vanity-opening-wash { background: linear-gradient(180deg, var(--home-surface) 0%, color-mix(in oklch, var(--home-surface) 90%, transparent) 30%, var(--home-wash) 56%, var(--home-surface)); }
+    .vanity-opening-description { font-size: 13px; max-width: 270px; }
+    .vanity-eyebrow { font-size: 9px; }
+    .vanity-floating-card { right: 23px; top: 390px; width: 174px; padding: 12px; }
+    .vanity-card-avatar { width: 43px; height: 43px; margin: 12px 0 10px; }
+    .vanity-card-name { font-size: 14px; }
+    .vanity-card-bottom { margin-top: 12px; gap: 12px; }
+    .vanity-wordmark { bottom: 54px; font-size: 26vw; }
+    .vanity-opening-bottom { font-size: 8px; bottom: 20px; }
+    .vanity-opening-bottom > span:last-child { display: none; }
+    .vanity-connected { padding: 48px 27px; }
+    .vanity-section-label { font-size: 8px; }
+    .vanity-feature-grid { grid-template-columns: 1fr; gap: 28px; margin-top: 38px; }
+    .vanity-feature-grid h3 { margin-top: 13px; }
+    .vanity-feature-grid p { max-width: none; }
+    .vanity-last-section { padding-top: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .vanity-landing-cta { transition: none; } }
+}
+
 @theme inline {
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
