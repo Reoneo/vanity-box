@@ -199,3 +199,8 @@
 - [x] Show only published Search submissions from the last 24 hours, newest first; exclude direct/shared profile visits.
 - [x] Verify the real dock list on phone and desktop and run all 114 regression tests.
 - [ ] Publish the updated list on vanity.box; waits on the owner.
+
+# X feed and white profile buttons
+- [ ] Add X posts from the profile social handle: waits on an X connection, declined by the owner.
+- [x] Keep profile dock and action/section button text white for all selected colours and both themes.
+- [x] Verify white dock icons and section labels on phone/desktop, light/dark themes, gold/light-green/dark-red accents.

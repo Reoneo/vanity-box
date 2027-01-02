@@ -589,7 +589,7 @@
   padding: 0 4px 4px;
   border-radius: 9999px;
   background: var(--profile-accent, #D4AF37);
-  color: var(--profile-button-ink, #000000);
+  color: var(--profile-button-ink, #ffffff);
   font-size: 12px;
   box-shadow: none;
   opacity: 1;
@@ -612,7 +612,7 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--profile-button-ink, #000000);
+  background: var(--profile-button-ink, #ffffff);
   opacity: 0;
 }
 
@@ -633,13 +633,18 @@
   transition: transform 150ms ease, box-shadow 150ms ease;
 }
 .desktop-profile .profile-pill-nav-button[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--profile-button-ink, #000000) 80%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--profile-button-ink, #ffffff) 80%, transparent);
 }
 .desktop-profile .profile-pill-nav-button:hover { transform: translateY(-1px); }
 
 .profile-action {
   background: linear-gradient(to right, var(--profile-accent, #D4AF37), var(--profile-accent-light, #F4E4BC));
-  color: var(--frame-ink, #000000);
+  color: #ffffff;
+}
+
+/* Keep explicit dark child labels from overriding the owner-requested white text. */
+.profile-action :is(h4, p, span, svg) {
+  color: #ffffff;
 }
 
 @media (prefers-reduced-motion: reduce) {

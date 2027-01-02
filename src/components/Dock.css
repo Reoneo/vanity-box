@@ -42,7 +42,7 @@
   justify-content: center;
   border-radius: 10px;
   background-color: rgb(6, 0, 16);
-  color: var(--profile-accent, #D4AF37);
+  color: var(--profile-dock-ink, #D4AF37);
   border: 1px solid color-mix(in srgb, var(--profile-accent, #D4AF37) 30%, transparent);
   box-shadow:
     0 4px 0 0 color-mix(in srgb, var(--profile-accent, #D4AF37) 35%, transparent),
@@ -96,7 +96,7 @@
   backdrop-filter: blur(10px);
   padding: 0.25rem 0.75rem;
   font-size: 0.75rem;
-  color: var(--profile-accent, #D4AF37);
+  color: var(--profile-dock-ink, #D4AF37);
   transform: translateX(-50%);
   pointer-events: none;
 }

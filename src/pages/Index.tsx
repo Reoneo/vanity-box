@@ -32,7 +32,8 @@ const Index = () => {
     "--frame-edge-ink": frame.edgeInk,
     "--profile-accent": accentColor,
     "--profile-accent-light": accentLight,
-    "--profile-button-ink": frame.edgeInk,
+    "--profile-button-ink": "#ffffff",
+    "--profile-dock-ink": username ? "#ffffff" : accentColor,
   } as React.CSSProperties;
 
   // Listen for wallet connection events

@@ -3399,7 +3399,7 @@ export const ProfileCard = ({
                             <button
                               key={btn.title}
                               onClick={btn.enabled ? btn.onClick : () => toast(`No ${btn.title.toLowerCase()} data available for this profile`)}
-                              className={`dock-item py-2 px-3 rounded-xl text-sm font-semibold whitespace-nowrap text-(--profile-accent) w-full ${btn.enabled ? '' : 'dock-item-empty opacity-70'}`}
+                              className={`dock-item py-2 px-3 rounded-xl text-sm font-semibold whitespace-nowrap text-white w-full ${btn.enabled ? '' : 'dock-item-empty opacity-70'}`}
                               style={{ height: 'auto' }}
                             >
                               {btn.title}
