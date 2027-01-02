@@ -194,3 +194,8 @@
 # Search counts (1 Jan 2027)
 - [x] Keep Recent Searches limited to search submissions, not profile visits or shared links.
 - [x] Exclude preview/development searches; browser checks cover typed searches and recent-ID clicks on phone/desktop, tests verify published hosts still record.
+
+# Last-24-hour Recent Searches
+- [x] Show only published Search submissions from the last 24 hours, newest first; exclude direct/shared profile visits.
+- [x] Verify the real dock list on phone and desktop and run all 114 regression tests.
+- [ ] Publish the updated list on vanity.box; waits on the owner.
